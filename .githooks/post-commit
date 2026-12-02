@@ -1,0 +1,14 @@
+#!/bin/sh
+# Record each commit in CHANGELOG.md and fold it into the same commit.
+[ -n "$CHANGELOG_HOOK" ] && exit 0
+gitdir=$(git rev-parse --git-dir)
+{ [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ]; } && exit 0
+[ "$(git rev-list --parents -n 1 HEAD | wc -w)" -gt 2 ] && exit 0   # merge commit
+[ -f CHANGELOG.md ] || exit 0
+git log -1 --format=%B | grep -q '\[skip changelog\]' && exit 0
+[ "$(git diff-tree --no-commit-id --name-only -r --root HEAD)" = "CHANGELOG.md" ] && exit 0
+python3 "$(dirname "$0")/changelog.py" || { echo "changelog hook: could not update CHANGELOG.md" >&2; exit 0; }
+git diff --quiet -- CHANGELOG.md && exit 0
+git add CHANGELOG.md
+CHANGELOG_HOOK=1 git commit --amend --no-edit --no-verify -q
+echo "CHANGELOG.md: recorded \"$(git log -1 --format=%s)\""

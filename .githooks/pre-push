@@ -1,0 +1,21 @@
+#!/bin/sh
+# Block a push if a commit in it is not recorded in CHANGELOG.md.
+zero=0000000000000000000000000000000000000000
+missing=""
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue
+  if [ "$rsha" = "$zero" ]; then range="$lsha --not --remotes"; else range="$rsha..$lsha"; fi
+  log=$(git show "$lsha:CHANGELOG.md" 2>/dev/null) || continue
+  for c in $(git rev-list --no-merges $range); do
+    git log -1 --format=%B "$c" | grep -q '\[skip changelog\]' && continue
+    [ "$(git diff-tree --no-commit-id --name-only -r --root "$c")" = "CHANGELOG.md" ] && continue
+    s=$(git log -1 --format=%s "$c")
+    printf '%s\n' "$log" | grep -qF -- "- $s" || missing="$missing\n  $(git log -1 --format='%h %s' "$c")"
+  done
+done
+if [ -n "$missing" ]; then
+  printf "Push stopped: these commits are not in CHANGELOG.md:%b\n" "$missing" >&2
+  printf "Run 'git config core.hooksPath .githooks' so commits are recorded automatically,\nor add them to CHANGELOG.md by hand and commit.\n" >&2
+  exit 1
+fi
+exit 0

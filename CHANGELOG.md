@@ -1,0 +1,57 @@
+# CHANGELOG
+
+Fitting Tools（`#workspace`）與 API Management（`#contract`）的調整紀錄，最新的在最上面。
+圖文對照版：[docs/changes/index.html](docs/changes/index.html)。
+
+每次 `git commit` 會由 `.githooks/post-commit` 自動把 commit 訊息記錄到當天的日期底下；
+`git push` 前 `.githooks/pre-push` 會檢查每個要推出去的 commit 都已記錄。
+commit 訊息加上 `[skip changelog]` 可以略過。clone 後請先執行一次：
+
+```bash
+git config core.hooksPath .githooks
+```
+
+<!-- entries -->
+
+## 2026-12-02
+
+### API Management（API Contract）
+
+- 每支 API 標題右側新增「Test in Fitting Tools · step N →」，跳到 Fitting Tools 對應步驟並短暫標示該區塊。
+- 左側「API Catalog」改為「API flow」：三支 API 編號 1 → 2 → 3，中間標出傳遞欄位（`bodyDimensions`、`recommendedSizes[].size` → `size`），並註明步驟 3 也接收步驟 1 的 `bodyDimensions`；欄位在任一份合約找不到時標籤變黃色。新增的其他 API 列在「Other APIs」。
+- 移除藍色「Request → … → Response」提示條；右側標題精簡為名稱 + 一行（POST、endpoint、Active、v1），說明只留在左側卡片。
+- 三支 API 統一為 Request Schema / Execution / Response Schema / JSON Preview 四個分頁；Frame Configuration 的 Algorithm Requirements 與 Input Mapping 併入 Execution。切換 API 時停留在同一分頁。
+- 英文模式不再顯示中文：新增約 63 句完整英文翻譯（表頭、欄位、說明、Execution 內容、Add API / Add field / Edit field 對話框）。只翻譯、不改合約內容。
+
+### Fitting Tools（Fitting Workspace）
+
+- 每個步驟的 `POST /v1/…` 按鈕會打開 API Contract 並選好對應的 API（原本一律打開第一支）。
+- 移除步驟標題前的「STEP N」小標籤。
+- 計算完成提示改為說明完成哪一步與結果，例如「Step 2 done · suggested M, carried into step 3」、「Step 3 ran on the default size M · run step 2 for a suggested size」。
+- Step 2 卡片標頭不再重複步驟名稱；Step 1 覆寫提示改短；Step 3 演算法卡說明改為「Pick another published algorithm to test it here…」；「Executed · …」區塊併入執行鏈。
+- Step 3 未使用 Step 2 建議尺寸時，進度條顯示黃色「default size」且不計入完成數。
+- Frame size 選單移到「Calculate」按鈕旁，尺寸來源改為按鈕下方的提示。
+- 車架選單分為「Ready」與「Size chart not assigned · step 2 unavailable」兩組；選到沒有 Size Chart 的車架時顯示提醒。
+- 頁面上所有下拉選單改用同一個箭頭 icon，垂直置中（只限此頁）。
+- Step 3：Published 標籤移進演算法選單並垂直置中，隱藏重複的版本號與「Frame default」；Calculate 按鈕與輸入模式分頁同一列。
+- Step 3 的測試演算法卡與計算結果卡合併為一張卡片。
+- Body dimensions / Coordinates 由 radio 改為分頁樣式。
+- 移除步驟之間的直線與左側縮排，所有區塊與共用輸入卡片對齊。
+
+## 2026-12-01
+
+### Fitting Tools（Fitting Workspace）與 API Contract 共用
+
+- 頁面外框（只限這兩頁）：稽核警示列移到麵包屑上方，隱藏頁首小標籤，麵包屑去掉底色與分隔線。
+
+### Fitting Tools（Fitting Workspace）
+
+- 英文模式不再夾雜中文：新增約 125 句完整英文翻譯，並修正「尺寸 M 設定」→「Size M setup」。
+- 移除藍色「Integration sandbox」提示；「尚未連接正式資料」併入標題下方說明。
+- 頁面重新排列為：進度條 → 共用輸入 → Step 1 Body Dimension → Step 2 Suggested Frame Size → Step 3 Frame Configuration；Step 2、3 同時顯示，移除底部「Three API response previews」。Step 2 的最佳尺寸自動帶入 Step 3。
+- 「Contract-driven execution」橫幅換成 3 步驟進度條，顯示每支 API 的即時狀態。
+- 修正錯誤：切到 Frame Configuration 分頁時拋出 `Cannot set properties of null`，導致計算按鈕沒有反應。
+
+### 其他
+
+- 本機版本與正式網站的差異：移除 Cloudflare challenge script；未指定網址 hash 時開在 `#workspace`。
