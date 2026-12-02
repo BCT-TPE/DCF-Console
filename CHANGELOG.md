@@ -15,6 +15,11 @@ git config core.hooksPath .githooks
 
 ## 2026-12-02
 
+### Commits
+
+- 移除對照頁沒有用到的截圖與座標檔
+  - orig-ws-nochart.jpg、orig-meta.json、new-meta.json
+
 ### API Management（API Contract）
 
 - 每支 API 標題右側新增「Test in Fitting Tools · step N →」，跳到 Fitting Tools 對應步驟並短暫標示該區塊。
