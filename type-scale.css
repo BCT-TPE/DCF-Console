@@ -1,0 +1,250 @@
+/* Type scale (2026-12-03). Loaded last.
+   Every font-size in style.css / release-v39.css / audit-v40.css points at one
+   of these tokens; tools/type-scale.py rewrites new CSS onto the scale.
+   Weights in use: 400 regular · 500 medium · 600 semibold · 700 bold. */
+:root{
+  --fs-caption:11px;  /* badges, pills, eyebrows, IDs, unit marks */
+  --fs-small:12px;    /* meta, helper text, code, table header small */
+  --fs-label:13px;    /* form labels, table headers, secondary text */
+  --fs-body:14px;     /* body text, buttons, inputs, nav */
+  --fs-title:16px;    /* card titles, logo name, emphasised values */
+  --fs-h3:18px;       /* section headings inside a page */
+  --fs-h2:20px;       /* panel / API headings */
+  --fs-stat:24px;     /* stat values; page title on small screens */
+  --fs-h1:28px;       /* page title */
+  --fs-display:32px;  /* large KPI numbers */
+}
+
+/* Header: 90px -> 64px, logo name/subtitle down to title/small */
+.release39 .global-header{height:64px;grid-template-columns:auto minmax(0,1fr) auto;gap:40px}
+.release39 .global-brand{gap:12px}
+.release39 .global-brand strong{font-size:var(--fs-title);line-height:1.25;white-space:nowrap}
+.release39 .global-brand small{font-size:var(--fs-small);margin-top:4px}
+.release39 .global-brand .brand-symbol{width:30px!important;height:26px!important;flex:0 0 30px!important}
+.release39 .global-brand .brand-symbol svg{width:30px;height:26px}
+.release39 .module-nav{gap:0}
+.release39 .module-link{font-size:var(--fs-body);padding:0 20px;height:100%}
+/* Nav never shows a scrollbar (it still scrolls sideways on narrow screens) */
+.module-nav{overflow-y:hidden;scrollbar-width:none}
+.module-nav::-webkit-scrollbar{display:none}
+.release39 .size-chart-list,.release39 .body-table-list{top:80px}
+
+/* Shared input: 01 Biker profile and 02 Bike frame get equal content width, divider centred */
+.shared-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.shared-grid>section:first-child{padding-right:40px}
+@media(max-width:1000px){.shared-grid{grid-template-columns:minmax(0,1fr);gap:28px}.shared-grid>section:first-child{padding-right:0}}
+
+/* Fitting Test step headers: source tag sits in front of the subtitle; the Calculate
+   button shows at the top of the right column (originals in the body stay hidden). */
+.wf-sec-title p .wf-src{display:inline-block;margin-right:8px;vertical-align:1px;line-height:20px}
+.wf-sec-side{align-items:flex-end;gap:8px}
+/* Link to the step's API: black bold text with an arrow, at the end of the subtitle */
+.wf-sec-title p .wf-api{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-weight:600;vertical-align:bottom;cursor:pointer}
+.wf-sec-title p .wf-api svg{width:16px;height:16px;flex:none}
+.wf-sec-title p .wf-api:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.wf-sec-body #estimate-dimensions,.wf-sec-body #calculate-suggest,.wf-sec-body #calculate-config{display:none}
+/* Step 1 body: no intro line above the fields (the toolbar only held it and the hidden button) */
+.wf-sec #dimensions-details .dimension-toolbar{display:none}
+.wf-sec #dimensions-details .dimension-grid{margin-top:0}
+.wf-sec #dimension-status{margin-top:12px}
+#wf-suggest-results>.card-head{display:none}
+
+/* Step 2 result: 20px padding on every row, dividers are border-bottom only; second choice sits under the suggested size, same colours */
+#wf-suggest-results .algorithm-run,#wf-suggest-results .rank,#wf-suggest-results .result-note{padding:20px;border-top:0}
+#wf-suggest-results .algorithm-run .eyebrow{margin-bottom:0}
+#wf-suggest-results .rank-size{font-size:var(--fs-title)}
+
+/* Step 3: no title / description / sandbox pill above the algorithm picker */
+#wf-step-3 .workspace-algorithm-card>.card-head{display:none}
+/* Step 3: every block inside the card uses 20px padding (table rows and section bars keep their row padding) */
+#wf-step-3 .workspace-algorithm-choice,#wf-step-3 #workspace-results>.card-body,#wf-step-3 .result-note,#wf-step-3 .result-hero,#wf-step-3 .diagram{padding:20px}
+#wf-step-3 .diagram+div[style]{padding:20px!important}
+/* Step 3 fitting result header: no tinted background, no "Demo result" label */
+#wf-step-3 .result-hero{background:none}
+#wf-step-3 .result-hero>.pill{display:none}
+#wf-step-3 .result-hero .badge-label,#wf-step-3 .result-hero h2,#wf-step-3 .result-hero .sub{margin-top:0;margin-bottom:0}
+/* Step 3: no closing "All values are demo data…" note */
+#wf-step-3 #workspace-results>.result-note:not(.wf-exec-line){display:none}
+/* "Inputs changed, not recalculated" notice: a full-width row inside the card, text on the same 20px edge as the rows around it */
+.wf-sec .stale-notice{margin:0;border-radius:0;padding:12px 20px}
+#wf-step-3 .workspace-algorithm-choice .field select{margin-top:0}
+/* Step 3: no size hint, mode description or execution-chain line under the mode tabs */
+#wf-step-3 .wf-size-hint,#wf-step-3 #workspace-results>.card-body>p.sub,#wf-step-3 .wf-exec-line{display:none}
+@media(min-width:1001px){#wf-step-3 .workspace-algorithm-choice select,#wf-step-3 .workspace-algorithm-choice .wf-select-wrap{width:50%}}
+
+/* Primary buttons are black everywhere */
+.btn.primary,.release39 .btn.primary,.a40-primary{background:#111;border-color:#111;color:#fff}
+.btn.primary:hover,.release39 .btn.primary:hover,.a40-primary:hover{background:#333;border-color:#333}
+
+/* Desktop: every input, select and button is 48px high */
+@media(min-width:1001px){
+  .btn,.btn.small,.icon-btn,.a40-primary,.a40-secondary,.a40-toolbar>.a40-primary,
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),
+  select{height:48px;min-height:48px;box-sizing:border-box}
+  .icon-btn{width:48px;min-width:48px}
+}
+
+/* Browser default margin on checkboxes / radios is 3px 3px 3px 4px (radio 5px): put it on the 4px grid */
+input[type=checkbox],input[type=radio]{margin:4px}
+
+/* Browser default is "bolder", which turns into 900 inside a bold parent */
+strong,b{font-weight:600}
+
+/* Page titles: one size and weight on every page */
+.release39 h1,.a40-hero h1,.audit-hero39 h1{font-weight:600}
+
+@media(max-width:1100px){
+  .release39 .global-header{gap:20px}
+}
+@media(max-width:750px){
+  .release39 .global-header{height:auto}
+  .release39 .module-link{height:auto;padding:12px 20px}
+}
+
+/* API Contract page: 20px between blocks, 20px inside every card block (table rows keep 16px 20px) */
+.content>.page-head:has(+.contract-shell){margin-bottom:20px}
+.contract-shell .ct-hero{padding:20px;margin-bottom:20px}
+.contract-shell .contract-tabs{margin-bottom:20px}
+.contract-shell .ct-chain{padding:12px 12px 0}
+.contract-shell .ct-also{margin:12px 0 0}
+.contract-content .card-head,.contract-content .execution-source,.contract-content .source-flow,.contract-content .contract-variants{padding:20px}
+.contract-content .source-flow{gap:20px}
+.contract-content pre{margin:0 20px 20px}
+/* API list: plain rows split by divider lines (no cards, numbers, hand-off fields or notes) */
+.contract-shell .ct-catalog{padding:0}
+.contract-shell .ct-chain{display:block;padding:0}
+.contract-shell .ct-catalog .api-item.ct-step{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:20px;background:#fff;box-shadow:none}
+.contract-shell .ct-catalog .api-item.ct-step:last-child{border-bottom:0}
+.contract-shell .ct-catalog .api-item.ct-step:hover{background:#f8fafc}
+.contract-shell .ct-catalog .api-item.ct-step.active{background:#eef4ff;box-shadow:inset 3px 0 #2455cc}
+
+/* List headers on every page (API, size charts, body tables, algorithms): label and count share one size */
+.catalog-title .eyebrow,.size-chart-list-head .eyebrow,.body-table-list-head .eyebrow,.algorithm-list-head .eyebrow{font-size:var(--fs-body);font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+.catalog-title strong,.size-chart-list-head strong,.body-table-list-head strong{font-size:var(--fs-body);font-weight:500;color:var(--muted)}
+/* API Contract hero: no "Test in Fitting Test" link */
+.contract-shell .ct-test{display:none}
+
+/* Tables on every page: header = label (13), cells = body (14), field IDs / code = small (12), pills = small (12) */
+.content table th{font-size:var(--fs-label)}
+.content table td,.content table td strong,.content table td .definition-cell{font-size:var(--fs-body)}
+.content table td code,.content table td .block-code,.content table td small,.content table td .sub{font-size:var(--fs-small)}
+.content table td .pill{font-size:var(--fs-small)}
+
+/* Small buttons (Edit, etc.) look like every other button: pill shape with 20px side padding, body text */
+@media(min-width:1001px){.btn.small{padding:0 20px;font-size:var(--fs-body)}}
+/* Row action buttons (Edit) sit on the right edge of the table */
+.content table td:has(>[data-contract-edit]),.content table th:last-child:empty{text-align:right}
+/* API hero: method reads as part of the endpoint (no coloured tag) */
+.ct-meta .method-badge{background:none;padding:0;border-radius:0;color:var(--ink);font-family:monospace;font-size:var(--fs-label);font-weight:600}
+.ct-meta .method-badge+code{margin-left:-4px}
+
+/* API versions and status: Draft grey, Published blue, Active green, Retired muted */
+.contract-shell .ct-hero{display:block}
+.contract-shell .ct-hero-top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:8px}
+.ct-actions{display:flex;align-items:center;gap:8px;flex:none}
+.ct-actions .btn{margin:0}
+.ct-ver-select{width:auto;min-width:160px}
+.ct-status{font-size:var(--fs-small);font-weight:600}
+.ct-status-draft{background:#eef0f3;color:#4a5563}
+.ct-status-published{background:#eaf0ff;color:#2455cc}
+.ct-status-active{background:#e8f5ec;color:#1c7544}
+.ct-status-retired{background:#f4f5f7;color:#8a93a0}
+.ct-catalog .ct-ver-line{display:block;margin-top:8px;font-size:var(--fs-small);font-weight:600;color:var(--muted)}
+.ct-lock{display:flex;align-items:center;gap:8px;padding:12px 20px;background:#f6f7f9;border-bottom:1px solid var(--line);font-size:var(--fs-label);color:var(--muted)}
+.ct-lock svg{flex:none}
+.ct-confirm{grid-column:1/-1;margin:0;font-size:var(--fs-body);line-height:1.6;color:var(--ink)}
+.contract-shell .ct-test{display:none}
+.contract-shell .ct-actions .btn[data-ct-test]{display:inline-flex}
+@media(max-width:720px){.contract-shell .ct-hero-top{flex-direction:column;align-items:flex-start}.ct-actions{flex-wrap:wrap}}
+
+/* One corner radius for every control: buttons, inputs, selects and textareas are all 8px */
+.btn,.btn.small,.icon-btn,.a40-primary,.a40-secondary,.release39 .btn,.wf-sec-side .btn.wf-run-proxy,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.ct-ver-select,#expression-editor{border-radius:8px}
+
+/* Every select uses the Fitting Test select look: same chevron, padding, type */
+select{-webkit-appearance:none;appearance:none;padding-right:40px;background-color:var(--surface,#fff);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px 16px;padding-left:12px;font-size:var(--fs-label);font-weight:500;color:var(--ink)}
+
+/* API sidebar nav: API rows with a chevron, versions listed underneath when open */
+.ct-nav{display:grid;gap:4px;padding:12px}
+.ct-nav-api,.ct-nav-ver{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:8px;background:none;text-align:left;color:var(--ink);cursor:pointer}
+.ct-nav-api{min-height:40px;padding:8px 12px;font-size:var(--fs-body);font-weight:600}
+.ct-nav-api:hover,.ct-nav-ver:hover{background:#f4f5f7}
+.ct-chev{display:inline-flex;flex:none;color:var(--muted);transition:transform .15s}
+.ct-nav-group.open .ct-chev{transform:rotate(90deg)}
+.ct-nav-name{flex:1;min-width:0}
+.ct-nav-count{flex:none;min-width:24px;padding:0 8px;border-radius:999px;background:#eef0f3;font-size:var(--fs-small);font-weight:600;line-height:20px;text-align:center;color:var(--muted)}
+.ct-nav-vers{display:grid;gap:4px;padding:4px 0 8px}
+/* version text lines up with the API name (12px + 16px chevron + 8px gap); hover / active fill spans the full row like the API rows */
+.ct-nav-ver{padding-left:36px!important}
+.ct-nav-ver{justify-content:space-between;min-height:40px;padding:8px 12px;font-size:var(--fs-body);font-weight:500}
+.ct-nav-ver.active{background:#eef0f3;font-weight:600}
+.ct-nav-ver .pill{font-size:var(--fs-caption)}
+.ct-summary{margin:12px 0 0;font-size:var(--fs-body);line-height:1.6;color:var(--muted)}
+.ct-meta .ct-ver{font-size:var(--fs-label);font-weight:600;color:var(--ink)}
+/* API › Execution: no 1 → 2 → 3 source-flow diagram; the settings block starts at the top */
+.contract-content .source-flow{display:none}
+.contract-content .source-setting{margin-top:0}
+/* JSON Preview: no divider under the API Request / API Response heads, no "4 fields" / "200 OK" tags */
+.json-compare .card-head{border-bottom:0}
+.json-compare .card-head .pill{display:none}
+/* Hero title row: name, version tag, status tag */
+.ct-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.ct-title h2{margin-right:4px}
+.ct-ver-tag{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:var(--fs-small);font-weight:600}
+.ct-title .ct-status{border:1px solid transparent}
+/* Hero: no vertical margins between the text lines; action buttons centred vertically on the right */
+.contract-shell .ct-hero{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.ct-hero-text{min-width:0}
+.contract-shell .ct-hero-top{margin-bottom:0}
+.ct-hero-text .ct-summary{margin-top:0}
+@media(max-width:720px){.contract-shell .ct-hero{flex-direction:column;align-items:flex-start}}
+.ct-hero-text .ct-title{margin-bottom:8px}
+/* Delete version button: secondary button with red text */
+.ct-actions .ct-actions /* New version dialog: minor / major choice */
+.ct-kinds{grid-column:1/-1;display:grid;gap:12px}
+.ct-kind{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ct-kind:has(input:checked){border-color:#111;background:#f8f9fb}
+.ct-kind input[type=radio]{width:16px!important;height:16px!important;min-height:0!important;margin:4px 0 0;padding:0;flex:none}
+.ct-kind>span{flex:1;min-width:0}
+.ct-kind strong,.ct-kind small{display:block}
+.ct-kind strong{font-size:var(--fs-body);color:var(--ink)}
+.ct-kind small{margin-top:4px;font-size:var(--fs-label);line-height:1.5;color:var(--muted)}
+
+/* Inputs / selects / textareas: focus shows only the blue border, no grey outline ring */
+input:not([type=checkbox]):not([type=radio]):focus,input:not([type=checkbox]):not([type=radio]):focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible,#expression-editor:focus,.file-picker:focus-within{outline:none}
+
+/* out-of-date result: amber notice, previous result dimmed */
+.wf-sec .stale-notice:not([hidden]){display:flex;align-items:center;gap:8px;margin:0;border-radius:0;padding:12px 20px;background:var(--warn-bg);color:var(--warn-text);font-size:13px;font-weight:500}
+.wf-sec .stale-notice:not([hidden])~*{opacity:.45;transition:opacity .15s}
+/* Recalculate at the right end of the out-of-date notice */
+.wf-sec .stale-notice>span{flex:1;min-width:0}
+.wf-sec .stale-notice .stale-recalc{flex:none;margin-left:auto}
+
+/* Delete = warning red (design-system danger tokens): red outline in the hero, solid red in the confirm dialog */
+.ct-actions .btn.ct-delete:not(.link){border-color:var(--danger-line,#e8c4c1);background:var(--surface,#fff);color:var(--danger,#b23932)}
+.ct-actions .btn.ct-delete:not(.link):hover{border-color:var(--danger,#b23932);background:var(--danger-bg,#fbeeed)}
+body .btn.primary.ct-danger:not(.link){border-color:var(--danger,#b23932);background:var(--danger,#b23932);color:#fff}
+body .btn.primary.ct-danger:not(.link):hover{border-color:#962f29;background:#962f29}
+/* New version: secondary button, brand text and brand outline */
+.ct-actions .btn[data-ct-newver]:not(.link){border-color:var(--brand,#005eb8);background:var(--surface,#fff);color:var(--brand,#005eb8)}
+.ct-actions .btn[data-ct-newver]:not(.link):hover{border-color:var(--brand-hover,#004f9c);background:var(--surface-active,#e7eef9);color:var(--brand-hover,#004f9c)}
+/* Input Mode as underline tabs */
+.contract-variants.ct-variant-tabs{display:block;padding:20px}
+.ct-variant-tabs>strong{display:block;margin-bottom:4px;font-size:16px;font-weight:600}
+.ct-variant-tabs .tabs{margin:0 0 12px}
+.ct-variant-tabs>.sub{margin:0}
+/* Input Mode: no description under the tabs, no "… fields" heading above the mode's table */
+.ct-variant-tabs>.sub,.variant-fields>h3{display:none}
+.ct-variant-tabs .tabs{margin-bottom:0}
+/* Input Mode tabs: divider runs the full card width, no padding under it; title and tabs keep the 20px inset */
+.contract-variants.ct-variant-tabs{padding:20px 0 0}
+.ct-variant-tabs>strong{padding:0 20px}
+.ct-variant-tabs .tabs{margin:0;padding:0 20px}
+/* Shared input: 40px before step 1 */
+.shared-input{margin-bottom:40px}
+/* API version picker beside each step's API link */
+.wf-sec-title p .wf-ver-select{display:inline-block;width:auto;height:32px;min-height:32px;margin-left:12px;padding:0 36px 0 10px;background-position:right 10px center;font-size:13px;vertical-align:middle}
+/* API version picker sits left of Calculate in the step header */
+.wf-sec-side .wf-ver-select{order:-1;width:auto;height:40px;min-height:40px;margin:0;padding:0 36px 0 12px;background-position:right 12px center;font-size:13px}
+.wf-sec-side:has(.wf-ver-select){flex-direction:row;align-items:center}
+/* Execution tab: no "Execution source" label inside the box, the card title already says it */
+.contract-content .source-setting>div>span:first-child{display:none}

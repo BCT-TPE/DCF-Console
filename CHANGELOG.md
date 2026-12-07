@@ -13,6 +13,18 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-07
+
+### Commits
+
+- 整合主管的 Audit Center、Equipment 頁並全站套用 DCF 設計系統
+  - 加入主管的 Audit Center 與 Equipment（Frame、Pedal、Saddle 等）頁面，在 shadow DOM 中執行，稽核橫幅統一用主管的資料
+  - 全站套用 design-system/ 的 token：Manrope 字體、品牌藍、字級與字重、圓角、底線分頁
+  - 按鈕和 Audit Center 一致：高 36、圖示間距 6；欄位高 36
+  - Fitting Test：數值變更後才顯示提示並附 Recalculate；每個步驟可選 API 的 Active / Published 版本；修正 Frame Configuration 示意圖標籤
+  - API：版本號改為 v1.0、v1.1…；Active 也能測試與 New version；New version 改次要按鈕、Delete 改紅色；Frame Configuration 拿掉 Input Mapping、Input Mode 改分頁、Execution 與其他 API 一致
+  - 剩下不在 token 內的顏色、圓角、字重、全大寫和 title 提示都改成設計系統的值
+
 ## 2026-12-02
 
 ### Commits

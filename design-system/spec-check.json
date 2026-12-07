@@ -1,0 +1,551 @@
+{
+ "about": "DCF console component spec (2026-11-27), written from the Audit Center page. audit-polish.cjs measures every visible element against these rules. Sizes and the reasons behind them are in README.md. Frame list detail panel and Bike Geometry rules added 2026-12-04.",
+ "rules": [
+  {
+   "name": "Button",
+   "sel": ".btn:not(.link):not(.small)",
+   "expect": {
+    "height": 40,
+    "radius": 6,
+    "size": 14,
+    "weight": 500
+   },
+   "from": "README.md Button (toolbar buttons are 36, see Toolbar button); Edit frame in the frame detail panel is a text link (README 車架詳細面板, 2026-12-03), see Edit frame text link",
+   "not": ".toolbar .btn, #audit-scan, .frame-panel-edit"
+  },
+  {
+   "name": "Button, small",
+   "sel": ".btn.small",
+   "expect": {
+    "height": 32,
+    "radius": 6,
+    "size": 13,
+    "weight": 500
+   },
+   "from": "README.md Button"
+  },
+  {
+   "name": "Header menu item",
+   "sel": ".module-link",
+   "expect": {
+    "height": 56,
+    "size": 14,
+    "weight": 600
+   },
+   "from": "README.md Header"
+  },
+  {
+   "name": "Page title",
+   "sel": ".page-head h1",
+   "expect": {
+    "size": 28,
+    "weight": 500
+   },
+   "from": "README.md Type scale"
+  },
+  {
+   "name": "Summary number, tablet and desktop",
+   "sel": ".audit-summary strong",
+   "expect": {
+    "size": 48,
+    "weight": 300
+   },
+   "from": "README.md Summary",
+   "at": [
+    771,
+    9999
+   ]
+  },
+  {
+   "name": "Summary number, phone",
+   "sel": ".audit-summary strong",
+   "expect": {
+    "size": 28,
+    "weight": 300
+   },
+   "from": "README.md Summary",
+   "at": [
+    0,
+    770
+   ]
+  },
+  {
+   "name": "Count pill",
+   "sel": ".audit-tab i",
+   "expect": {
+    "height": 20,
+    "radius": "pill",
+    "size": 12,
+    "weight": 600
+   },
+   "from": "README.md Tabs"
+  },
+  {
+   "name": "Card",
+   "sel": ".audit-card",
+   "expect": {
+    "radius": 12
+   },
+   "from": "README.md Card"
+  },
+  {
+   "name": "Table header",
+   "sel": ".audit-table th",
+   "expect": {
+    "height": 38,
+    "size": 13,
+    "weight": 600
+   },
+   "from": "README.md Table"
+  },
+  {
+   "name": "Item thumbnail",
+   "sel": ".audit-thumb",
+   "expect": {
+    "width": 56,
+    "height": 40,
+    "radius": 6
+   },
+   "from": "README.md Table"
+  },
+  {
+   "name": "Size tag",
+   "sel": ".audit-size",
+   "expect": {
+    "radius": 6,
+    "size": 12,
+    "weight": 600
+   },
+   "from": "README.md Table"
+  },
+  {
+   "name": "Status dot (severity, new)",
+   "sel": ".audit-dot, .audit-new-dot",
+   "expect": {
+    "width": 7,
+    "height": 7
+   },
+   "from": "README.md Status dot"
+  },
+  {
+   "name": "Text link",
+   "sel": ".text-link",
+   "expect": {
+    "size": 14,
+    "weight": 600
+   },
+   "from": "README.md Text link"
+  },
+  {
+   "name": "Field label",
+   "sel": ".field-label",
+   "expect": {
+    "size": 13,
+    "weight": 600
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Text field (13px is a DCF exception)",
+   "sel": ".field > input",
+   "expect": {
+    "height": 36,
+    "radius": 8,
+    "size": 13
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Dropdown (ui-select)",
+   "sel": ".ui-select",
+   "expect": {
+    "height": 36,
+    "radius": 8,
+    "size": 13
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Time digit box",
+   "sel": ".time-boxes .tb",
+   "expect": {
+    "width": 36,
+    "height": 36,
+    "radius": 8,
+    "size": 13
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Hint / error line",
+   "sel": ".field-error, .interval-hint",
+   "expect": {
+    "size": 12,
+    "weight": 500
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Radio",
+   "sel": ".radio-row input[type=radio]",
+   "expect": {
+    "width": 16
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Radio option",
+   "sel": ".radio-row",
+   "expect": {
+    "size": 14,
+    "weight": 500
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Weekday dot",
+   "sel": ".day-dot",
+   "expect": {
+    "width": 32,
+    "height": 32
+   },
+   "from": "README.md Form field"
+  },
+  {
+   "name": "Dialog",
+   "sel": ".algo-dialog",
+   "expect": {
+    "radius": 12
+   },
+   "from": "README.md Dialog"
+  },
+  {
+   "name": "Dialog title",
+   "sel": ".algo-dialog h2",
+   "expect": {
+    "size": 20,
+    "weight": 600
+   },
+   "from": "README.md Dialog"
+  },
+  {
+   "name": "Confirm title",
+   "sel": ".sm-confirm h2, .sm-confirm h3",
+   "expect": {
+    "size": 16,
+    "weight": 600
+   },
+   "from": "README.md Confirm"
+  },
+  {
+   "name": "Close X",
+   "sel": "#dialog-close, #close-drawer",
+   "expect": {
+    "width": 36,
+    "height": 36,
+    "radius": 6
+   },
+   "from": "README.md Dialog"
+  },
+  {
+   "name": "Header filter menu",
+   "sel": ".audit-cat-pop",
+   "expect": {
+    "radius": 8
+   },
+   "from": "README.md Filter menu"
+  },
+  {
+   "name": "Checkbox",
+   "sel": ".audit-cat-pop input[type=checkbox]",
+   "expect": {
+    "width": 16,
+    "radius": 4
+   },
+   "from": "README.md Filter menu"
+  },
+  {
+   "name": "Tooltip (i)",
+   "sel": ".trunc-tip",
+   "expect": {
+    "size": 13,
+    "radius": 6,
+    "maxWidth": 320
+   },
+   "from": "README.md Tooltip"
+  },
+  {
+   "name": "Panel title",
+   "sel": ".drawer-head h2",
+   "expect": {
+    "size": 20,
+    "weight": 600
+   },
+   "from": "README.md Type scale (彈窗標題 20/600)"
+  },
+  {
+   "name": "Panel section title",
+   "sel": ".drawer .form-section h3, .frame-panel .frame-summary h2, .frame-panel .card-head h2",
+   "expect": {
+    "size": 16,
+    "weight": 600
+   },
+   "from": "README.md Type scale (區塊標題 16/600)"
+  },
+  {
+   "name": "Search field",
+   "sel": ".toolbar .search input",
+   "expect": {
+    "height": 36,
+    "size": 13
+   },
+   "from": "README.md Form field (13px is a DCF exception)"
+  },
+  {
+   "name": "Underline tab",
+   "sel": ".audit-tab, .page-tab",
+   "expect": {
+    "size": 14,
+    "weight": 600
+   },
+   "from": "README.md Tabs (14/600 since 2026-12-01)"
+  },
+  {
+   "name": "Underline tab height",
+   "sel": ".audit-tab",
+   "expect": {
+    "height": 48
+   },
+   "from": "README.md Tabs"
+  },
+  {
+   "name": "Toolbar button",
+   "sel": ".toolbar .btn, #audit-scan",
+   "expect": {
+    "height": 36
+   },
+   "from": "README.md Buttons (toolbar button 36px, 2026-12-01)"
+  },
+  {
+   "name": "Frame name",
+   "sel": "#records .frame-tree-leaf .frame-link",
+   "expect": {
+    "size": 14,
+    "weight": 600
+   },
+   "from": "README.md 清單頁"
+  },
+  {
+   "name": "Tree group name",
+   "sel": "#records .frame-tree-group > summary strong",
+   "expect": {
+    "size": 14,
+    "weight": 600
+   },
+   "from": "README.md 清單頁"
+  },
+  {
+   "name": "Type tag",
+   "sel": "#records .frame-tree-leaf > .pill",
+   "expect": {
+    "size": 12,
+    "weight": 600
+   },
+   "from": "README.md 清單頁 (車型標籤)"
+  },
+  {
+   "name": "Visibility checkbox",
+   "sel": ".vis-box",
+   "expect": {
+    "height": 16,
+    "radius": 4
+   },
+   "from": "README.md 側邊面板與表單 (勾選框)"
+  },
+  {
+   "name": "Form checkbox",
+   "sel": ".check-label input[type=checkbox]",
+   "expect": {
+    "height": 16,
+    "radius": 4
+   },
+   "from": "README.md 側邊面板與表單 (勾選框)"
+  },
+  {
+   "name": "List table header",
+   "sel": "#records > .frame-thead",
+   "expect": {
+    "height": 38,
+    "size": 13,
+    "weight": 600
+   },
+   "from": "README.md Table"
+  },
+  {
+   "name": "Size button",
+   "sel": ".size-opt span",
+   "expect": {
+    "height": 40,
+    "radius": 8,
+    "size": 14,
+    "weight": 500
+   },
+   "from": "README.md 側邊面板與表單 (尺寸按鈕)"
+  },
+  {
+   "name": "Geometry size button",
+   "sel": ".geo-size",
+   "expect": {
+    "height": 40,
+    "radius": 8,
+    "size": 14,
+    "weight": 500
+   },
+   "from": "README.md 側邊面板與表單: Bike Geometry 欄位 (2026-12-03)"
+  },
+  {
+   "name": "Geometry field count",
+   "sel": ".geo-count",
+   "expect": {
+    "size": 12,
+    "weight": 600
+   },
+   "from": "README.md 側邊面板與表單: Bike Geometry 欄位 (2026-12-03)"
+  },
+  {
+   "name": "Geometry column header",
+   "sel": ".geometry-head",
+   "expect": {
+    "size": 13,
+    "weight": 600
+   },
+   "from": "README.md 側邊面板與表單: Bike Geometry 欄位 (2026-12-03)"
+  },
+  {
+   "name": "Edit frame text link",
+   "sel": ".frame-panel .frame-panel-edit",
+   "expect": {
+    "size": 14,
+    "weight": 600
+   },
+   "from": "README.md 側邊面板與表單: 車架詳細面板 (2026-12-03)"
+  }
+ ],
+ "neverDisabled": [
+  {
+   "name": "Scan now",
+   "sel": "#audit-scan:not([aria-busy=true])",
+   "from": "README.md Button: Scan now shows a spinner while busy, it is never greyed out"
+  },
+  {
+   "name": "Dialog Save",
+   "sel": ".algo-dialog .btn.primary",
+   "from": "README.md Form: errors show under the field after Save, the button stays on"
+  }
+ ],
+ "bannedText": [
+  {
+   "text": "Create frame",
+   "from": "Candace 2026-11-27",
+   "why": "稽核中心不會從這裡建立車架，連結已拿掉"
+  },
+  {
+   "text": "建立車架",
+   "from": "Candace 2026-11-27",
+   "why": "同上"
+  },
+  {
+   "text": "Reopen",
+   "from": "Candace 2026-11-27",
+   "why": "Closed 的問題不能重新開啟"
+  },
+  {
+   "text": "重新開啟",
+   "from": "Candace 2026-11-27",
+   "why": "同上"
+  },
+  {
+   "text": "Not in Frame List",
+   "from": "Candace 2026-11-27",
+   "why": "拿掉"
+  },
+  {
+   "text": "不在車架清單",
+   "from": "Candace 2026-11-27",
+   "why": "拿掉"
+  },
+  {
+   "text": "View difference",
+   "from": "Candace 2026-11-27",
+   "why": "拿掉"
+  },
+  {
+   "text": "查看差異",
+   "from": "Candace 2026-11-27",
+   "why": "拿掉"
+  },
+  {
+   "text": "Mark as resolved",
+   "from": "Candace 2026-11-27",
+   "why": "只剩「關閉」"
+  },
+  {
+   "text": "已處理",
+   "from": "Candace 2026-11-27",
+   "why": "分頁叫「已關閉」"
+  },
+  {
+   "text": "個問題",
+   "sel": ".audit-table",
+   "from": "Candace 2026-11-27",
+   "why": "每列都有項目名稱，不再顯示問題數"
+  },
+  {
+   "text": "Edit settings",
+   "from": "Candace 2026-11-27",
+   "why": "連結改叫 Settings"
+  },
+  {
+   "text": "編輯設定",
+   "sel": "#audit-settings-inline",
+   "from": "Candace 2026-11-27",
+   "why": "連結改叫「設定」"
+  },
+  {
+   "text": "No new issues",
+   "from": "Candace 2026-11-27",
+   "why": "每次掃描都要有新問題進來"
+  },
+  {
+   "text": "沒有新問題",
+   "from": "Candace 2026-11-27",
+   "why": "同上"
+  },
+  {
+   "text": "comma separated",
+   "from": "Candace 2026-11-27",
+   "why": "改成欄位下方的提示",
+   "sel": ".audit-schedule-dialog"
+  },
+  {
+   "text": "Total frames",
+   "from": "Candace 2026-12-01",
+   "why": "Frame list 統計卡片拿掉，數字在表頭篩選選單"
+  },
+  {
+   "text": "Available size combinations",
+   "from": "Candace 2026-12-01",
+   "why": "同上"
+  },
+  {
+   "text": "NEW RECORD",
+   "from": "Candace 2026-12-01",
+   "why": "不用全大寫小標，新增車架在側邊面板"
+  },
+  {
+   "text": "以逗號分隔",
+   "from": "Candace 2026-12-01",
+   "why": "可用尺寸改成按鈕"
+  }
+ ]
+}

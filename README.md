@@ -193,3 +193,15 @@ Everything else is byte-for-byte the same as the live site.
 
 Data is stored in the browser's localStorage, per origin, so this local copy starts with
 the default demo data and does not share data with the live site.
+
+## Type scale
+
+All font sizes use the tokens in `type-scale.css` (loaded last):
+11 caption · 12 small · 13 label · 14 body · 16 title · 18 h3 · 20 h2 · 24 stat · 28 h1 · 32 display.
+Weights: 400 / 500 / 600 / 700 only. The header is 64px high.
+Spacing: every padding, margin and gap is a multiple of 4px (4, 8, 12, 16, 20, 24, 28, 32 …);
+only `-1px` border overlaps and `margin:auto` are exempt.
+
+When the PM ships new CSS, add the file to `FILES` in `tools/type-scale.py` and run
+`python3 tools/type-scale.py` to snap every `font-size` / `font-weight` back onto the scale and every padding / margin / gap onto the 4px grid
+(halves round up: 10 → 12, 18 → 20; 1px → 0).

@@ -1,0 +1,11 @@
+/* Inside the DCF shadow root: the site header comes from the outer page, so the DCF header is hidden */
+.dcf-body .global-header{display:none!important}
+.dcf-body{min-height:0}
+
+/* 稽核橫幅和其他頁一致：說明與連結 12px，粗字 600，間距 12 */
+.audit-banner{gap:12px}
+.audit-banner span,.audit-banner b{font-size:var(--text-xs,12px)}
+.audit-banner strong,.audit-banner b{font-weight:600}
+
+/* 按鈕和 Audit Center 一致：圖示與文字間距 6 */
+.btn{gap:6px}

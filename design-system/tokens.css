@@ -1,0 +1,84 @@
+/* DCF console design system tokens. Based on the Service Management tokens (variables only), plus a few DCF additions at the end.
+   See design-system/README.md for how each one is used.
+   Copied 2026-11-27 from /Users/candace/code/Service Management/design-system/tokens.css.
+   This is a snapshot: later changes there do not reach this file.
+   The typography classes (.page-title, .body, .label, ...) are left out on purpose: DCF already uses some of those class names. */
+:root {
+  --page: #f2f6fb;
+  --page-wash: #fefeff;
+  --surface: #ffffff;
+  --surface-muted: #f4f6f9;
+  --surface-soft: #f8fafc;
+  --surface-hover: #fafbfd;
+  --surface-selected: #f6f9fd;
+  --surface-active: #e7eef9;
+  --surface-icon-hover: #e9eef5;
+  --surface-disabled: #e3e8ef;
+  --ink: #10182a;
+  --ink-strong: #172033;
+  --ink-body: #344258;
+  --ink-muted: #56657a;
+  --ink-faint: #8490a1;
+  --ink-disabled: #6b7788;
+  --ink-icon-muted: #8a9bb0;
+  --line: #e1e6ef;
+  --line-card: #e4eaf2;
+  --line-divider: #e9edf4;
+  --line-row: #eef1f5;
+  --line-ring: #c9d3df;
+  --line-hover: #aeb9c8;
+  --line-search: #d5deea;
+  --dot: #c3d0de;
+  --brand: #005eb8;
+  --brand-hover: #004f9c;
+  --brand-text: #00488f;
+  --brand-line: #b9cdea;
+  --brand-line-soft: #c9d9f0;
+  --unread: #3a6fd8;
+  --ok: #488269;
+  --ok-text: #236644;
+  --ok-bg: #eaf6ef;
+  --ok-line: #bbddc9;
+  --ok-bg-soft: #f5fbf7;
+  --warn: #b7791f;
+  --warn-text: #6e4a06;
+  --warn-bg: #fff6df;
+  --danger: #b23932;
+  --danger-bg: #fbeeed;
+  --danger-line: #e8c4c1;
+  --phase-verification: var(--brand);
+  --phase-action: var(--warn);
+  --phase-followup: var(--ink-muted);
+  --phase-closed: var(--ok);
+  --scrim: #10182a73;
+  --space-3: 12px;
+  --radius-xs: 4px; /* DCF: checkbox only */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --shadow-card: 0 10px 36px rgba(30,70,120,0.07);
+  --shadow-menu: 0 12px 32px rgba(23,50,80,0.14);
+  --shadow-dialog: 0 20px 60px rgba(16,24,42,0.25);
+  --shadow-focus: 0 0 0 3px rgba(0,94,184,0.12);
+  --shadow-hairline: 0 0 0 1px #e4eaf2;
+  --shadow-segment: 0 1px 2px rgba(23,50,80,0.12);
+  --font-sans: Manrope, "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, monospace;
+
+  /* ---- Type scale (same as Service Management) ---- */
+  --text-xs: 12px;      /* hint and error lines, count pills, size tag */
+  --text-sm: 13px;      /* table header, field label, input text, issue type, dialog body */
+  --text-md: 14px;      /* body, table cells, buttons, menu */
+  --text-lg: 16px;      /* tabs, section title, confirm title */
+  --text-xl: 20px;      /* dialog title */
+  --text-2xl: 28px;     /* page title */
+  --text-display: 48px; /* summary numbers (weight 300) */
+
+  /* ---- DCF additions (not in Service Management) ---- */
+  --logo-ink: #202020;          /* DCF mark and wordmark */
+  --warn-yellow: #E2A400;       /* Warning dot: warnings must not look like critical red */
+  --warn-yellow-text: #B08000;  /* yellow text on white, 3.5:1, only for short labels */
+  --warm-line: #F1DBB4;         /* amber outline on warning chips */
+}

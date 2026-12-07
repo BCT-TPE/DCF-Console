@@ -1,0 +1,130 @@
+/* DCF design system (2026-12-04), applied site-wide. Loaded last, after type-scale.css.
+   Spec: design-system/ (tokens.css, components.css, rules.md), the same set Audit Center and Equipment use.
+   Only looks change here (colour, type, sizes, corners); page structure stays as it is. */
+@import url("design-system/tokens.css");
+
+/* Old token names point at design-system values, the same aliases the DCF console uses */
+:root{
+  --paper:var(--page);--muted:var(--ink-body);--soft:var(--line-divider);
+  --navy:var(--brand);--hover:var(--brand-hover);--ai:var(--brand);--ai-soft:var(--surface-active);
+  --success:var(--ok-text);--success-bg:var(--ok-bg);--error:var(--danger);
+  --radius:var(--radius-lg);--shadow:var(--shadow-card);--focus:var(--brand);
+  /* type scale 12/13/14/16/20/28/48 only */
+  --fs-caption:12px;--fs-small:12px;--fs-label:13px;--fs-body:14px;--fs-title:16px;
+  --fs-h3:16px;--fs-h2:20px;--fs-stat:20px;--fs-h1:28px;--fs-display:48px;
+}
+.release39{--blue:var(--brand);--blue-soft:var(--surface-active);--ink:#10182a;background:var(--page)}
+body{font-family:var(--font-sans);color:var(--ink);background:var(--page)}
+:focus-visible{outline:2px solid var(--brand)}
+
+/* Weights 300–600 only; page title 28/500 */
+strong,b{font-weight:600}
+h1,.release39 h1,.a40-hero h1,.audit-hero39 h1{font-size:28px;font-weight:500;letter-spacing:0}
+h2{font-weight:600}
+
+/* Header: 56px, page-wash, no divider; DCF mark + wordmark; menu 14/600 with a 2px brand underline */
+.global-header,.release39 .global-header{height:56px;border-bottom:0;box-shadow:none;background:var(--page-wash)}
+.shell{min-height:calc(100vh - 56px)}
+.sidebar{top:56px;height:calc(100vh - 56px)}
+.global-brand{gap:16px;border-right:0}
+.global-brand .brand-mark,.global-brand .brand-word{display:block;flex:none;background-color:var(--logo-ink);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.global-brand .brand-mark{--logo:url("assets/dcf-logo.svg");width:25px;height:20px}
+.global-brand .brand-word{--logo:url("assets/dcf-wordmark.svg");width:154px;height:16px}
+.global-brand .brand-text{display:grid;gap:4px}
+.global-brand .brand-sub{font-size:12px;font-weight:500;line-height:1;color:var(--ink-muted)}
+.module-link{font-size:14px;font-weight:600;color:var(--ink-body)}
+.module-link:hover{background:none;color:var(--ink)}
+.module-link.active{color:var(--ink)}
+.module-link.active:after,.module-link.active::after{height:2px;border-radius:0;background:var(--brand)}
+
+/* Page padding: 36 desktop, 24 tablet (≤1200), 16 phone (≤770) */
+.content,.release39 .content{padding:34px 36px 48px}
+@media(max-width:1200px){.content,.release39 .content{padding:28px 24px 40px}}
+@media(max-width:770px){.content,.release39 .content{padding:20px 16px 32px}}
+
+/* Buttons: 36px like Audit Center (small 32px), 6px corners, 500, icon gap 6. Text links (.btn.link) unchanged */
+.btn:not(.link),.release39 .btn:not(.link),.a40-secondary{height:36px;min-height:36px;padding:0 16px;gap:6px;border:1px solid var(--line-ring);border-radius:var(--radius-sm)!important;background:var(--surface);color:var(--ink);font-size:14px;font-weight:500;box-sizing:border-box}
+.btn:not(.link):hover,.a40-secondary:hover{border-color:var(--line-ring);background:var(--line-row)}
+.btn.primary:not(.link),.release39 .btn.primary:not(.link),.a40-primary{border-color:var(--brand);background:var(--brand);color:#fff;border-radius:var(--radius-sm)!important}
+.btn.primary:not(.link):hover,.release39 .btn.primary:not(.link):hover,.a40-primary:hover{border-color:var(--brand-hover);background:var(--brand-hover)}
+.btn.small:not(.link){height:32px;min-height:32px;padding:0 12px;font-size:13px}
+.btn:not(.link):focus-visible{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus)}
+.btn.link{color:var(--brand);font-weight:600}
+.icon-btn{width:36px;min-width:36px;height:36px;min-height:36px;border-radius:var(--radius-sm)!important}
+
+/* Fields: 36px, 8px corners, 13/500, line border; focus = brand border + soft ring */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),select{height:36px;min-height:36px;box-sizing:border-box}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),select,textarea{border:1px solid var(--line);border-radius:var(--radius-md)!important;background-color:var(--surface);color:var(--ink);font-size:13px;font-weight:500}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus)}
+input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
+input[type=checkbox]{border-radius:var(--radius-xs)}
+.field label,.field>span,.field-label,label.field>span:first-child{font-size:13px;font-weight:600;color:var(--ink-body)}
+
+/* Cards, dialogs, menus */
+.card{border-color:var(--line-card);border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+.modal,.dialog,.algo-dialog{border-radius:var(--radius-lg);box-shadow:var(--shadow-dialog)}
+
+/* Tables: header 13/600 on surface-muted, rows divided by line-divider */
+table th{color:var(--ink-body);font-size:13px;font-weight:600}
+table td{border-color:var(--line-divider)}
+
+/* Pills: grey by default, status colours from the tokens */
+.pill{font-size:12px;font-weight:600}
+.pill.blue{background:var(--surface-active);color:var(--brand-text)}
+.pill.green{background:var(--ok-bg);color:var(--ok-text)}
+.pill.amber{background:var(--warn-bg);color:var(--warn-text)}
+/* 36px fields: vertical padding 0 so the value is not clipped (old rule was 12px top and bottom) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),select{padding-top:0;padding-bottom:0;line-height:34px}
+textarea{padding:8px 12px}
+
+/* Tabs: underline tabs 14/600 (design system), not the grey segmented pill */
+.tabs{gap:24px;padding:0;border-radius:0;background:none;border-bottom:1px solid var(--line-divider);width:auto;max-width:100%}
+.tab{height:44px;min-width:0;margin-bottom:-1px;padding:0 2px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--ink-muted);font-size:14px;font-weight:600}
+.tab:hover{color:var(--ink)}
+.tab.active{background:none;box-shadow:none;border-bottom-color:var(--brand);color:var(--ink)}
+
+/* 2026-12-07 對照設計系統：Fitting Test 與 API 頁剩下的舊值改成 token */
+/* 字重只用 300–600 */
+.content h3{font-weight:600}
+/* 圓角：卡片 12、按鈕／標籤 6、程式碼區塊 8 */
+.api-catalog,.ct-catalog,.api-hero,.ct-hero,.source-setting,.empty-icon{border-radius:var(--radius-lg)}
+.content pre{border-radius:var(--radius-md)}
+.size,span.size{border-radius:var(--radius-sm)}
+/* 版本選單和其他下拉一樣高 36 */
+.wf-sec-side .wf-ver-select{height:36px;min-height:36px}
+/* 狀態標籤 */
+.ct-status-draft{background:var(--line-row);color:var(--ink-body)}
+.ct-status-published{background:var(--surface-active);color:var(--brand-text)}
+.ct-status-active{background:var(--ok-bg);color:var(--ok-text)}
+.ct-status-retired{background:var(--surface-muted);color:var(--ink-muted)}
+/* 程式碼、表頭、版本清單 */
+.content code,.content code.block-code{color:var(--brand-text)}
+.content table th{background:var(--surface-muted)}
+.ct-nav-count{background:var(--line-row);color:var(--ink-body)}
+.ct-nav-ver.active{background:var(--surface-active)}
+.ct-lock{background:var(--surface-muted)}
+/* Execution source 方塊 */
+.source-setting{background:var(--surface-active);border-color:var(--brand-line)}
+.source-setting strong{color:var(--brand-text)}
+.source-setting span,.source-setting small{color:var(--ink-muted)}
+/* JSON 預覽 */
+.content pre{background:var(--ink);color:var(--surface-active)}
+/* Fitting Test */
+.wf-api{color:var(--ink)}
+.wf-dot{border-color:var(--line-ring)}
+.wf-src.algo{background:var(--surface-active);border-color:var(--brand-line);color:var(--brand-text)}
+.input-mode{background:var(--surface-icon-hover)}
+.section-bar{background:var(--surface-soft)}
+.algorithm-run{background:var(--ok-bg-soft);border-color:var(--ok-line)}
+.algorithm-run small{color:var(--ok-text)}
+.content .thumb{background:var(--surface)}
+/* 只有句首大寫 */
+.eyebrow,.wf-sec-step,.wf-io b{text-transform:none;letter-spacing:0}
+/* Header 語言選單 */
+.language-popover{border-radius:var(--radius-lg);box-shadow:var(--shadow-menu);border-color:var(--line)}
+.language-popover button{border-radius:var(--radius-sm)}
+.language-popover button:hover,.language-popover button.active{background:var(--surface-active);color:var(--brand-text)}
+.wf-src{border-radius:var(--radius-sm)}
+body .wf-api,body .wf-api:hover{color:var(--ink)}
+body .audit-banner.critical{background:var(--danger-bg);border-color:var(--danger-line)}
+body .audit-banner.critical,body .audit-banner.critical *{color:var(--danger)}

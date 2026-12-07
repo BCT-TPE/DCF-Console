@@ -1,0 +1,5 @@
+/* DCF pages (Audit Center, Equipment): keep our header, drop our page body, show the DCF page under it */
+.dcf-on #app{position:sticky;top:0;z-index:30}
+.dcf-on #app .app-frame{min-height:0}
+.dcf-on #app .shell,.dcf-on #app .content{display:none}
+#dcf-host[hidden]{display:none}
