@@ -128,3 +128,9 @@ textarea{padding:8px 12px}
 body .wf-api,body .wf-api:hover{color:var(--ink)}
 body .audit-banner.critical{background:var(--danger-bg);border-color:var(--danger-line)}
 body .audit-banner.critical,body .audit-banner.critical *{color:var(--danger)}
+
+/* 頁面底色和 Equipment 一致：上方 244px 由 page-wash 白色淡到 page 淺藍 */
+.app-frame,.release39.app-frame,.release39 .app-frame{background-color:var(--page);background-image:linear-gradient(180deg,var(--page-wash) 0,var(--page-wash) 62%,var(--page) 100%);background-size:100% 244px;background-repeat:no-repeat}
+.release39 .shell,.release39 .content,.release39 main{background:transparent}
+/* 漸層從 56px header 下方開始，和 Equipment 對齊 */
+body:not(.dcf-on) .app-frame{background-position:0 56px}

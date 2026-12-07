@@ -24,6 +24,8 @@ git config core.hooksPath .githooks
   - Fitting Test：數值變更後才顯示提示並附 Recalculate；每個步驟可選 API 的 Active / Published 版本；修正 Frame Configuration 示意圖標籤
   - API：版本號改為 v1.0、v1.1…；Active 也能測試與 New version；New version 改次要按鈕、Delete 改紅色；Frame Configuration 拿掉 Input Mapping、Input Mode 改分頁、Execution 與其他 API 一致
   - 剩下不在 token 內的顏色、圓角、字重、全大寫和 title 提示都改成設計系統的值
+- Rules Library、Fitting Test、API 頁面底色和 Equipment 一致
+  - 頁面上方 244px 由白色淡到淺藍色，從 header 下方開始，和 Equipment 相同
 
 ## 2026-12-02
 
