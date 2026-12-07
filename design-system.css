@@ -144,3 +144,146 @@ body:not(.dcf-on) .app-frame{background-position:0 56px}
 .page-tabs39.page-tabs39{border-bottom:1px solid var(--line)}
 .page-tabs39.page-tabs39>button{height:auto;padding:10px 0;border-bottom:2px solid transparent;color:var(--ink-body)}
 .page-tabs39.page-tabs39>button.active{border-bottom:2px solid var(--ink);color:var(--ink)}
+
+/* 2026-12-07 Rules Library 對齊 Equipment（第一組） */
+/* 1. 拿掉標題上方的全大寫小標（只有 Rules Library 三頁用 header() 會出現） */
+.page-head .badge-label{display:none}
+/* 2. 說明框：token 顏色，圓角 8 */
+.page-head~.notice{border-radius:var(--radius-md);background:var(--surface-active);color:var(--brand-text)}
+.page-head~.notice *{color:inherit}
+/* 3. 狀態標籤和 API 頁同一套：Draft 灰、Published 藍；Awaiting data 淡灰 */
+:is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line,.body-choice39) .pill{background:var(--surface-muted);color:var(--ink-muted)}
+:is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line,.body-choice39) .pill.amber{background:var(--line-row);color:var(--ink-body)}
+:is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line,.body-choice39) .pill.green{background:var(--surface-active);color:var(--brand-text)}
+/* 4. 編號（BDT-／SRC-／ALG-）和 Equipment 的 FR-001 一樣：一般字體 13/400 ink-body */
+:is(.body-choice39,.size-chart-list-item,.algorithm-list-item,.algorithm-hero,.size-chart-editor>.card-head) code{font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--ink-body);background:none;padding:0;letter-spacing:0}
+/* 5. 清單數量：和分頁數字一樣的灰色膠囊 12/600 */
+.size-chart-list-head strong,.algorithm-list-head .pill{display:inline-flex;align-items:center;height:20px;min-width:0;padding:0 7px;border-radius:var(--radius-pill);background:var(--line-divider);color:var(--ink-muted);font-size:12px;font-weight:600;line-height:1}
+/* 選中的列底色也是 surface-active，標籤改白底才看得出來 */
+:is(.size-chart-list-item,.algorithm-list-item,.body-choice39).active .pill{background:var(--surface)}
+
+/* 2026-12-07 Rules Library 第二組：不在 token 裡的圓角和顏色 */
+/* 圓角：卡片 12、圖示 8、選單 8、選單項目 6 */
+body .size-chart-list,body .algorithm-list-rail{border-radius:var(--radius-lg)}
+body .algorithm-editor-panel>.algorithm-hero{border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+body .empty .empty-icon{border-radius:var(--radius-lg)}
+body .algorithm-type-icon{border-radius:var(--radius-md);background:var(--surface-active);color:var(--brand)}
+/* Version history 的 ⋯ 選單 */
+body .action-popover{border-color:var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-menu)}
+body .action-popover button{border-radius:var(--radius-sm)}
+body .action-popover button:hover{background:var(--surface-active);color:var(--brand-text)}
+body .action-popover button.danger{color:var(--danger)}
+body .action-popover button.danger:hover{background:var(--danger-bg);color:var(--danger)}
+/* 演算法清單：選中的列、底部新增 */
+body .algorithm-list-item.active{background:var(--surface-active);box-shadow:inset 3px 0 var(--brand)}
+body .algorithm-list-add{color:var(--brand)}
+body .algorithm-list-add:hover{background:var(--surface-hover)}
+/* Body Dimension：卡片外框、選中卡片、M／F 標記、文字顏色 */
+body .body-choice39{border-color:var(--line-card)}
+body .body-choice39.active{background:var(--surface-active);border-color:var(--brand)}
+body .gender-mark,body .gender-mark.female{background:var(--surface-muted);color:var(--ink-muted)}
+body .body-matrix39>strong{color:var(--ink-muted)}
+body .body-matrix39 .region-label39{color:var(--ink)}
+body .body-source39{color:var(--ink-muted)}
+/* 表頭底色 */
+body .body-data39 th,body .body-data39 th:first-child{background:var(--surface-muted)}
+/* 尺寸不符清單：車架名稱 ink，說明 ink-body */
+body .size-chart-health>div{color:var(--ink-body)}
+body .size-chart-health>div strong{color:var(--ink)}
+/* Version history 的 ⋯ 按鈕：和圖示按鈕一樣 36px、圓角 6 */
+body .action-menu summary{width:36px;height:36px;border-color:var(--line-ring);border-radius:var(--radius-sm);color:var(--ink-body)}
+body .action-menu[open] summary{border-color:var(--brand-line);background:var(--surface-active);color:var(--brand-text)}
+/* 演算法 Outputs & formulas 編輯區 */
+body .auxiliary-help{color:var(--ink-muted);background:var(--surface-soft);border-bottom-color:var(--line-divider)}
+body .output-rail,body .insert-rail{border-color:var(--line-divider)}
+body .output-item.active{background:var(--surface-active);color:var(--brand-text)}
+body .output-item.active strong,body .output-item.active small{color:var(--brand-text)}
+body #expression-editor{background:var(--surface-soft);border-color:var(--line);border-radius:var(--radius-md);color:var(--ink)}
+body .formula-canvas{background:var(--surface-soft);border-color:var(--line)}
+body .editor-hint{color:var(--ink-muted)}
+body .syntax-ok{color:var(--ok-text);background:var(--ok-bg)}
+body .dependency-tags>span{background:var(--surface-muted)}
+body .insert-item{color:var(--ink-body);border-bottom-color:var(--line-row)}
+body .insert-item code,body .insert-item small{color:var(--ink-muted)}
+body .syntax-note{color:var(--warn-text);background:var(--warn-bg)}
+
+/* 2026-12-07 Rules Library 第三組：版面和元件 */
+/* 6. 演算法內頁分頁：左右留 24px，和卡片內容對齊 */
+body .algorithm-editor-panel>.contract-tabs{padding:0 24px}
+/* 7. Parameters／Functions／Results：灰色膠囊改成底線分頁，和其他分頁一樣 */
+body .insert-tabs{display:flex;gap:24px;padding:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+body .insert-tab{flex:none;height:auto;padding:10px 0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--ink-body);font-size:14px;font-weight:600;line-height:1.6;white-space:nowrap}
+body .insert-tab:hover{color:var(--ink);background:none}
+body .insert-tab.active{border-bottom-color:var(--ink);color:var(--ink);background:none;box-shadow:none}
+/* 8. 輸出清單的小標：句首大寫，和標籤一樣 13/600 */
+body .output-rail .group-title{font-size:13px;font-weight:600;color:var(--ink-body);text-transform:none;letter-spacing:0}
+/* 9. 尺寸表表頭：一行、38px，和 Equipment 清單表頭一樣 */
+body .size-chart-editor th{height:38px;padding-top:0;padding-bottom:0;white-space:nowrap}
+/* 10. 左側清單選中：兩頁都用 3px 品牌藍左線加 surface-active 底 */
+body .size-chart-list-item.active,body .algorithm-list-item.active{background:var(--surface-active);box-shadow:inset 3px 0 0 var(--brand)}
+/* 11. 區塊內的標題和旁邊的區塊標題一樣 16/600 */
+body .algorithm-editor-panel .form-section>h3{font-size:16px;font-weight:600}
+
+/* 2026-12-07 Sizing Charts 和 Algorithms 版面對齊 API 頁 */
+/* 左右欄：側欄 300px、間距 20，側欄跟著捲動 */
+body .size-chart-master-detail,body .algorithm-master-detail{grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+body .content>.page-head:has(+.size-chart-master-detail),body .content>.page-head:has(+.algorithm-master-detail){margin-bottom:20px}
+body .size-chart-list,body .algorithm-list-rail{position:sticky;top:20px;max-height:none;overflow:visible;box-shadow:none}
+/* 側欄標題：和 API 一樣 20px 留白，數量是灰字不是膠囊 */
+body .size-chart-list-head,body .algorithm-list-head{position:static;padding:20px;border-bottom:1px solid var(--line)}
+body .size-chart-list-head strong,body .algorithm-list-head .pill{display:inline;height:auto;padding:0;border-radius:0;background:none;font-size:14px;font-weight:500;color:var(--ink-muted)}
+/* 清單項目：外圍 12px、項目間 4px、圓角 8，選中只換底色不加左線 */
+body .algorithm-list-items{display:flex;flex-direction:column;gap:4px;padding:12px}
+body .size-chart-list{padding-bottom:12px}
+body .size-chart-list-item{width:auto;margin:4px 12px 0}
+body .size-chart-list-head+.size-chart-list-item{margin-top:12px}
+body .size-chart-list-item,body .algorithm-list-item{padding:12px;gap:8px;border:0;border-radius:var(--radius-md);background:none;box-shadow:none}
+body .size-chart-list-item:hover,body .algorithm-list-item:hover{background:var(--surface-muted)}
+body .size-chart-list-item.active,body .algorithm-list-item.active{background:var(--surface-active);box-shadow:none}
+body .algorithm-list-item code{margin-top:4px}
+/* Hero：獨立一張卡，留白 20、下方 20 */
+body .size-chart-editor{border:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
+body .size-chart-editor>.card-head,body .algorithm-editor-panel>.algorithm-hero{margin:0 0 20px;padding:20px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+body .algorithm-editor-panel>.algorithm-hero .ct-summary{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--ink-muted)}
+/* 分頁在卡片外，和 API 一樣不留左右空白 */
+body .algorithm-editor-panel>.contract-tabs{padding:0;margin:0 0 20px;border-left:0;border-right:0;border-radius:0;background:none}
+/* 內容卡：完整圓角和邊框，唯讀提示放在卡片頂端 */
+body .size-chart-body,body .algorithm-editor-panel>.studio-detail>.card{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+body .size-chart-body>.ct-lock{border-bottom:1px solid var(--line)}
+body .size-chart-body>.size-chart-health{border-top:0}
+@media(max-width:1100px){body .size-chart-master-detail,body .algorithm-master-detail{grid-template-columns:1fr}body .size-chart-list,body .algorithm-list-rail{position:static}}
+body .algorithm-editor-panel>.algorithm-hero{align-items:center}
+body .algorithm-hero-actions{flex:none;flex-wrap:nowrap}
+body .size-chart-list{background:var(--surface)}
+body .size-chart-list-item{width:calc(100% - 24px)}
+/* 清單和 hero 的版本／狀態寫法跟 API 一樣：清單左邊版本號、右邊狀態；hero 標題後面接版本框和狀態 */
+body .size-chart-list-item>strong,body .algorithm-list-item>strong{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+body .size-chart-list-meta,body .algorithm-list-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;font-weight:500;color:var(--ink-body)}
+body .size-chart-list-meta .ct-status,body .algorithm-list-meta .ct-status{font-size:12px}
+body .size-chart-list-item.active .ct-status,body .algorithm-list-item.active .ct-status{background:var(--surface)}
+body .lookup-title-line,body .algorithm-hero .api-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body .lookup-title-line h2,body .algorithm-hero .api-title h2{margin-right:4px}
+body :is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line) .pill.ct-status-draft{background:var(--line-row);color:var(--ink-body)}
+body :is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line) .pill.ct-status-published{background:var(--surface-active);color:var(--brand-text)}
+body :is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line) .pill.ct-status-retired{background:var(--surface-muted);color:var(--ink-muted)}
+body :is(.algorithm-hero,.lookup-title-line) .pill.ct-ver-tag{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600}
+body :is(.size-chart-list-item,.algorithm-list-item).active .pill.ct-status{background:var(--surface)}
+/* 清單只留名稱和狀態，同一列：名稱靠左、狀態靠右 */
+body .size-chart-list-item,body .algorithm-list-item{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+body .size-chart-list-item>strong,body .algorithm-list-item>strong{min-width:0}
+body .size-chart-list-meta,body .algorithm-list-meta{flex:none;margin-top:0}
+/* Sizing Charts hero 按鈕垂直置中 */
+body .size-chart-editor>.card-head{align-items:center}
+body .size-chart-editor>.card-head>.action-row{margin:0}
+body .size-chart-editor>.card-head h2{font-size:20px;font-weight:600;line-height:32px}
+/* Algorithms 側欄標題和 Sizing Charts 一樣：名稱左、數量右 */
+body .algorithm-list-head{display:flex;align-items:center;justify-content:space-between}
+body .algorithm-list-head .eyebrow{margin:0}
+body .algorithm-list-head strong{font-size:14px;font-weight:500;color:var(--ink-muted)}
+/* 側欄圓角：內容不能蓋住卡片的圓角 */
+body .algorithm-list-rail,body .size-chart-list{overflow:hidden}
+body .algorithm-list-head,body .size-chart-list-head{background:none}
+/* 名稱超過一行顯示 … */
+body .size-chart-list-item>strong,body .algorithm-list-item>strong{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* 側欄釘住時避開 56px 的全站 header，再留 20px */
+body .api-catalog,body .size-chart-list,body .algorithm-list-rail{top:76px}

@@ -29,6 +29,14 @@ git config core.hooksPath .githooks
 - API 頁英文介面補上錯誤訊息翻譯，分頁樣式和 Equipment 一致
   - API：Add API、欄位編輯的錯誤訊息和新增後的 Toast，英文介面不再出現中文
   - 分頁改成 Equipment（主管版）的樣式：14/600、選中黑色 2px 底線
+- Rules Library 設計一致性：Sizing Charts、Algorithms 版型對齊 API 頁，Fitting Test 改名 Fitting Workspace
+  - 標籤、編號、清單數量、圓角和顏色改用設計系統 token；演算法內頁分頁改成底線樣式
+  - Sizing Charts、Algorithms 改成 API 頁版型：300px 側欄、獨立 hero 卡、分頁在卡片外、唯讀提示放進內容卡
+  - 側欄只留名稱和狀態，名稱超過一行顯示刪節號；hero 標題後接版本框和狀態標籤，寫法和 API 一致
+  - Add algorithm 移到頁面右上角，拿掉 hero 圖示和重複的說明文字
+  - 側欄釘住時避開全站 header（API 頁一起修正）
+  - Algorithms 頁英文介面不再出現中文：對話框、版本紀錄、試算、錯誤訊息和日期
+  - 全站 nav 的 Fitting Test 改名 Fitting Workspace，API 頁標題改成 API，和 nav 一致
 
 ## 2026-12-02
 
