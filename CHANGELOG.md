@@ -26,6 +26,9 @@ git config core.hooksPath .githooks
   - 剩下不在 token 內的顏色、圓角、字重、全大寫和 title 提示都改成設計系統的值
 - Rules Library、Fitting Test、API 頁面底色和 Equipment 一致
   - 頁面上方 244px 由白色淡到淺藍色，從 header 下方開始，和 Equipment 相同
+- API 頁英文介面補上錯誤訊息翻譯，分頁樣式和 Equipment 一致
+  - API：Add API、欄位編輯的錯誤訊息和新增後的 Toast，英文介面不再出現中文
+  - 分頁改成 Equipment（主管版）的樣式：14/600、選中黑色 2px 底線
 
 ## 2026-12-02
 

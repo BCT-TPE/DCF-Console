@@ -134,3 +134,13 @@ body .audit-banner.critical,body .audit-banner.critical *{color:var(--danger)}
 .release39 .shell,.release39 .content,.release39 main{background:transparent}
 /* 漸層從 56px header 下方開始，和 Equipment 對齊 */
 body:not(.dcf-on) .app-frame{background-position:0 56px}
+
+/* 分頁和 Equipment（主管版）一致：14/600，未選 ink-body，選中 ink 加 2px ink 底線，上下 10px，分頁列底線 line，數字膠囊 12/600 */
+.tabs,.page-tabs39{gap:24px;border-bottom:1px solid var(--line)}
+.tab,.page-tabs39>button{display:inline-flex;align-items:center;gap:6px;height:auto;min-height:0;padding:10px 0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-body);font-size:14px;font-weight:600;line-height:1.6}
+.tab:hover,.page-tabs39>button:hover{color:var(--ink);background:none}
+.tab.active,.page-tabs39>button.active{border-bottom-color:var(--ink);color:var(--ink);background:none;box-shadow:none}
+.tab .count,.tab .pill,.page-tabs39>button span{padding:0 7px;border-radius:var(--radius-pill);background:var(--line-divider);color:var(--ink-muted);font-size:12px;font-weight:600}
+.page-tabs39.page-tabs39{border-bottom:1px solid var(--line)}
+.page-tabs39.page-tabs39>button{height:auto;padding:10px 0;border-bottom:2px solid transparent;color:var(--ink-body)}
+.page-tabs39.page-tabs39>button.active{border-bottom:2px solid var(--ink);color:var(--ink)}

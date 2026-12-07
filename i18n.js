@@ -2,6 +2,14 @@
 const storageKey='fitting-ui-language';
 const pairs=[
 /* API Contract: full-sentence English so EN mode shows no Chinese (added 2026-12-02) */
+/* API 頁的錯誤訊息和 Toast（2026-12-07 實測時發現沒翻譯） */
+["API 名稱與 Endpoint 不可空白","API name and endpoint can't be blank."],
+["這個 Endpoint 已經存在","This endpoint already exists."],
+["已新增 API，請依序設定 Request、Algorithm Requirements、Input Mapping 與 Response","API added. Next, set up Request, Algorithm Requirements, Input Mapping and Response."],
+["名稱與識別碼不可空白","Name and key can't be blank."],
+["條件式回傳必須填寫適用條件","Enter a condition for a conditionally returned field."],
+["請至少設定一個必要 Output","Set at least one required output."],
+["必要 Input 必須設定映射來源","Every required input needs a mapping source."],
 ["Frame Configuration 由管理者設定必要 Output、適用條件與執行順序。","Frame Configuration: an admin sets the required outputs, conditions and run order."],
 ["由管理者設定所需 Algorithm 類型、Output、適用條件與執行順序。","An admin sets the required algorithm types, outputs, conditions and run order."],
 ["選擇需要的 Algorithm 類型、必要 Output 與適用條件；Response Schema 不會自動反推執行流程。","Choose the algorithm types, required outputs and conditions. The Response Schema does not define the run order."],
