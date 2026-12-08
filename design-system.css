@@ -287,3 +287,192 @@ body .algorithm-list-head,body .size-chart-list-head{background:none}
 body .size-chart-list-item>strong,body .algorithm-list-item>strong{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* 側欄釘住時避開 56px 的全站 header，再留 20px */
 body .api-catalog,body .size-chart-list,body .algorithm-list-rail{top:76px}
+/* Edit API Field: description textarea (2026-12-08) */
+body .ct-field-textarea{width:100%;min-height:96px;resize:vertical;line-height:20px;font-family:inherit}
+/* Edit API Field: requirement radios (2026-12-08) */
+body .ct-radio-field .ct-radio-row{display:flex;gap:24px;align-items:center;min-height:36px}
+body .ct-radio-field .check-label{font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}
+body .ct-radio-field .check-label input{width:16px;height:16px;margin:0}
+body .ct-radio-field .check-label span{white-space:nowrap}
+/* block-code: no top margin (2026-12-08) */
+body .block-code{margin-top:0}
+/* API page: API tabs under the title, version-only rail (2026-12-08) */
+body .ct-api-tabs{margin:0 0 20px}
+body .ct-ver-nav .ct-nav-vers{padding:8px 0}
+body .ct-ver-nav .ct-nav-vers{gap:0}
+body .ct-ver-nav .ct-nav-ver{padding:12px!important;margin:4px 12px;width:calc(100% - 24px);border-radius:8px}
+/* API version rail = Sizing Charts rail (2026-12-08) */
+body .ct-catalog:has(.ct-ver-nav){padding:0 0 12px}
+body .ct-catalog:has(.ct-ver-nav) .catalog-title .eyebrow{margin:0 0 8px}
+body .ct-catalog:has(.ct-ver-nav) .catalog-title strong{font-weight:500;line-height:14px;color:rgb(86,101,122)}
+body .ct-ver-nav .ct-nav-vers{padding:0;gap:0}
+body .ct-ver-nav .ct-nav-ver{margin:12px 12px 0;font-weight:400;gap:12px}
+body .ct-ver-nav .ct-nav-ver strong{font-weight:600}
+body .ct-catalog .ct-ver-nav{padding:0;margin:0}
+body .ct-ver-nav .ct-nav-ver+.ct-nav-ver{margin-top:4px}
+/* page-head: 20px below on every page (2026-12-08) */
+body .page-head,body .content>.page-head{margin-bottom:20px!important}
+/* Rules Library: tabs under the page-head, same gap as the API page (2026-12-08) */
+body .content>.page-head+.page-tabs39{margin:0 0 20px}
+/* Fitting Workspace: no saddle/handlebar diagram in the result (2026-12-08) */
+body #wf-step-3 .diagram{display:none!important}
+/* Fitting Workspace: single Calculate under Shared input (2026-12-08) */
+body .wf-run-all{display:flex;justify-content:center;margin-top:20px}
+body .wf-sec-side .wf-run-proxy{display:none!important}
+/* Fitting Workspace (2026-12-08): fixed-width version picker; no "Size X setup" line or rule under the result title;
+   frame size chips share one width */
+body .wf-sec-side .wf-ver-select{width:180px;flex:none}
+body #wf-step-3 .result-hero{border-bottom:0}
+body #wf-step-3 div[style]:has(>h3:only-child){display:none!important}
+body .wf-shared .sizes .size{width:44px;padding-left:0;padding-right:0;text-align:center;justify-content:center;box-sizing:border-box}
+/* Fitting Workspace Biker profile (2026-12-08): Height and Gender share the first row, shoe size fields the second */
+body .wf-shared .form-grid>label:has([name=heightMm]){grid-column:auto}
+/* Fitting Workspace Frame Configuration: inputs left (one column), result right (2026-12-08) */
+body #workspace-results.wf-cfg-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+body #workspace-results.wf-cfg-split>.card-body{border-right:1px solid var(--line);align-self:stretch}
+body #workspace-results.wf-cfg-split>.wf-cfg-out{min-width:0}
+body .wf-cfg-split .wf-run-row{flex-direction:column;align-items:stretch;gap:16px}
+body .wf-cfg-split .wf-run-actions{justify-content:space-between}
+body .wf-cfg-split .dimension-grid{grid-template-columns:minmax(0,1fr)!important}
+body .wf-cfg-split .wf-opt-title{margin:0 0 12px;font-weight:600;font-size:14px;color:var(--ink)}
+@media(max-width:1000px){body #workspace-results.wf-cfg-split{grid-template-columns:minmax(0,1fr)}body #workspace-results.wf-cfg-split>.card-body{border-right:0;border-bottom:1px solid var(--line)}}
+body #workspace-results.wf-cfg-split{border-top:0}
+body #workspace-results.wf-cfg-split>.wf-cfg-top{grid-column:1/-1;padding:0 24px 20px;border-bottom:1px solid var(--line)}
+body .wf-cfg-split>.wf-cfg-top .wf-run-row{flex-direction:row;align-items:center;justify-content:flex-start;gap:24px;margin:0}
+/* Frame Configuration (2026-12-08): no top gap above the first field group; frame size on the right;
+   when the Algorithm picker is hidden the mode row gets top padding; step 1 fields mirrored in Body dimensions mode */
+body .wf-cfg-split>.card-body form>.dimension-grid:first-child{margin-top:0}
+body .wf-cfg-split>.wf-cfg-top .wf-run-row{justify-content:space-between}
+body #workspace-results.wf-cfg-split.wf-no-algo>.wf-cfg-top{padding-top:20px}
+body .wf-body-mirror{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+body .wf-body-mirror .wf-mirror-note{margin:0}
+/* Fitting Workspace (2026-12-08): left-column fields two per row; input checks */
+body .wf-cfg-split .dimension-grid,body .wf-body-mirror{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .wf-body-mirror .wf-mirror-note{grid-column:1/-1}
+body .wf-field-error{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--danger)}
+body .content [aria-invalid=true]{border-color:var(--danger)!important;background-color:var(--danger-bg)!important}
+body .wf-alert{margin:20px 0 0;background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-line);border-radius:var(--radius-md)}
+/* Frame Configuration left column (2026-12-08): no mirror note or identifier captions; component settings continue
+   the coordinate grid without a title or divider */
+body .wf-body-mirror .wf-mirror-note,body .wf-body-mirror label.field>small{display:none}
+body .wf-cfg-split .wf-opt-section{margin:20px 0 0;padding:0;border:0}
+body .wf-cfg-split .wf-opt-section .wf-opt-title{display:none}
+body .wf-cfg-split .wf-opt-section>.dimension-grid{margin-top:0}
+body .wf-cfg-split:has(>.wf-cfg-out>.empty)>.card-body{min-height:360px;box-sizing:border-box}
+body .wf-cfg-split>.wf-cfg-out:has(>.empty){display:flex;flex-direction:column;justify-content:center;align-self:stretch}
+body .wf-cfg-split>.wf-cfg-out:has(>.wf-cfg-scroll){display:flex;flex-direction:column;height:max(420px,calc(100vh - 220px));min-height:0}
+body .wf-cfg-out>.wf-cfg-scroll{flex:1 1 auto;min-height:0;overflow-y:auto}
+body #wf-step-1 label.field>small{display:none}
+body #wf-step-2 .algorithm-run,body #wf-step-2 .result-note{display:none!important}
+/* (2026-12-08) Workspace: step 1 four fields per row; step 2 suggestions side by side, suggested size highlighted */
+body #wf-step-1 .wf-sec-body .dimension-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body #wf-suggest-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body #wf-suggest-results>:not(.rank){grid-column:1/-1}
+body #wf-suggest-results>.rank{border-bottom:0}
+body #wf-suggest-results>.rank+.rank{border-left:1px solid rgb(233,237,244)}
+body #wf-suggest-results>.rank:not(.rank-second) .rank-size{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (max-width:1000px){body #wf-step-1 .wf-sec-body .dimension-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}body #wf-suggest-results{grid-template-columns:1fr}body #wf-suggest-results>.rank+.rank{border-left:0;border-top:1px solid rgb(233,237,244)}}
+/* (2026-12-08) Shared input: equal padding on both sides of each section; unit suffix vertically centred */
+body .wf-shared .shared-grid>section:first-child{padding:0 24px 0 0}
+body .wf-shared .shared-grid>section:last-child{padding:0 0 0 24px}
+body .unit-input>span{top:0!important;bottom:0!important;display:flex;align-items:center;line-height:1}
+/* (2026-12-08) Rules Library · Body Dimension: Region / Gender segmented filters above the table */
+.body-filter39{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding:20px 24px;border-bottom:1px solid rgb(233,237,244)}
+.body-filter-group39{display:flex;align-items:center;gap:12px}
+.body-filter-label39{font-size:14px;font-weight:500;color:rgb(52,66,88)}
+.seg39{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgb(233,238,245)}
+.seg39>button{padding:8px 20px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:rgb(52,66,88);cursor:pointer;line-height:1.6}
+.seg39>button:hover{color:rgb(16,24,42)}
+.seg39>button.active{background:#fff;color:rgb(16,24,42);box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.seg39>button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* (2026-12-08) Body Dimension upload / edit */
+.bdt-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.bdt-actions .btn svg{margin-right:2px}
+.bdt-upload{cursor:pointer}
+.bdt-upload:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.btn.link.bdt-remove{padding:0;min-height:0;height:auto;font-size:inherit;font-weight:500;background:none;border:0}
+.bdt-issues{margin:0 24px 16px;align-items:flex-start;background:rgb(254,242,242);border-color:rgb(254,202,202);color:rgb(153,27,27)}
+.bdt-issues>div{flex:1}
+.bdt-issues ul{margin:6px 0 0;padding-left:18px}
+.bdt-issues .icon-btn{margin-left:auto;color:inherit}
+.bdt-editing .body-data39 td{padding:6px 8px}
+.bdt-input{width:72px;min-width:56px;height:32px;padding:0 8px;border:1px solid rgb(225,230,239);border-radius:6px;font:inherit;font-size:13px;text-align:right;background:#fff}
+.bdt-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,94,184,.15)}
+.bdt-input[aria-invalid=true]{border-color:rgb(220,38,38);background:rgb(254,242,242)}
+.bdt-del{width:28px;height:28px;font-size:18px;line-height:1;color:rgb(86,101,122)}
+.bdt-del:hover{color:rgb(185,28,28)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seg39>button:disabled{opacity:.5;cursor:not-allowed}
+body .body-filter39>.bdt-actions{margin:0 0 0 auto}
+body .card-head>.bdt-actions{margin:0}
+/* (2026-12-08) Tab rows keep sideways scrolling on narrow screens but never show a scrollbar */
+.tabs,.page-tabs,.page-tabs39,.ct-api-tabs,.module-nav,[role=tablist]{scrollbar-width:none;-ms-overflow-style:none}
+.tabs::-webkit-scrollbar,.page-tabs::-webkit-scrollbar,.page-tabs39::-webkit-scrollbar,.ct-api-tabs::-webkit-scrollbar,.module-nav::-webkit-scrollbar,[role=tablist]::-webkit-scrollbar{display:none}
+/* (2026-12-08) Response Schema source: API (read-only) vs Manual (editable) */
+.ct-source{display:flex;align-items:flex-start;gap:8px}
+.ct-source-tag{flex:none;min-width:58px;justify-content:center;text-align:center}
+.ct-source-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:rgb(16,68,140);overflow-wrap:normal;padding-top:2px}
+.ct-readonly{font-size:13px;color:rgb(86,101,122);white-space:nowrap}
+body .pill.ct-source-manual{background:rgb(243,232,255);color:rgb(107,33,168);border:1px solid rgb(221,193,250)}
+body .pill.ct-source-api{border:1px solid rgb(191,214,240)}
+/* (2026-12-08) Header: notification bell + profile menu (language lives in the profile menu) */
+.audit-banner{display:none!important}
+.global-actions{display:flex;align-items:center;gap:8px}
+body .global-actions{padding-left:0!important;padding-right:0!important}
+.header-menu{position:relative}
+.header-menu>summary{list-style:none;cursor:pointer}
+.header-menu>summary::-webkit-details-marker{display:none}
+.notif-btn{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;color:rgb(52,66,88)}
+.notif-btn:hover,.notif-menu[open]>.notif-btn{background:var(--surface-active,rgb(233,238,245));color:rgb(16,24,42)}
+.header-menu>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.notif-badge{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;border:2px solid #fff;font-size:11px;font-weight:600;line-height:14px;text-align:center;color:#fff;box-sizing:border-box}
+.notif-badge.critical{background:rgb(220,38,38)}
+.notif-badge.warning{background:rgb(217,119,6)}
+.profile-menu>summary.avatar{cursor:pointer}
+.header-popover{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:240px;padding:8px;background:#fff;border:1px solid var(--line,rgb(225,230,239));border-radius:var(--radius-lg,12px);box-shadow:var(--shadow-menu,0 8px 24px rgba(16,24,42,.12))}
+.header-popover-label{padding:8px 10px 6px;font-size:12px;font-weight:600;color:rgb(86,101,122)}
+.profile-head{display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgb(233,237,244);margin-bottom:4px}
+.profile-head strong{display:block;font-size:14px}
+.profile-head small{font-size:12px;color:rgb(86,101,122)}
+.profile-langs{display:grid;gap:2px}
+.profile-langs button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;border:0;border-radius:var(--radius-sm,6px);background:none;font:inherit;font-size:14px;color:rgb(16,24,42);cursor:pointer;text-align:left}
+.profile-langs button:hover,.profile-langs button.active{background:var(--surface-active,rgb(233,238,245));color:var(--brand-text,rgb(0,72,143))}
+.notif-popover{min-width:260px}
+.notif-row{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px}
+.notif-dot{width:8px;height:8px;border-radius:999px}
+.notif-dot.critical{background:rgb(220,38,38)}
+.notif-dot.warning{background:rgb(217,119,6)}
+.notif-meta{margin:4px 10px 10px;font-size:12px;color:rgb(86,101,122)}
+.notif-go{width:calc(100% - 20px);margin:0 10px 6px;justify-content:center}
+.profile-lang-field{display:grid;gap:0;padding:0 2px 6px}
+.profile-lang-select{margin:0 8px;width:calc(100% - 16px);height:40px}
+/* (2026-12-08) profile menu: identity card on top, menu rows with icons */
+body .profile-popover{min-width:280px;padding:8px;border-radius:16px}
+body .profile-popover .profile-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px;padding:14px 14px 14px 16px;border:1px solid rgb(225,230,239);border-radius:12px}
+body .profile-popover .profile-head strong{font-size:16px;font-weight:600;color:rgb(16,24,42)}
+body .profile-popover .profile-head small{display:block;margin-top:2px;font-size:13px}
+body .profile-avatar-lg{flex:none;width:44px;height:44px;font-size:15px}
+body .profile-item{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 6px 4px 12px;border-radius:10px;color:rgb(16,24,42);font-size:14px;cursor:pointer}
+body .profile-item:hover{background:rgb(244,246,250)}
+body .profile-item>svg{flex:none;color:rgb(52,66,88)}
+body .profile-item>span{flex:1}
+body .profile-item .profile-lang-select{margin:0;width:132px;height:36px;font-size:13px}
+/* (2026-12-08) profile menu v2: list of rows with icons; Language opens a sub-list */
+body .profile-popover{min-width:264px;padding:6px;border-radius:14px}
+body .pm-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;font:inherit;font-size:14px;color:rgb(16,24,42);text-align:left;cursor:pointer;box-sizing:border-box}
+body button.pm-item:hover,body button.pm-item:focus-visible{background:rgb(244,246,250);outline:none}
+body .pm-item>svg{flex:none;color:rgb(52,66,88)}
+body .pm-item>span{flex:1;min-width:0}
+body .pm-account{cursor:default;padding:10px 12px;margin-bottom:6px;border-radius:0;border-bottom:1px dashed rgb(215,221,231)}
+body .pm-account strong{display:block;font-size:14px;font-weight:600}
+body .pm-account small{display:block;font-size:12px;color:rgb(86,101,122)}
+body .pm-value{font-size:13px;color:rgb(86,101,122);white-space:nowrap}
+body .pm-back{font-weight:600;margin-bottom:6px;border-radius:10px 10px 0 0;border-bottom:1px dashed rgb(215,221,231)}
+body .profile-popover .profile-langs{display:grid;gap:2px}
+body .profile-popover .profile-langs .pm-item{justify-content:space-between;padding-left:44px}
+body .profile-popover .profile-langs .pm-item.active{background:none;color:var(--brand-text,rgb(0,72,143));font-weight:600}
+body .profile-popover .profile-langs .pm-item.active:hover{background:rgb(244,246,250)}
+body .pm-account,body .pm-back{border-bottom:0}
+body .pm-account{margin-bottom:2px}
+body .pm-item>span.pm-avatar{flex:none;width:36px;height:36px;min-width:36px;font-size:13px}
+body .pm-account>span:not(.avatar){flex:1}

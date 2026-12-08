@@ -1,0 +1,85 @@
+/* (2026-12-08) Rules Library · Body Dimension: each region/gender table can be filled from a CSV that follows the
+   downloadable template, and edited in the page afterwards. Uploaded or edited tables are kept in localStorage
+   (key body-dimension-uploads); USA keeps the built-in Human Geo sample until something replaces it. */
+const BDT_HEADERS=['Height (cm)','Forearm_L.','UpperArm_L.','BackA_L.','BackB_L.','BackC_L.','Back_A.','Thigh_L.','Leg_L.','Ankle_L.','Foot_L.','h','Knee_R','Inseam','Head_L'];
+const BDT_KEY='body-dimension-uploads';
+let bdtStore=(()=>{try{return JSON.parse(localStorage.getItem(BDT_KEY))||{}}catch{return {}}})();
+let bdtEdit=null,bdtIssues=null;
+const bdtSave=()=>localStorage.setItem(BDT_KEY,JSON.stringify(bdtStore));
+const bdtKey=()=>`${bodyRegion39}:${bodyGender39}`;
+const bdtName=()=>`${bodyRegion39} · ${releaseText(bodyGender39==='male'?'Male':'Female',bodyGender39==='male'?'男性':'女性')}`;
+const bdtSample=()=>bodyRegion39==='USA'?humanGeoUSA.filter(r=>r.gender===bodyGender39).map(r=>r.values.slice()):[];
+const bdtRows=()=>bdtStore[bdtKey()]?.rows||bdtSample();
+const bdtDate=iso=>new Date(iso).toLocaleDateString(localized('en-US','zh-TW','zh-CN'),{year:'numeric',month:'short',day:'numeric'});
+
+function bdtParseCSV(text){const rows=[];let row=[],cell='',q=false;text=text.replace(/^﻿/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c;continue}
+    if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(v=>v.trim()!==''))}
+
+/* checks a table; returns {rows, problems:[{row,col,msg}]}; row/col are 0-based data positions */
+function bdtCheck(raw){const problems=[],rows=[],seen=new Map();
+  raw.forEach((r,ri)=>{const vals=BDT_HEADERS.map((h,ci)=>{const t=String(r[ci]??'').trim();if(t==='')return null;const n=Number(t);if(!Number.isFinite(n)){problems.push({row:ri,col:ci,msg:releaseText(`${h} is not a number`,`${h} 不是數字`)});return t}if(n<0)problems.push({row:ri,col:ci,msg:releaseText(`${h} can’t be negative`,`${h} 不能是負數`)});return n});
+    const h=vals[0];if(h===null)problems.push({row:ri,col:0,msg:releaseText('Height is required','Height 為必填')});
+    else if(typeof h==='number'){if(seen.has(h))problems.push({row:ri,col:0,msg:releaseText(`Height ${h} appears more than once`,`Height ${h} 重複`)});else seen.set(h,ri)}
+    rows.push(vals)});
+  return {rows,problems}}
+
+function bdtTemplate(){const csv=BDT_HEADERS.map(h=>/[",]/.test(h)?`"${h.replace(/"/g,'""')}"`:h).join(',')+'\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download='body-dimension-template.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+function bdtIssueText(list){return list.slice(0,5).map(p=>`<li>${releaseText(`Row ${p.row+1}`,`第 ${p.row+1} 列`)}: ${esc(p.msg)}</li>`).join('')+(list.length>5?`<li>${releaseText(`and ${list.length-5} more`,`還有 ${list.length-5} 個問題`)}</li>`:'')}
+
+function bdtUpload(file){if(!file)return;const key=bdtKey(),name=bdtName();
+  if(!/\.csv$/i.test(file.name)){bdtIssues={title:releaseText('Choose a .csv file','請選擇 .csv 檔案'),html:''};render();return}
+  const fr=new FileReader();fr.onload=()=>{const all=bdtParseCSV(String(fr.result));
+    if(!all.length){bdtIssues={title:releaseText(`${file.name} is empty`,`${file.name} 沒有內容`),html:''};render();return}
+    const head=all[0].map(h=>h.trim().toLowerCase()),want=BDT_HEADERS.map(h=>h.toLowerCase());
+    if(head.length!==want.length||head.some((h,i)=>h!==want[i])){const missing=BDT_HEADERS.filter(h=>!head.includes(h.toLowerCase())),extra=all[0].map(h=>h.trim()).filter(h=>h&&!want.includes(h.toLowerCase()));
+      bdtIssues={title:releaseText('The columns don’t match the template','欄位與範本不符'),html:`${missing.length?`<li>${releaseText('Missing','缺少')}: ${missing.map(esc).join(', ')}</li>`:''}${extra.length?`<li>${releaseText('Not in the template','範本沒有的欄位')}: ${extra.map(esc).join(', ')}</li>`:''}${!missing.length&&!extra.length?`<li>${releaseText('Keep the columns in the same order as the template.','請依範本的欄位順序排列。')}</li>`:''}`};render();return}
+    const body=all.slice(1);if(!body.length){bdtIssues={title:releaseText(`${file.name} has no data rows`,`${file.name} 沒有資料列`),html:''};render();return}
+    const {rows,problems}=bdtCheck(body);
+    if(problems.length){bdtIssues={title:releaseText(`${file.name} wasn’t uploaded · ${problems.length} problem${problems.length>1?'s':''} found`,`${file.name} 未上傳 · 發現 ${problems.length} 個問題`),html:bdtIssueText(problems.map(p=>({...p,row:p.row+1})))};render();return}
+    const apply=()=>{bdtStore[key]={rows:rows.sort((a,b)=>a[0]-b[0]),fileName:file.name,updatedISO:new Date().toISOString()};bdtSave();bdtIssues=null;bdtEdit=null;render();toast(releaseText(`${rows.length} row${rows.length>1?'s':''} uploaded to ${name}`,`已上傳 ${rows.length} 列至 ${name}`))};
+    const cur=bdtRows();if(!cur.length)return apply();
+    studioDialog(releaseText(`Replace ${name}?`,`取代 ${name}？`),`<p class="ct-confirm">${releaseText(`The ${rows.length} row${rows.length>1?'s':''} in ${esc(file.name)} replace the current ${cur.length} row${cur.length>1?'s':''}.`,`${esc(file.name)} 的 ${rows.length} 列會取代目前的 ${cur.length} 列。`)}</p>`,apply)};
+  fr.readAsText(file)}
+
+function bdtCell(v,ri,ci){if(!bdtEdit)return `<td>${ci===0?'<strong>':''}${v??'—'}${ci===0?'</strong>':''}</td>`;
+  return `<td><input class="bdt-input" type="text" inputmode="decimal" value="${v??''}" data-bdt-cell="${ri}:${ci}" aria-label="${releaseText(`Row ${ri+1}, ${BDT_HEADERS[ci]}`,`第 ${ri+1} 列，${BDT_HEADERS[ci]}`)}"></td>`}
+
+bodyDimensionTablesPage=function(){const regions=['Asia','USA'],key=bdtKey(),stored=bdtStore[key],editing=bdtEdit&&bdtEdit.key===key;if(bdtEdit&&!editing)bdtEdit=null;
+  const rows=editing?bdtEdit.rows:bdtRows(),sample=!stored&&rows.length,lock=editing?'disabled':'';
+  const pill=stored?`<span class="pill blue">${releaseText('Uploaded','已上傳')}</span>`:sample?'<span class="pill green">Sample · v1.0</span>':`<span class="pill">${releaseText('Awaiting data','待提供資料')}</span>`;
+  const source=stored?`${stored.fileName?esc(stored.fileName):releaseText('Edited in this page','於此頁編輯')} · ${releaseText('Updated','更新於')} ${bdtDate(stored.updatedISO)}${stored.edited&&stored.fileName?releaseText(' · edited',' · 已編輯'):''}`:sample?'Human Geo (People size 2020)':'';
+  const headActions=editing?`<button type="button" class="btn" data-bdt-add>${icon('plus',16)}${releaseText('Add row','新增列')}</button>`:'';
+  const actions=editing?`<button type="button" class="btn" data-bdt-cancel>${releaseText('Cancel','取消')}</button><button type="button" class="btn primary" data-bdt-save>${releaseText('Save','儲存')}</button>`
+    :`<button type="button" class="btn" data-bdt-template>${releaseText('Download template','下載範本')}</button><label class="btn bdt-upload">${releaseText('Upload CSV','上傳 CSV')}<input type="file" accept=".csv,text/csv" data-bdt-file hidden></label>${rows.length?`<button type="button" class="btn primary" data-bdt-edit>${releaseText('Edit','編輯')}</button>`:''}`;
+  const issues=bdtIssues?`<div class="notice bdt-issues" role="alert">${icon('info',17)}<div><strong>${esc(bdtIssues.title)}</strong>${bdtIssues.html?`<ul>${bdtIssues.html}</ul>`:''}</div><button type="button" class="icon-btn" data-bdt-dismiss aria-label="${releaseText('Dismiss','關閉')}">×</button></div>`:'';
+  const remove=stored&&!editing?`<button type="button" class="btn link bdt-remove" data-bdt-remove>${bodyRegion39==='USA'?releaseText('Restore sample data','還原樣本資料'):releaseText('Remove data','移除資料')}</button>`:'';
+  return header('身體尺寸對照表',releaseText('Look up body dimensions by region, gender, and height.','依地區、性別與身高查詢身體尺寸。'))+`<section class="card${editing?' bdt-editing':''}"><div class="body-filter39"><div class="body-filter-group39"><span class="body-filter-label39">${releaseText('Region','地區')}</span><div class="seg39" role="group" aria-label="${releaseText('Region','地區')}">${regions.map(region=>`<button type="button" data-body39="${region}:${bodyGender39}" class="${bodyRegion39===region?'active':''}" aria-pressed="${bodyRegion39===region}" ${lock}>${region}</button>`).join('')}</div></div><div class="body-filter-group39"><span class="body-filter-label39">${releaseText('Gender','性別')}</span><div class="seg39" role="group" aria-label="${releaseText('Gender','性別')}">${['male','female'].map(g=>`<button type="button" data-body39="${bodyRegion39}:${g}" class="${bodyGender39===g?'active':''}" aria-pressed="${bodyGender39===g}" ${lock}>${releaseText(g==='male'?'Male':'Female',g==='male'?'男性':'女性')}</button>`).join('')}</div></div>${actions?`<div class="action-row bdt-actions">${actions}</div>`:''}</div>
+  <div class="card-head"><div><div class="lookup-title-line"><h2>${bdtName()}</h2>${pill}</div><p class="sub">${rows.length} ${releaseText(rows.length===1?'row':'rows','列')}${source?' · '+source:''}${remove?' · ':''}${remove}</p></div>${headActions?`<div class="action-row bdt-actions">${headActions}</div>`:''}</div>${issues}
+  ${rows.length?`<div class="table-wrap body-data39"><table><thead><tr>${BDT_HEADERS.map(h=>`<th>${h}</th>`).join('')}${editing?`<th><span class="sr-only">${releaseText('Delete','刪除')}</span></th>`:''}</tr></thead><tbody>${rows.map((row,ri)=>`<tr>${BDT_HEADERS.map((h,ci)=>bdtCell(row[ci],ri,ci)).join('')}${editing?`<td><button type="button" class="icon-btn bdt-del" data-bdt-del="${ri}" aria-label="${releaseText(`Delete row ${ri+1}`,`刪除第 ${ri+1} 列`)}">×</button></td>`:''}</tr>`).join('')}</tbody></table></div><p class="body-source39">${releaseText('Measurement units other than Height require confirmation.','Height 以 cm 顯示，其餘欄位單位待確認。')}</p>`
+  :empty(releaseText('No data yet','尚無資料'),releaseText('Download the template, fill it in, then upload the CSV.','下載範本填寫後，再上傳 CSV。'),'body')}</section>`};
+
+function bdtSaveEdit(){const {rows,problems}=bdtCheck(bdtEdit.rows.map(r=>r.map(v=>v??'')));
+  document.querySelectorAll('[data-bdt-cell]').forEach(i=>i.removeAttribute('aria-invalid'));
+  if(!rows.length){bdtIssues={title:releaseText('Add at least one row before saving','請至少保留一列再儲存'),html:''};render();return}
+  if(problems.length){bdtIssues={title:releaseText(`Not saved · ${problems.length} problem${problems.length>1?'s':''} found`,`未儲存 · 發現 ${problems.length} 個問題`),html:bdtIssueText(problems)};render();
+    problems.forEach(p=>document.querySelector(`[data-bdt-cell="${p.row}:${p.col}"]`)?.setAttribute('aria-invalid','true'));document.querySelector('[data-bdt-cell][aria-invalid]')?.focus();return}
+  const key=bdtEdit.key,prev=bdtStore[key];bdtStore[key]={rows:rows.sort((a,b)=>a[0]-b[0]),fileName:prev?.fileName||null,updatedISO:new Date().toISOString(),edited:true};bdtSave();bdtEdit=null;bdtIssues=null;render();toast(releaseText(`${bdtName()} saved`,`已儲存 ${bdtName()}`))}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||page!=='bodyTables')return;
+  if(t.hasAttribute('data-bdt-template'))bdtTemplate();
+  else if(t.hasAttribute('data-bdt-edit')){bdtEdit={key:bdtKey(),rows:bdtRows().map(r=>BDT_HEADERS.map((h,i)=>r[i]??null))};bdtIssues=null;render();document.querySelector('[data-bdt-cell]')?.focus()}
+  else if(t.hasAttribute('data-bdt-cancel')){bdtEdit=null;bdtIssues=null;render()}
+  else if(t.hasAttribute('data-bdt-save'))bdtSaveEdit();
+  else if(t.hasAttribute('data-bdt-add')&&bdtEdit){bdtEdit.rows.push(BDT_HEADERS.map(()=>null));render();const ins=document.querySelectorAll(`[data-bdt-cell^="${bdtEdit.rows.length-1}:"]`);ins[0]?.focus();ins[0]?.scrollIntoView({block:'center'})}
+  else if(t.dataset.bdtDel!==undefined&&bdtEdit){bdtEdit.rows.splice(+t.dataset.bdtDel,1);render()}
+  else if(t.hasAttribute('data-bdt-dismiss')){bdtIssues=null;render()}
+  else if(t.hasAttribute('data-bdt-remove')){const key=bdtKey(),usa=bodyRegion39==='USA';studioDialog(usa?releaseText(`Restore the sample data for ${bdtName()}?`,`還原 ${bdtName()} 的樣本資料？`):releaseText(`Remove the data for ${bdtName()}?`,`移除 ${bdtName()} 的資料？`),`<p class="ct-confirm">${usa?releaseText('The uploaded and edited rows are removed and the Human Geo sample is shown again.','上傳與編輯過的資料會被移除，改回顯示 Human Geo 樣本。'):releaseText('The uploaded and edited rows are removed. This can’t be undone.','上傳與編輯過的資料會被移除，無法復原。')}</p>`,()=>{delete bdtStore[key];bdtSave();bdtIssues=null})}
+  else if(t.dataset.body39){bdtIssues=null}},true);
+document.addEventListener('input',e=>{const el=e.target;if(!bdtEdit||!el.dataset||!el.dataset.bdtCell)return;const [r,c]=el.dataset.bdtCell.split(':').map(Number);const t=el.value.trim();bdtEdit.rows[r][c]=t===''?null:(Number.isFinite(Number(t))?Number(t):t);el.removeAttribute('aria-invalid')});
+document.addEventListener('change',e=>{const el=e.target;if(el.matches&&el.matches('[data-bdt-file]')){bdtUpload(el.files[0]);el.value=''}});

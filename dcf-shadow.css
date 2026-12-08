@@ -9,3 +9,11 @@
 
 /* 按鈕和 Audit Center 一致：圖示與文字間距 6 */
 .btn{gap:6px}
+
+/* page-head: 20px below on every page (2026-12-08) */
+.page-head{margin-bottom:20px!important}
+/* (2026-12-08) Tab rows never show a scrollbar */
+.tabs,.page-tabs,[role=tablist]{scrollbar-width:none;-ms-overflow-style:none}
+.tabs::-webkit-scrollbar,.page-tabs::-webkit-scrollbar,[role=tablist]::-webkit-scrollbar{display:none}
+/* (2026-12-08) the audit banner is replaced by the header notification bell */
+.audit-banner{display:none!important}

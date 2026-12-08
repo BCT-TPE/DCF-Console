@@ -13,6 +13,18 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-08
+
+### Commits
+
+- API 狀態與 Response Schema 來源、Fitting Workspace 自動重算、Body Dimension 上傳 CSV、頁首通知與個人選單
+  - API：Active／Published 邏輯對調，New version 改為 Duplicate（一律建立 Draft），移除 Test；API 改為標題下的 tab，左側欄只列版本
+  - API Response Schema：欄位區分 API 回傳（唯讀）與 Manual（可編輯），新增欄位一律為 Manual
+  - Edit API Field：欄位與表格一致，新增 Unit、mixed 型別，Description 改 textarea，Requirement 改 radio
+  - Fitting Workspace：一次 Calculate 跑完三步、改數值自動重算並提示、版面與防呆調整，移除示範資料文案
+  - Rules Library：頁首與 tab 對齊 API；Body Dimension 改為 Region／Gender 篩選，可下載範本、上傳 CSV 並在頁面編輯
+  - 頁首：audit banner 改為通知鈴鐺，語言移入頭像選單；全站 tab 隱藏捲軸
+
 ## 2026-12-07
 
 ### Commits
