@@ -584,3 +584,46 @@ var ctTableOriginBase=contractTable;contractTable=function(rows,kind){if(kind!==
     if(api){const b=tr.querySelector('[data-contract-edit]');if(b){const s=document.createElement('span');s.className='ct-readonly';s.textContent=localized('Read-only','唯讀','只读');b.replaceWith(s)}}});
   return t.innerHTML};
 var ctEditOriginBase=editContractField;editContractField=function(kind,index){if(kind==='response'&&index!==undefined&&index!==''&&currentApi().response[Number(index)]?.origin==='api')return;return ctEditOriginBase.apply(this,arguments)};
+
+/* API field nesting (2026-12-09). A field's identifier is its full path, as the existing schema already writes it:
+   bodyDimensions.legLengthMm, recommendedSizes[].size. The dialog picks a Parent (Top level or any object / array
+   field) plus the field's own name; the table indents children under their parent; JSON Preview nests by path. */
+var ctListOf=function(kind){const api=currentApi();return kind==='variant'?api.variants[contractVariant].fields:api[kind]||[]};
+var ctIsBox=function(f){return f&&(f.type==='object'||f.type==='array')&&!/\*$/.test(f.key)};
+var ctParentOf=function(key,list){let best='';for(const f of list)if(ctIsBox(f)&&f.key!==key&&key.startsWith(f.key+'.')&&f.key.length>best.length)best=f.key;return best};
+var ctLeaf=function(key,parent){return parent?key.slice(parent.length+1):key};
+var ctNestEditBase=editContractField;
+editContractField=function(kind,index){ctNestEditBase.apply(this,arguments);const f=document.querySelector('#studio-dialog-form');if(!f)return;const keyIn=f.querySelector('input[name=key]');if(!keyIn)return;
+  const L=localized,list=ctListOf(kind),row=Number.isInteger(index)?list[index]:null,oldKey=row?.key||'',parent=row?ctParentOf(oldKey,list):'';
+  /* a field cannot sit inside itself or inside one of its own children */
+  const boxes=list.filter(x=>ctIsBox(x)&&x!==row&&!(oldKey&&x.key.startsWith(oldKey+'.')));
+  const sel=`<label class="field wide"><span class="field-label">${L('Parent','上層欄位','上层字段')}</span><span class="ui-select-wrap"><select id="ct-parent" aria-label="${L('Parent','上層欄位','上层字段')}"><option value="">${L('Top level','最上層','最上层')}</option>${boxes.map(x=>`<option value="${esc(x.key)}" ${x.key===parent?'selected':''}>${esc(x.key)} · ${esc(x.type)}</option>`).join('')}</select></span></label>`;
+  keyIn.closest('.field').insertAdjacentHTML('afterend',sel);
+  /* the visible input holds the field's own name; a hidden input carries the full path to the save */
+  keyIn.removeAttribute('name');keyIn.value=ctLeaf(oldKey,parent);const hidden=document.createElement('input');hidden.type='hidden';hidden.name='key';keyIn.after(hidden);
+  const ps=f.querySelector('#ct-parent');
+  const sync=()=>{const leaf=keyIn.value.trim();hidden.value=ps.value&&leaf?ps.value+'.'+leaf:leaf};keyIn.addEventListener('input',sync);ps.addEventListener('change',sync);sync();
+  /* renaming or moving an object / array moves its children with it */
+  f.closest('.algo-dialog').addEventListener('submit',()=>{sync();const next=hidden.value;if(!row||!ctIsBox(row)||!oldKey||next===oldKey)return;
+    setTimeout(()=>{const l=ctListOf(kind);if(!l.some(x=>x.key===next))return;for(const x of l)if(x.key.startsWith(oldKey+'.'))x.key=next+x.key.slice(oldKey.length);saveContract();render()},0)},true)};
+var ctNestTableBase=contractTable;
+contractTable=function(rows,kind){const html=ctNestTableBase.apply(this,arguments),t=document.createElement('template');t.innerHTML=html;const body=t.content.querySelector('tbody');if(!body)return html;
+  const trs=[...body.children],depth=k=>{let d=0,p=ctParentOf(k,rows);while(p){d++;p=ctParentOf(p,rows)}return d};
+  /* tree order: each child right after its parent (rows keep their own edit index) */
+  const kids=new Map(),top=[];rows.forEach((r,i)=>{const p=ctParentOf(r.key,rows);if(p){const pi=rows.findIndex(x=>x.key===p);(kids.get(pi)||kids.set(pi,[]).get(pi)).push(i)}else top.push(i)});
+  const order=[],walk=i=>{order.push(i);(kids.get(i)||[]).forEach(walk)};top.forEach(walk);
+  order.forEach(i=>{const tr=trs[i];if(!tr)return;const d=depth(rows[i].key);if(d){tr.classList.add('ct-child');tr.style.setProperty('--ct-depth',d)}body.appendChild(tr)});
+  return t.innerHTML};
+var ctNestPreviewBase=contractPreview;
+contractPreview=function(api=currentApi()){const html=ctNestPreviewBase.apply(this,arguments),t=document.createElement('template');t.innerHTML=html;const pres=t.content.querySelectorAll('pre');if(pres.length<2)return html;
+  let sample=[];try{sample=[...pres].map(p=>JSON.parse(p.textContent))}catch{return html}
+  const blank={string:'',number:0,boolean:false,enum:'',array:[],object:{},mixed:null};
+  const get=(o,segs)=>{for(const s of segs){if(o==null)return;const arr=s.endsWith('[]');o=o[arr?s.slice(0,-2):s];if(arr)o=Array.isArray(o)?o[0]:undefined}return o};
+  const build=(fields,src)=>{const out={};for(const f of fields){if(/\*$/.test(f.key))continue;const segs=f.key.split('.');let o=out;
+      segs.forEach((s,i)=>{const arr=s.endsWith('[]'),k=arr?s.slice(0,-2):s,last=i===segs.length-1;
+        if(last){if(arr){if(!Array.isArray(o[k]))o[k]=Array.isArray(get(src,[k]))&&!fields.some(x=>x.key.startsWith(f.key+'.'))?get(src,[k]):[]}else if(!(k in o)){const v=get(src,segs);o[k]=v!==undefined?v:structuredClone(blank[f.type]??null)}return}
+        if(arr){if(!Array.isArray(o[k]))o[k]=[];if(!o[k][0]||typeof o[k][0]!=='object')o[k][0]={};o=o[k][0]}else{if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};o=o[k]}})}
+    return out};
+  const reqFields=[...(api.request||[]),...((api.variants&&api.variants[contractVariant]?.fields)||[])],resFields=api.response||[];
+  if(reqFields.length)pres[0].textContent=JSON.stringify(build(reqFields,sample[0]),null,2);if(resFields.length)pres[1].textContent=JSON.stringify(build(resFields,sample[1]),null,2);
+  return t.innerHTML};

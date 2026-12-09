@@ -80,3 +80,36 @@ const alTrialBase=studioTrialResults,alRunBase=runStudioTrial;
 studioTrialResults=function(){const L=localized;if(!S.trial||S.trial.error)return alTrialBase.apply(this,arguments);
   return `<div class="al-results">${S.trial.trace.map(o=>`<div class="trace-row"><div><strong>${esc(o.name)}${o.kind==='variable'?` <small>${L('Helper','輔助計算','辅助计算')}</small>`:''}</strong><code>${o.kind==='output'?`output.${esc(o.key)} = `:''}${esc(o.expression)}</code></div><strong class="al-value">${esc(displayValue(o.value))}${o.unit?`<small>${esc(o.unit)}</small>`:''}</strong></div>`).join('')}</div>`};
 runStudioTrial=function(){alRunBase.apply(this,arguments);if(S.trial&&!S.trial.error)toast(localized(`Simulation complete · ${currentVersion().label}`,`試算完成 · ${currentVersion().label}`,`试算完成 · ${currentVersion().label}`))};
+
+/* Dialogs: "Start from" is a radio pair (same component as Edit API Field's Requirement); the source
+   picker only shows when copying. Outputs pick a Data type (Number / Boolean) instead of a unit. */
+function alRadioField(sel,opts,cur){const lab=sel.closest('label'),title=lab.querySelector('.field-label')?.outerHTML||'';const box=document.createElement('div');box.className='field wide ct-radio-field';box.setAttribute('role','radiogroup');
+  box.innerHTML=title+`<div class="ct-radio-row">${opts.map(([v,t])=>`<label class="check-label"><input type="radio" name="${sel.name}" value="${v}" ${v===cur?'checked':''} required><span>${t}</span></label>`).join('')}</div>`;lab.replaceWith(box);return box}
+function alStartFrom(){const form=document.getElementById('studio-dialog-form');const sel=form?.querySelector('select[name=method]');if(!sel)return;
+  const opts=[...sel.options].map(o=>[o.value,o.textContent]);alRadioField(sel,opts,sel.value||'blank');
+  const src=form.querySelector('[name=source]'),srcField=src?.closest('.field');
+  const sync=()=>{const copy=form.querySelector('input[name=method]:checked')?.value==='copy';if(srcField){srcField.hidden=!copy;src.disabled=!copy}};
+  form.querySelectorAll('input[name=method]').forEach(r=>r.addEventListener('change',sync));sync()}
+const AL_DATA_TYPES=['string','number','enum','array','object','boolean','mixed'];
+function alDataType(old){const form=document.getElementById('studio-dialog-form');const sel=form?.querySelector('select[name=unit]');if(!sel)return;
+  /* same Data type list as Add API Field; the unit is no longer picked here (Boolean outputs keep the legacy "Boolean" unit) */
+  const cur=old?.dataType||(old?.unit==='Boolean'?'boolean':'number'),keep=old&&old.unit!=='Boolean'?old.unit||'':'';
+  sel.name='dataType';sel.innerHTML=AL_DATA_TYPES.map(t=>`<option value="${t}" ${t===cur?'selected':''}>${t}</option>`).join('');
+  const field=sel.closest('.field'),lab=field.querySelector('.field-label');if(lab)lab.firstChild.textContent=localized('Data type','資料型別','数据类型')+' ';
+  sel.required=true;if(lab&&!lab.querySelector('.required-mark,abbr,.req'))lab.insertAdjacentHTML('beforeend','<span class="required-mark" aria-hidden="true">*</span>');
+  field.classList.remove('wide');
+  /* sits next to Output responsibility */
+  const req=form.querySelector('[name=requirement]')?.closest('.field');if(req){req.classList.remove('wide');req.before(field)}
+  /* half width now: options keep the short name, the note below the condition explains them */
+  form.querySelectorAll('select[name=requirement] option').forEach(o=>{o.textContent=o.textContent.split(' · ')[0]})
+  const hidden=document.createElement('input');hidden.type='hidden';hidden.name='unit';field.after(hidden);
+  const sync=()=>{hidden.value=sel.value==='boolean'?'Boolean':keep};sel.addEventListener('change',sync);sync();
+  /* new outputs are built field by field, so the chosen type is written onto the new row after the dialog saves */
+  form.addEventListener('submit',()=>{const c=currentConfig(),n=c.outputs.length,dt=sel.value;setTimeout(()=>{const o=old||(c.outputs.length>n?c.outputs.at(-1):null);if(o){o.dataType=dt;saveStudio()}},0)},true)}
+/* Applicable condition is a multi-line textarea, same as Edit API Field's Description */
+function alConditionArea(){const el=document.querySelector('#studio-dialog-form input[name=condition]');if(!el)return;const ta=document.createElement('textarea');ta.name='condition';ta.rows=4;ta.value=el.value;ta.placeholder=el.placeholder;ta.className='ct-field-textarea';el.replaceWith(ta)}
+var alNewOutputBase=newOutputDialog;newOutputDialog=function(){alNewOutputBase.apply(this,arguments);alStartFrom();alDataType(null);alConditionArea();
+  /* name and key come first, like Add Frame Configuration */
+  const grid=document.querySelector('#studio-dialog-form .form-grid');if(grid)['key','name'].forEach(n=>{const f=grid.querySelector(`[name=${n}]`)?.closest('.field');if(f)grid.prepend(f)})};
+var alOutputBase=outputDialog;outputDialog=function(edit){alOutputBase.apply(this,arguments);alDataType(edit?currentConfig().outputs[S.output]:null);alConditionArea()};
+var alNewAlgoBase=newAlgorithmDialog;newAlgorithmDialog=function(){alNewAlgoBase.apply(this,arguments);alStartFrom()};

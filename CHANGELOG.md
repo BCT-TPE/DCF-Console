@@ -26,6 +26,11 @@ git config core.hooksPath .githooks
   - 尺寸表的尺寸不符改為標題列的標籤，點 info 才展開車架清單
   - 全站樣式：按鈕與輸入框 36px、標籤 27px、分頁 44px 且不可捲動、表頭 600、版本標題 20px
   - 移除對話框裡不必要的說明小字與 Assignment 頁重複的提示框；Parameter Dictionary 全英文化；兩個 Assignment 頁用詞一致
+- Output 對話框改版、Rules 清單標題對齊、API 欄位支援 Parent 巢狀結構
+  - Add Frame Configuration／Add output：Start from 改為 radio，選 Blank 時隱藏來源欄位；Add output 名稱與識別碼移到最上方
+  - Output：Unit 改為 Data type（string、number、enum、array、object、boolean、mixed），與 Output responsibility 並排；Applicable condition 改為 textarea
+  - Rules 與 API 左側清單、Outputs 標題列與下方項目對齊
+  - API 欄位：新增 Parent（Top level 或 object／array 欄位），表格子欄位縮排，JSON Preview 依路徑產生巢狀結構，上層改名時子欄位跟著改
 
 ## 2026-12-08
 

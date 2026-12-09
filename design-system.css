@@ -660,3 +660,9 @@ body .rv-health>summary .pill svg{flex:none}
 body .pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:27px;padding:0 12px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
 /* Rule hero titles share one size (Body Dimension matched Sizing Charts, Algorithms and API at 20px) */
 body .card-head .lookup-title-line h2{font-size:20px;font-weight:600}
+/* Rail heads line up with the rows below: title with the row text (12px list + 12px row padding), count with the row badges, the Add button with the row edge */
+body :is(.algorithm-list-head,.size-chart-list-head,.catalog-title){padding-left:24px;padding-right:24px}
+body .al-outputs-head{padding-left:24px;padding-right:12px}
+/* API schema: child fields indent under their object / array parent */
+body .contract-table tr.ct-child td:first-child{padding-left:calc(24px + var(--ct-depth,1) * 20px);position:relative}
+body .contract-table tr.ct-child td:first-child::before{content:"";position:absolute;left:calc(12px + var(--ct-depth,1) * 20px);top:22px;width:8px;height:8px;border-left:1px solid var(--line-strong,#c7ced8);border-bottom:1px solid var(--line-strong,#c7ced8)}
