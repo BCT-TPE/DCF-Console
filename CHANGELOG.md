@@ -13,6 +13,20 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-09
+
+### Commits
+
+- Algorithm 編輯器與試算版面、Rules 版本規則、全站右上角 ⋯ 選單與樣式統一
+  - Algorithm 編輯器：輸出清單與參數面板沿用全站元件，錯誤改為欄位提示，公式區與面板符合螢幕高，插入參數面板加關閉與搜尋
+  - Simulation：左欄位右結果的兩欄版面，結果合併為一張清單，完成改 toast，錯誤長字串在框內換行
+  - Rules 版本：只有 Draft 與 Published，每個 Algorithm／尺寸表只有一個 Published 且唯讀不可刪，發布新版取代舊版並把車架換過去，版號從 v1.0 起算
+  - 有錯誤時 Publish 變灰；發布確認文字改為「vX will replace vY as published version…」
+  - 全站右上角：Edit 與 Delete 收進 ⋯ 選單，API 新增 Edit
+  - 尺寸表的尺寸不符改為標題列的標籤，點 info 才展開車架清單
+  - 全站樣式：按鈕與輸入框 36px、標籤 27px、分頁 44px 且不可捲動、表頭 600、版本標題 20px
+  - 移除對話框裡不必要的說明小字與 Assignment 頁重複的提示框；Parameter Dictionary 全英文化；兩個 Assignment 頁用詞一致
+
 ## 2026-12-08
 
 ### Commits

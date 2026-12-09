@@ -17,3 +17,18 @@
 .tabs::-webkit-scrollbar,.page-tabs::-webkit-scrollbar,[role=tablist]::-webkit-scrollbar{display:none}
 /* (2026-12-08) the audit banner is replaced by the header notification bell */
 .audit-banner{display:none!important}
+/* Add buttons: one style site-wide */
+body .btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]),:host .btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]),.btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]){padding-left:12px!important}
+.btn:has(>svg:first-child path[d="M12 5v14M5 12h14"])>svg:first-child{margin-right:0!important;width:16px;height:16px}
+@media (min-width:900px){:is(.tabs,.page-tabs,.page-tabs39,.ct-api-tabs,.module-nav,[role=tablist]){overflow:visible!important}}@media (max-width:899px){:is(.tabs,.page-tabs,.page-tabs39,.ct-api-tabs,.module-nav,[role=tablist]){overflow-y:hidden!important}}
+/* Site audit: buttons 36px, inputs 36px, table headers 600, one pill size, tabs 44px, card names 16px */
+.btn,.btn.small{box-sizing:border-box;height:36px;min-height:36px}
+select.assignment-select,.assignment-select select{height:36px;min-height:36px;box-sizing:border-box}
+.toolbar select,.toolbar input{font-size:13px}
+th{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:27px;padding:0 12px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+.audit-tab{height:44px}
+.category-meta h2{font-size:16px;font-weight:600}
+/* the page subtitle already says this */
+.page-head + .notice{display:none}
+.content .btn:not(.link),.content .btn.small{height:36px;min-height:36px}

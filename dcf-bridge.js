@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','ui-skeleton.js'];
-  const VERSION='14';
+  const VERSION='19';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language']);
   const routeOf=()=>location.hash.slice(1).split('/')[0];
@@ -122,6 +122,15 @@
   document.addEventListener('click',e=>{document.querySelectorAll('#app details.header-menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#app details.header-menu[open]').forEach(d=>{d.open=false;d.querySelector('summary')?.focus()})});
   document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.header-menu')&&d.open)document.querySelectorAll('#app details.header-menu[open]').forEach(o=>{if(o!==d)o.open=false})},true);
+  /* the two assignment pages use the same words: "Frames assigned" / "Not assigned" and "N published charts|algorithms" */
+  const ASSIGN_WORDS={en:['Frames assigned','Not assigned',' published charts',' published algorithms'],'zh-TW':['已完成指派','尚未指派',' 個 Published 尺寸表',' 個 Published Algorithm'],'zh-CN':['已完成指派','尚未指派',' 个 Published 尺寸表',' 个 Published Algorithm']};
+  const assignWords=()=>{const r=routeOf();if(r!=='sizeChartAssignments'&&r!=='assignments')return;
+    const t=ASSIGN_WORDS[lang(localStorage.getItem('fitting-ui-language')||'en')]||ASSIGN_WORDS.en;
+    const set=(n,v)=>{if(n&&n.textContent!==v)n.textContent=v};
+    const ov=root.querySelectorAll('.assignment-overview > div > span');set(ov[0],t[0]);set(ov[1],t[1]);
+    const head=root.querySelector('.assignment-board-head > div'),num=head&&head.querySelector('strong');
+    if(num){const tail=num.nextSibling;const v=r==='sizeChartAssignments'?t[2]:t[3];if(tail&&tail.nodeType===3)set(tail,v);else num.after(v)}};
+  new MutationObserver(assignWords).observe(root,{childList:true,subtree:true,characterData:true});
   render();
   /* load the DCF code up front so the banner has its numbers on every page */
   load().then(()=>{if(!isDcf(routeOf()))render();else headerMenus()});

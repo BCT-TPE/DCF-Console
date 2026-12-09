@@ -476,3 +476,187 @@ body .pm-account,body .pm-back{border-bottom:0}
 body .pm-account{margin-bottom:2px}
 body .pm-item>span.pm-avatar{flex:none;width:36px;height:36px;min-width:36px;font-size:13px}
 body .pm-account>span:not(.avatar){flex:1}
+.bdt-divider{width:1px;height:24px;background:rgb(203,211,224);margin:0 4px;align-self:center}
+.bdt-upload.is-disabled{opacity:.4;pointer-events:none;cursor:not-allowed}
+body .btn[data-bdt-add]{padding-left:12px!important}
+.btn[data-bdt-add] svg{margin-right:0!important}
+/* Add buttons: one style site-wide */
+body .btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]),:host .btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]),.btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]){padding-left:12px!important}
+.btn:has(>svg:first-child path[d="M12 5v14M5 12h14"])>svg:first-child{margin-right:0!important;width:16px;height:16px}
+/* Rules Library: versions under the selected chart / algorithm */
+.rv-vers{display:flex;flex-direction:column;gap:4px;margin:4px 12px 8px 28px}
+.rv-ver{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:0;background:none;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.rv-ver:hover{background:var(--surface-hover,rgba(15,23,42,.04))}
+.rv-ver.active{background:var(--surface-active);font-weight:600}
+.rv-ver.active .ct-status{background:var(--surface)}
+body :is(.size-chart-list-item,.algorithm-list-item).active:has(+.rv-vers){background:transparent!important}
+body :is(.size-chart-list-item,.algorithm-list-item).active:has(+.rv-vers) .pill.ct-status{background:var(--surface-active)}
+/* Rules Library matches API styling */
+body .algorithm-list-head .eyebrow{margin:0 0 8px}
+body .rv-vers{margin:4px 12px 0 28px;gap:4px}
+body .rv-ver{padding:12px;font-weight:400;line-height:normal}
+body .rv-ver.active{font-weight:400}
+body :is(.size-chart-editor .action-row,.algorithm-hero-actions) .btn:is([data-rv-chart-dup],[data-create-draft]){border-color:var(--brand,#005eb8);background:var(--surface,#fff);color:var(--brand,#005eb8)}
+body :is(.size-chart-editor .action-row,.algorithm-hero-actions) .btn:is([data-rv-chart-dup],[data-create-draft]):hover{border-color:var(--brand-hover,#004f9c);background:var(--surface-active,#e7eef9);color:var(--brand-hover,#004f9c)}
+body :is(.size-chart-editor .action-row,.algorithm-hero-actions) .btn.ct-delete{border-color:var(--danger-line,#e8c4c1);background:var(--surface,#fff);color:var(--danger,#b23932)}
+body :is(.size-chart-editor .action-row,.algorithm-hero-actions) .btn.ct-delete:hover{border-color:var(--danger,#b23932);background:var(--danger-bg,#fbeeed)}
+body .algorithm-list-items .rv-vers{margin:4px 0 0 16px}
+/* Rules Library collapsible version nav */
+body .rv-nav .ct-nav-ver.active{background:var(--surface-active)}
+body .rv-nav .ct-nav-ver.active .pill.ct-status{background:var(--surface)}
+body .rv-nav .ct-nav-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body .rv-nav{grid-template-columns:minmax(0,1fr);min-width:0}body .rv-nav :is(.ct-nav-group,.ct-nav-api,.ct-nav-vers){min-width:0}
+/* Rules Library: drop explanatory copy that repeats the tab or the screen */
+body .algorithm-editor-panel .studio-detail>section.card>.card-head p.sub,
+body .algorithm-editor-panel .studio-detail>section.card>.auxiliary-help,
+body .algorithm-editor-panel .studio-detail>section.card>.card-body>p.sub,
+body .algorithm-editor-panel .output-editor .form-section>p.sub,
+body .size-chart-editor-foot>.sub{display:none}
+body .ct-lock{display:none!important}
+/* Algorithms › Outputs & formulas layout */
+body .algorithm-editor-panel .output-workbench{grid-template-columns:240px minmax(0,1fr)}
+@media(min-width:1351px){body .algorithm-editor-panel .output-workbench.al-insert-open{grid-template-columns:240px minmax(0,1fr) 320px}}
+body .output-rail .output-item>:is(strong,code){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+body .al-formula{position:relative}
+body .al-formula #expression-editor{min-height:96px;padding-bottom:40px;resize:vertical}
+body .al-formula #expression-feedback:has(.syntax-ok){position:absolute;right:12px;bottom:12px;margin:0;padding:0;background:none}
+body .al-formula #expression-feedback .syntax-ok{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--success-bg,#e8f5ec);color:var(--success,#1f7a3f)}
+body .al-help{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;border:1px solid var(--line-strong,#c9d3df);border-radius:50%;font-size:11px;font-weight:600;line-height:1;color:var(--muted);cursor:help;vertical-align:1px}
+body .al-menu .action-popover{right:0;left:auto}
+/* Algorithms page spacing pass (2026-12-09) */
+/* list heads: title and count centred, same height on API / Sizing Charts / Algorithms */
+body :is(.catalog-title,.size-chart-list-head,.algorithm-list-head) .eyebrow{margin:0!important}
+body :is(.catalog-title,.size-chart-list-head,.algorithm-list-head){display:flex;align-items:center;justify-content:space-between;min-height:63px;box-sizing:border-box}
+/* Outputs rail: one 12px inset; head lines up with the output title on the right */
+body .output-rail{padding:20px 12px 12px}
+body .output-rail .output-item{padding:12px;margin:0 0 4px;gap:4px}
+/* output editor: 24px inset, 24px between blocks */
+body .output-editor{padding:24px}
+body .output-editor .rule-header{margin:0 0 24px}
+body .al-insert-toggle{margin-top:12px}
+/* one hover colour for list rows and menu items */
+body :is(.ct-nav-api,.ct-nav-ver,.output-item,.insert-item,.size-chart-list-item,.algorithm-list-item,.action-popover button):not(.active):hover{background:var(--surface-muted,#f4f6f9)}
+body .action-popover button.danger:hover{background:var(--danger-bg,#fbeeed)}
+body .output-editor{padding:20px}
+body .output-editor .rule-header{align-items:flex-start}
+body .output-editor .rule-header>.action-row{align-self:flex-start;margin:0}
+body .size-chart-list{padding-bottom:0!important}
+/* Outputs list rows follow the site's list rows (ct-nav-ver): ink text, 8px 12px, active = surface-active */
+body .output-rail .output-item{padding:8px 12px;border:0;border-radius:8px;color:var(--ink);background:none;gap:2px}
+body .output-rail .output-item strong{color:var(--ink);font-weight:500}
+body .output-rail .output-item code{color:var(--muted);font-size:12px}
+body .output-rail .output-item.active{background:var(--surface-active)}
+body .output-rail .output-item.active strong{font-weight:600}
+/* one header line across both columns: Outputs | selected output */
+body .output-editor .rule-header{margin:0 -20px 24px;padding:0 20px 16px;border-bottom:1px solid var(--line);min-height:50px;box-sizing:content-box}
+body .output-editor .rule-header{margin:0 0 24px;padding:0;border-bottom:0;min-height:0}
+/* list head with an action button keeps the 63px list-head height */
+body :is(.catalog-title,.size-chart-list-head,.algorithm-list-head):has(>.btn){padding-top:0;padding-bottom:0}
+/* Outputs column: head spans the column like the Algorithms card head */
+body .output-rail{padding:0 12px 12px}
+body .output-rail>.al-outputs-head{margin:0 -12px 12px}
+body .al-formula #expression-feedback:has(.wf-field-error){margin:0;padding:0;background:none;border:0}
+body .wf-field-error{overflow-wrap:anywhere;word-break:break-word}body .output-editor{min-width:0}
+/* Formula label row: title left, ✓ Valid right */
+body .field-label.al-field-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+body #expression-status .syntax-ok{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--success-bg,#e8f5ec);color:var(--success,#1f7a3f)}
+
+/* "Uses" line under the formula: helper-text size, names only */
+body p.al-uses{margin:8px 0 0;padding:0;border:0;font-size:12px;line-height:1.5;color:var(--muted)}
+body p.al-uses span{color:var(--ink-body,var(--ink));cursor:help}
+body #required-inputs:empty{display:none}/* Parameters & functions panel: same padding as the editor, header + close, list rows like the output list */
+body aside.insert-rail{padding:20px}
+body .insert-rail .al-rail-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px}
+body .insert-rail .al-rail-top>h3{margin:0}
+body .insert-rail .al-rail-top .icon-btn{margin:-6px -8px -6px 0;border:0;background:none}
+body .insert-rail .al-rail-top .icon-btn:hover{background:var(--surface-muted)}
+body .insert-rail .insert-tabs{margin:0 0 16px}
+body .insert-rail .search{margin:0 0 8px}
+body .insert-rail .search svg{top:9px}
+body .insert-rail .insert-item{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--ink)}
+body .insert-rail .insert-item>*{margin:0!important}
+body .insert-rail .insert-item strong{font-weight:500;color:var(--ink)}
+body .insert-rail .insert-item strong small{font-weight:400;color:var(--muted)}
+body .insert-rail .insert-item code{font-size:12px;color:var(--muted)}
+body .insert-rail .insert-item>small{font-size:12px;color:var(--muted)}
+/* Insert panel: full-width tab line, three equal tabs */
+body .insert-rail .insert-tabs{display:flex;gap:0;margin:0 -20px 16px;padding:0}
+body .insert-rail .insert-tab{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
+/* rows: text lines up with the search box, source / kind line removed, five rows then scroll */
+body .insert-rail #insert-items{margin:0 -12px;max-height:300px;overflow-y:auto}
+body .insert-rail .insert-item{min-height:60px;box-sizing:border-box;justify-content:center;width:100%;text-align:left;align-items:flex-start}
+body .insert-rail .insert-item>code+small{display:none}
+body .insert-rail .insert-item>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .al-formula #expression-editor{padding:20px!important;min-height:0!important}
+/* Workbench fills the screen (height set in algo-layout.js); columns scroll inside */
+body .output-workbench{align-items:stretch;overflow:hidden}
+body .output-workbench>*{min-height:0;overflow-y:auto}
+body .output-workbench>.output-editor{display:flex;flex-direction:column}
+body .output-editor>label.field:has(#expression-editor){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+body .output-editor .al-formula{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+body .al-formula #expression-editor{flex:1 1 auto;height:auto!important;min-height:69px!important;resize:none}
+body aside.insert-rail{display:flex;flex-direction:column;overflow:hidden}
+body aside.insert-rail[hidden]{display:none}
+body .insert-rail #insert-items{flex:1 1 auto;max-height:none;min-height:0}
+/* Insert toggle keeps its own width inside the flex column */
+body .output-editor>.al-insert-toggle{align-self:flex-start}
+/* Tab line still runs edge to edge; tab text starts on the panel's 20px content edge */
+body .insert-rail .insert-tabs{padding:0 20px}
+body .insert-rail .insert-tab{justify-content:flex-start;text-align:left}
+/* Insert tabs = site tabs: content width, 24px gap; line stays edge to edge */
+body .insert-rail .insert-tabs{gap:24px}
+body .insert-rail .insert-tab{flex:0 0 auto}
+/* Empty state sits where the first row would, in muted helper text */
+body .insert-rail .insert-empty{margin:0;padding:8px 12px;font-size:14px;color:var(--muted);text-align:left;align-self:stretch}
+body .insert-rail #insert-items:has(>.insert-empty){display:block}
+body .insert-rail>.search{flex:none}
+/* Simulation: no extra gap above the inputs; merged result list */
+body #studio-trial-form .dimension-grid{margin-top:0}
+body .al-results{margin-top:24px;border-top:1px solid var(--line)}
+body .al-results .trace-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+body .al-results .trace-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+body .al-results .trace-row>div>strong{font-weight:600;color:var(--ink)}
+body .al-results .trace-row>div>strong small{margin-left:6px;font-weight:500;font-size:12px;color:var(--muted)}
+body .al-results .trace-row code{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+body .al-results .al-value{flex:none;font-size:20px;font-weight:600;color:var(--ink)}
+body .al-results .al-value small{margin-left:4px;font-size:12px;font-weight:500;color:var(--muted)}
+/* Simulation: error alert starts at the card padding; empty state centred in the remaining space */
+body section.card:has(#studio-run) .trial-error{margin-top:0}
+body section.card:has(#studio-run) .trial-error p{margin:0;font:inherit;line-height:inherit;color:inherit}
+body section.card:has(#studio-run) #studio-trial-results:has(>.empty){flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+
+/* Simulation: inputs left (two per row), results right */
+body section.card:has(#studio-run)>.card-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:0;min-height:420px}
+body section.card:has(#studio-run)>.card-body>form{padding:24px}
+body section.card:has(#studio-run)>.card-body>.trial-error{margin:24px}
+body section.card:has(#studio-run)>.card-body>form{margin:0}
+body section.card:has(#studio-run)>.card-body>.trial-error{align-self:start}
+body section.card:has(#studio-run) #studio-trial-form .dimension-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body section.card:has(#studio-run)>.card-body>#studio-trial-results{padding:24px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+body section.card:has(#studio-run) #studio-trial-results>.empty{margin:auto 0}
+body section.card:has(#studio-run) .al-results{margin-top:0;border-top:0}
+body section.card:has(#studio-run) .al-results .trace-row:first-child{padding-top:0}
+body section.card:has(#studio-run) .al-results .trace-row:last-child{border-bottom:0}@media (max-width:900px){body section.card:has(#studio-run)>.card-body{grid-template-columns:minmax(0,1fr)}body section.card:has(#studio-run)>.card-body>#studio-trial-results{border-left:0;border-top:1px solid var(--line)}}
+/* Size chart: mismatch pill sits on the summary line, info icon opens the frame list */
+body .card-head .rv-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+body .rv-health{position:relative;display:inline-block}
+body .rv-health>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--warn-text)}
+body .rv-health>summary::-webkit-details-marker{display:none}
+body .rv-health>summary .pill{margin:0}
+body .rv-health>summary svg{flex:none}
+body .rv-health-pop{left:0;right:auto;top:calc(100% + 6px);min-width:320px;max-width:420px;padding:12px 16px;z-index:20}
+body .rv-health-pop p{margin:0;padding:4px 0;font-size:13px;line-height:1.5;color:var(--muted)}
+body .rv-health-pop p strong{color:var(--ink);font-weight:600}
+/* Tabs never scroll on desktop (the 1px active underline used to make every tab bar scroll vertically) */
+@media (min-width:900px){body :is(.tabs,.page-tabs,.page-tabs39,.ct-api-tabs,.module-nav,[role=tablist]){overflow:visible!important}}
+@media (max-width:899px){body :is(.tabs,.page-tabs,.page-tabs39,.ct-api-tabs,.module-nav,[role=tablist]){overflow-y:hidden!important}}
+/* Simulation error: long identifiers wrap inside the alert */
+body .trial-error{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+/* mismatch pill: same line as the summary, info icon inside the pill */
+body .card-head .rv-summary{flex-wrap:nowrap;white-space:nowrap}
+body .rv-health>summary .pill{display:inline-flex;align-items:center;gap:6px}
+body .rv-health>summary .pill svg{flex:none}
+/* Site audit: one pill size everywhere (27px) */
+body .pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:27px;padding:0 12px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+/* Rule hero titles share one size (Body Dimension matched Sizing Charts, Algorithms and API at 20px) */
+body .card-head .lookup-title-line h2{font-size:20px;font-weight:600}
