@@ -31,6 +31,9 @@ git config core.hooksPath .githooks
   - Output：Unit 改為 Data type（string、number、enum、array、object、boolean、mixed），與 Output responsibility 並排；Applicable condition 改為 textarea
   - Rules 與 API 左側清單、Outputs 標題列與下方項目對齊
   - API 欄位：新增 Parent（Top level 或 object／array 欄位），表格子欄位縮排，JSON Preview 依路徑產生巢狀結構，上層改名時子欄位跟著改
+- API 欄位移除 Unit，Parent 與 Data type 並排
+  - Add／Edit API Field 移除 Unit 欄位，Parent 與 Data type 改為同一列
+  - Request 與 Response Schema 表格的資料型別欄不再顯示單位
 
 ## 2026-12-08
 
