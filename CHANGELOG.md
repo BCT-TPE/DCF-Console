@@ -32,6 +32,11 @@ git config core.hooksPath .githooks
   - API：Published 版本不能改名、編輯或刪除欄位；欄位刪除移到 Edit API Field 對話框左下角；Description 靠左
   - API 四個 tab 拿掉與 tab 重複的卡片標題，只留說明文字
   - 置中對話框 header 上下 padding 16px；⋯ 選單與頭像選單項目統一為 14px／500
+- Sizing Charts 改為與 Algorithms 相同的版本規則
+  - 每份尺寸表最多一個 Published 和一個 Draft；Draft 沒有版本號，發布時才給下一個號碼
+  - 被取代的 Published 變成 Suspended（唯讀），使用中的車架自動改用新版本
+  - 已有草稿時顯示 Edit draft，沒有時才能 Duplicate；Draft 改名只影響草稿，發布後才上線
+  - 舊資料自動整理：多餘的 Published、比 Published 舊或多出來的 Draft 轉為 Suspended
 
 ## 2026-12-09
 

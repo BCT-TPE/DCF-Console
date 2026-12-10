@@ -30,13 +30,22 @@ const rvGroup=(key,name,count,cur,rows)=>{if(rvOpen[key]===undefined&&cur)rvOpen
 
 /* ---------- Sizing Charts: each version is one chart record; records of one chart share a family ---------- */
 const fam=c=>c.family||c.id;
-/* size charts have only Draft and Published; several versions can be published at once */
-const chartStatus=c=>c.status==='draft'?'Draft':'Published';
-if(sizeCharts.some(c=>c.status==='retired')){for(const c of sizeCharts)if(c.status==='retired')c.status='published';saveSizeCharts()}
+/* same rules as Algorithms (2026-12-10): at most one Published + one Draft per chart. The Draft has no number until it is
+   published; the Published version it replaces becomes Suspended (read-only history). Renaming the Draft only renames the Draft. */
+const chartStatus=c=>c.status==='draft'?'Draft':c.status==='suspended'?'Suspended':'Published';
+if(sizeCharts.some(c=>c.status==='retired')){for(const c of sizeCharts)if(c.status==='retired')c.status='suspended';saveSizeCharts()}
 const familyOf=c=>sizeCharts.filter(x=>fam(x)===fam(c)).sort((a,b)=>verCmp(b.version,a.version));
-/* one Published version per chart (newest wins); the others go back to Draft and their frames follow the Published one */
-(function onePublishedChart(){let changed=false,moved=false;for(const c of sizeCharts){if(c.status!=='published')continue;const keep=familyOf(c).find(x=>x.status==='published');if(keep===c)continue;c.status='draft';changed=true;for(const k of Object.keys(sizeChartAssignments))if(sizeChartAssignments[k]===c.id){sizeChartAssignments[k]=keep.id;moved=true}}if(changed)saveSizeCharts();if(moved)saveSizeChartAssignments()})();
-const familyPick=f=>f.find(x=>x.status==='published')||f[0];
+/* one Published per chart (newest wins; the others become Suspended and their frames follow it) and at most one Draft
+   (drafts older than the Published one were demoted versions: Suspended; of the rest the newest stays Draft) */
+(function onePublishedChart(){let changed=false,moved=false;const seen=new Set();for(const c of sizeCharts){if(seen.has(fam(c)))continue;seen.add(fam(c));const f=familyOf(c),pubs=f.filter(x=>x.status==='published'),keep=pubs[0];
+  for(const x of pubs.slice(1)){x.status='suspended';changed=true;for(const k of Object.keys(sizeChartAssignments))if(sizeChartAssignments[k]===x.id){sizeChartAssignments[k]=keep.id;moved=true}}
+  if(keep)for(const x of f)if(x.status==='draft'&&verCmp(x.version,keep.version)<=0){x.status='suspended';changed=true}
+  for(const x of f.filter(x=>x.status==='draft').slice(1)){x.status='suspended';changed=true}}
+  if(changed)saveSizeCharts();if(moved)saveSizeChartAssignments()})();
+const familyPick=f=>f.find(x=>x.status==='published')||f.find(x=>x.status==='draft')||f[0];
+const chartDraft=f=>f.find(x=>x.status==='draft');
+const chartNextVer=f=>verNext(f.filter(x=>x.status!=='draft').map(x=>x.version));
+const stOrder={published:0,draft:1,suspended:2};
 const families=()=>{const seen=new Map();for(const c of sizeCharts){const k=fam(c);if(!seen.has(k))seen.set(k,familyOf(c))}return [...seen.values()]};
 {let changed=false;for(const g of families())if(renumber(g,c=>c.version,(c,v)=>c.version=v))changed=true;if(changed)saveSizeCharts()}
 
@@ -46,10 +55,12 @@ sizeRecommendationChartsPage=function(){
   const t=document.createElement('template');t.innerHTML=html;const c=t.content,f=familyOf(chart),st=chartStatus(chart);
   const list=c.querySelector('.size-chart-list');
   if(list){const fs=families();list.querySelector('.size-chart-list-head strong').textContent=fs.length;list.querySelectorAll('.size-chart-list-item').forEach(n=>n.remove());
-    list.insertAdjacentHTML('beforeend',`<nav class="ct-nav rv-nav" aria-label="${L('Size charts','尺寸表','尺寸表')}">`+fs.map(g=>{const pick=familyPick(g),cur=fam(pick)===fam(chart);return rvGroup('chart:'+fam(pick),pick.name,g.length,cur,pubFirst(g,v=>v.status==='published').map(v=>verRow(`data-size-chart-select="${esc(v.id)}"`,v.version,chartStatus(v),v.id===chart.id)).join(''))}).join('')+'</nav>')}
-  const code=c.querySelector('.size-chart-editor>.card-head code');if(code)code.textContent=fam(chart);const pill=c.querySelector('.size-chart-editor .lookup-title-line .ct-status');if(pill)pill.outerHTML=ctStatusPill(st);
+    list.insertAdjacentHTML('beforeend',`<nav class="ct-nav rv-nav" aria-label="${L('Size charts','尺寸表','尺寸表')}">`+fs.map(g=>{const pick=familyPick(g),cur=fam(pick)===fam(chart);return rvGroup('chart:'+fam(pick),pick.name,g.length,cur,[...g].sort((x,y)=>(stOrder[x.status]??3)-(stOrder[y.status]??3)).map(v=>v.status==='draft'?`<button type="button" class="ct-nav-ver rv-draft-row${v.id===chart.id?' active':''}" data-size-chart-select="${esc(v.id)}"><span>${L('Draft','草稿','草稿')}</span></button>`:verRow(`data-size-chart-select="${esc(v.id)}"`,v.version,chartStatus(v),v.id===chart.id)).join(''))}).join('')+'</nav>')}
+  const code=c.querySelector('.size-chart-editor>.card-head code');if(code)code.textContent=fam(chart);const pill=c.querySelector('.size-chart-editor .lookup-title-line .ct-status');if(pill)pill.outerHTML=ctStatusPill(st);if(st==='Draft')c.querySelector('.size-chart-editor .lookup-title-line .ct-ver-tag')?.remove();
+  const draft=chartDraft(f);
   const acts=c.querySelector('.size-chart-editor>.card-head .action-row');
-  if(acts)acts.innerHTML=btn('data-rv-chart-dup',L('Duplicate','複製','复制'))+(st==='Draft'?btn('data-rv-chart-publish'+(chart.rows.length?'':' disabled'),L('Publish','發布','发布'),'btn primary'):'')
+  /* only one Draft: from Published/Suspended, Duplicate makes it, or Edit draft opens the one that exists */
+  if(acts)acts.innerHTML=(st==='Draft'?'':draft?btn(`data-size-chart-select="${esc(draft.id)}"`,L('Edit draft','編輯草稿','编辑草稿')):btn('data-rv-chart-dup',L('Duplicate','複製','复制')))+(st==='Draft'?btn('data-rv-chart-publish'+(chart.rows.length?'':' disabled'),L('Publish','發布','发布'),'btn primary'):'')
     /* same rules as Algorithms: the Published version is locked, only Drafts can be edited or deleted */
     +(st==='Draft'?moreMenu([editItem('data-rv-chart-rename'),deleteItem('data-rv-chart-delete')]):'');
   /* size mismatches: a pill next to the chart summary; the info icon opens the frame list */
@@ -57,24 +68,25 @@ sizeRecommendationChartsPage=function(){
   if(health&&sub){const pill=health.querySelector('.pill'),list=health.querySelector(':scope>div');
     /* <details> cannot live inside <p>: the summary line becomes a div */const line=document.createElement('div');line.className='sub rv-summary';line.innerHTML=sub.innerHTML;sub.replaceWith(line);line.insertAdjacentHTML('beforeend',`<details class="rv-health"><summary aria-label="${L('Show frames with size mismatches','顯示尺寸不符的車架','显示尺寸不符的车架')}">${pill.outerHTML.replace(/<\/span>$/,icon('info',14)+'</span>')}</summary><div class="action-popover rv-health-pop">${list?.innerHTML||''}</div></details>`);health.remove()}
   const body=c.querySelector('.size-chart-body');
-  if(body){body.querySelector(':scope>.ct-lock')?.remove();if(st!=='Draft')body.insertAdjacentHTML('afterbegin',lockNote(st,f.some(x=>x!==chart&&verCmp(x.version,chart.version)>0&&x.status==='draft')))}
+  if(body){body.querySelector(':scope>.ct-lock')?.remove();if(st!=='Draft')body.insertAdjacentHTML('afterbegin',`<div class="ct-lock">${icon('info',16)}<span>${st==='Published'?L('This version is live for users and read-only.','這個版本正在前台使用，無法編輯。','这个版本正在前台使用，无法编辑。'):L('This version is suspended and read-only.','這個版本已暫停使用，無法編輯。','这个版本已暂停使用，无法编辑。')} ${draft?L('Edit the draft to make changes.','請到草稿修改。','请到草稿修改。'):L('Duplicate it to make changes.','請複製成草稿後修改。','请复制成草稿后修改。')}</span></div>`)}
   return t.innerHTML};
 
-function chartDuplicate(){const src=selectedSizeChart(),f=familyOf(src),copy=structuredClone(src);copy.family=fam(src);copy.id='SRC-'+Date.now().toString(36).toUpperCase();copy.version=verNext(f.map(x=>x.version));copy.status='draft';copy.name=familyPick(f).name;delete copy.draftOf;sizeCharts.push(copy);selectedSizeChartId=copy.id;saveSizeCharts();render();createdToast(copy.version)}
+function chartDuplicate(){const src=selectedSizeChart(),f=familyOf(src),ex=chartDraft(f);if(ex){selectedSizeChartId=ex.id;render();return}const copy=structuredClone(src);copy.family=fam(src);copy.id='SRC-'+Date.now().toString(36).toUpperCase();copy.version=chartNextVer(f);copy.status='draft';delete copy.draftOf;sizeCharts.push(copy);selectedSizeChartId=copy.id;saveSizeCharts();render();if(typeof toast==='function')toast(L('Draft created','已建立草稿','已建立草稿'))}
 function chartPublish(){const chart=selectedSizeChart();if(!chart.rows.length){toast(L('Add at least one size before publishing.','發布前請至少新增一個尺寸。','发布前请至少新增一个尺寸。'));return}
-  /* one Published version per chart: the current one goes back to Draft and its frames move to the new one */
-  const old=familyOf(chart).find(x=>x!==chart&&x.status==='published');
-  const note=old?L(`${chart.version} will replace ${old.version} as published version, and after that it can no longer be edited.`,`${chart.version} 會取代 ${old.version} 成為 Published 版本，之後就無法再編輯。`,`${chart.version} 会取代 ${old.version} 成为 Published 版本，之后就无法再编辑。`):publishNote(chart.version);
-  studioDialog(L(`Publish ${esc(chart.name)} ${chart.version}?`,`發布 ${esc(chart.name)} ${chart.version}？`,`发布 ${esc(chart.name)} ${chart.version}？`),`<p class="ct-confirm">${note}</p>`,()=>{
-    if(old){old.status='draft';let moved=false;for(const k of Object.keys(sizeChartAssignments))if(sizeChartAssignments[k]===old.id){sizeChartAssignments[k]=chart.id;moved=true}if(moved)saveSizeChartAssignments()}
-    chart.status='published';saveSizeCharts()})}
+  /* the Draft gets the next number now; the current Published one becomes Suspended and its frames move over */
+  const f=familyOf(chart),old=f.find(x=>x!==chart&&x.status==='published'),next=chartNextVer(f),users=old?Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===old.id):[],n=users.length,nm=esc(chart.name);
+  const note=old?L(`The draft will be published as ${next} and replace ${old.version}. ${old.version} will be suspended${n?` and the ${n} frame${n>1?'s':''} using it will switch to ${next}`:''}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old.version}。${old.version} 會暫停使用${n?`，使用中的 ${n} 台車架會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`,`草稿会发布为 ${next} 并取代 ${old.version}。${old.version} 会暂停使用${n?`，使用中的 ${n} 台车架会改用 ${next}`:''}。发布后 ${next} 就无法再编辑。`)
+    :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
+  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>`,()=>{
+    if(old){old.status='suspended';for(const k of users)sizeChartAssignments[k]=chart.id;if(n)saveSizeChartAssignments()}
+    chart.version=next;chart.status='published';saveSizeCharts()})}
 function chartDelete(){const chart=selectedSizeChart();if(chart.status!=='draft')return;
   const users=Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===chart.id),to=familyOf(chart).find(x=>x!==chart&&x.status==='published');
-  studioDialog(L(`Delete ${esc(chart.name)} ${chart.version}?`,`刪除 ${esc(chart.name)} ${chart.version}？`,`删除 ${esc(chart.name)} ${chart.version}？`),`<p class="ct-confirm">${deleteText()}${framesNote(users.length,to?.version)}</p>`,()=>{
+  const nm=esc(chart.name);studioDialog(L(`Delete the draft of ${nm}?`,`刪除 ${nm} 的草稿？`,`删除 ${nm} 的草稿？`),`<p class="ct-confirm">${L('This draft and its changes will be removed. This cannot be undone.','這份草稿和它的修改都會被移除，無法復原。','这份草稿和它的修改都会被移除，无法复原。')}${framesNote(users.length,to?.version)}</p>`,()=>{
     if(users.length){for(const k of users){if(to)sizeChartAssignments[k]=to.id;else delete sizeChartAssignments[k]}saveSizeChartAssignments()}
     const k=sizeCharts.indexOf(chart);if(k>-1)sizeCharts.splice(k,1);const rest=sizeCharts.filter(x=>fam(x)===fam(chart));const next=rest.length?familyPick(rest.sort((a,b)=>verCmp(b.version,a.version))):sizeCharts[0];selectedSizeChartId=next?.id;saveSizeCharts()})}
-function chartRename(){const chart=selectedSizeChart();
-  studioDialog(L('Edit chart','編輯尺寸表','编辑尺寸表'),field('name',L('Chart name','尺寸表名稱','尺寸表名称'),chart.name,{required:true,wide:true}),d=>{const name=d.name.trim();if(!name)throw Error(L('Enter a chart name.','請輸入尺寸表名稱。','请输入尺寸表名称。'));for(const x of familyOf(chart))x.name=name;saveSizeCharts()})}
+function chartRename(){const chart=selectedSizeChart();if(chart.status!=='draft')return;
+  studioDialog(L('Edit chart','編輯尺寸表','编辑尺寸表'),field('name',L('Chart name','尺寸表名稱','尺寸表名称'),chart.name,{required:true,wide:true}),d=>{const name=d.name.trim();if(!name)throw Error(L('Enter a chart name.','請輸入尺寸表名稱。','请输入尺寸表名称。'));chart.name=name;saveSizeCharts()})}
 document.addEventListener('click',e=>{const open=document.querySelector('.rv-health[open]');if(open&&!open.contains(e.target))open.open=false},true);
 document.addEventListener('click',e=>{if(page!=='sizeCharts')return;const b=e.target.closest('button');if(!b)return;
   const run=b.matches('[data-rv-chart-dup]')?chartDuplicate:b.matches('[data-rv-chart-publish]')?chartPublish:b.matches('[data-rv-chart-delete]')?chartDelete:b.matches('[data-rv-chart-rename]')?chartRename:null;
