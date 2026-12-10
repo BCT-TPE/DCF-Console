@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','ui-skeleton.js'];
-  const VERSION='69';
+  const VERSION='70';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language']);
   const routeOf=()=>location.hash.slice(1).split('/')[0];
@@ -231,6 +231,9 @@ var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingG
       for(const k of ['name','chart','algo']){const th=head.querySelector(`[data-eq-col=${k}]`),cell=first&&first.querySelector(k==='name'?'.thumb':'.eq-'+k);th.hidden=!cell;if(cell){const v=Math.round(cell.getBoundingClientRect().left-hr.left)+'px';if(th.style.left!==v)th.style.left=v}}})};
   new MutationObserver(eqCols).observe(root,{childList:true,subtree:true});
   addEventListener('resize',()=>eqCols());
+  /* the list also changes width without a window resize (the side panel opening / closing): re-measure the columns then */
+  let eqRO=null,eqROel=null;new MutationObserver(()=>{const rec=root.querySelector('#records');if(rec===eqROel)return;eqRO&&eqRO.disconnect();eqROel=rec;if(!rec)return;
+    let w=0;eqRO=new ResizeObserver(en=>{const nw=Math.round(en[0].contentRect.width);if(nw!==w){w=nw;eqCols()}});eqRO.observe(rec)}).observe(root,{childList:true,subtree:true});
   /* the selects sit inside a clickable frame row: keep their clicks from opening the frame */
   root.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('.eq-cols'))e.stopPropagation();if(e.target.closest('.eq-gcols')){e.stopPropagation();if(e.target.closest('select'))e.preventDefault()}});
   root.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.eq-gcols')&&(e.key===' '||e.key==='Enter'))e.stopPropagation()},true);

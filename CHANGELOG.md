@@ -44,6 +44,8 @@ git config core.hooksPath .githooks
   - 編輯面板的 Save 只在有變更時可按（Frames / Pedals / Saddles / Categories）
   - Pedals / Saddles / Categories 點擊改為先開預覽，再進編輯；新增 Image 欄位，圖片全站改為非必填
   - 新預設腳踏車圖、側邊面板捲動位置、多處間距與樣式修正
+- Frames 欄位在側邊面板開關後自動重新對齊
+  - 清單寬度改變時（右側面板打開 / 關閉）重新計算 Size chart、Algorithm 欄位與父層選單的位置。
 
 ## 2026-12-09
 
