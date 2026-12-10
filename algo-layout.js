@@ -127,3 +127,7 @@ outputRequirementText=function(o){return o.requirement==='nullable'?localized('N
 (function alNullableMigrate(){let changed=false;for(const a of studio.algorithms)for(const v of a.versions)for(const cat of Object.values(v.categories||{}))for(const o of cat.outputs||[]){
   if(o.requirement==='conditional'){o.requirement='nullable';changed=true}if('condition' in o){delete o.condition;changed=true}
   if(o.dataType&&!AL_DATA_TYPES.includes(o.dataType)){delete o.dataType;changed=true}}if(changed)saveStudio()})();
+
+/* Start from "Blank algorithm": a truly empty version (no preset outputs or formulas). Copy still replaces versions afterwards. */
+var alNewStudioAlgoBase=newStudioAlgorithm;
+newStudioAlgorithm=function(type,name){const a=alNewStudioAlgoBase(type,name);a.versions.forEach(v=>Object.values(v.categories||{}).forEach(c=>{c.outputs=[]}));return a};

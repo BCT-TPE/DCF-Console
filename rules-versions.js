@@ -80,35 +80,49 @@ document.addEventListener('click',e=>{if(page!=='sizeCharts')return;const b=e.ta
   const run=b.matches('[data-rv-chart-dup]')?chartDuplicate:b.matches('[data-rv-chart-publish]')?chartPublish:b.matches('[data-rv-chart-delete]')?chartDelete:b.matches('[data-rv-chart-rename]')?chartRename:null;
   if(run){e.preventDefault();e.stopImmediatePropagation();run()}},true);
 
-/* ---------- Algorithms: versions live in a.versions; Draft or Published (any number published) ---------- */
-/* algorithms have only Draft and Published; several versions can be published at once */
-const algoStatus=v=>v.status==='draft'?'Draft':'Published';
-function algoLabels(){let changed=false;for(const a of studio.algorithms)for(const v of a.versions){if(v.status==='archived'){v.status='published';changed=true}if(!verOk(v.label)){v.label=verNext(a.versions.map(x=>x.label));changed=true}}if(changed)saveStudio()}
+/* ---------- Algorithms (2026-12-10): at most one Published + one Draft per algorithm ----------
+   Published is always the newest number. The Draft has no number: it gets the next one when it is published,
+   and the version it replaces becomes Suspended (read-only, kept as history). The name is part of the Draft
+   and only goes live on Publish. */
+const algoStatus=v=>v.status==='draft'?'Draft':v.status==='suspended'?'Suspended':'Published';
+const algoDraft=a=>a?.versions.find(v=>v.status==='draft');
+const algoNextLabel=a=>verNext(a.versions.filter(v=>v.status!=='draft').map(v=>v.label));
+/* the name shown for a version: a Draft may carry a new name that is not live yet */
+const algoName=(a,v)=>v?.status==='draft'?v.name||a.name:v?.status==='suspended'&&v.publishedName||a.name;
+function algoLabels(){let changed=false;for(const a of studio.algorithms)for(const v of a.versions){if(v.status==='archived'){v.status='suspended';changed=true}if(!verOk(v.label)){v.label=verNext(a.versions.map(x=>x.label));changed=true}}if(changed)saveStudio()}
 algoLabels();
-/* one Published version per algorithm (newest wins); the others go back to Draft and their frames follow the Published one */
-(function onePublished(){let changed=false;for(const a of studio.algorithms){const pubs=a.versions.filter(v=>v.status==='published').sort((x,y)=>verCmp(y.label,x.label));if(pubs.length<2)continue;const keep=pubs[0];for(const v of pubs.slice(1)){v.status='draft';for(const x of studio.assignments)if(x.algorithmId===a.id&&x.versionLabel===v.label)x.versionLabel=keep.label}changed=true}if(changed)saveStudio()})();
+/* one Published (newest wins; the others become Suspended and their frames follow it) and at most one Draft
+   (drafts older than the Published one were demoted versions: Suspended; of the rest the newest stays Draft) */
+(function onePublished(){let changed=false;for(const a of studio.algorithms){const pubs=a.versions.filter(v=>v.status==='published').sort((x,y)=>verCmp(y.label,x.label)),keep=pubs[0];
+  for(const v of pubs.slice(1)){v.status='suspended';changed=true;for(const x of studio.assignments)if(x.algorithmId===a.id&&x.versionLabel===v.label)x.versionLabel=keep.label}
+  let drafts=a.versions.filter(v=>v.status==='draft');if(keep)for(const v of drafts)if(verCmp(v.label,keep.label)<=0){v.status='suspended';changed=true}
+  drafts=a.versions.filter(v=>v.status==='draft').sort((x,y)=>String(y.created||'').localeCompare(String(x.created||''))||verCmp(y.label,x.label));
+  for(const v of drafts.slice(1)){v.status='suspended';changed=true}}if(changed)saveStudio()})();
 (function(){let changed=false;for(const a of studio.algorithms){const map=renumber(a.versions,v=>v.label,(v,l)=>v.label=l);if(map){changed=true;for(const x of studio.assignments||[])if(x.algorithmId===a.id&&map[x.versionLabel])x.versionLabel=map[x.versionLabel]}}if(changed)saveStudio()})();
 
-algorithmListRail=function(){const rows=studio.algorithms.filter(a=>a.type==='config');return `<aside class="algorithm-list-rail"><div class="algorithm-list-head"><span class="eyebrow">${L('Algorithms','演算法','算法')}</span><strong>${rows.length}</strong></div><nav class="ct-nav rv-nav" aria-label="${L('Algorithms','演算法','算法')}">${rows.map(a=>{const cur=a.id===S.id;return rvGroup('algo:'+a.id,a.name,a.versions.length,cur,a.versions.map((v,i)=>({v,i})).sort((x,y)=>verCmp(y.v.label,x.v.label)).sort((x,y)=>(y.v.status==='published')-(x.v.status==='published')).map(({v,i})=>verRow(`data-rv-algo-ver="${esc(a.id)}|${i}"`,v.label,algoStatus(v),cur&&i===S.version)).join(''))}).join('')}</nav></aside>`};
+algorithmListRail=function(){const rows=studio.algorithms.filter(a=>a.type==='config');return `<aside class="algorithm-list-rail"><div class="algorithm-list-head"><span class="eyebrow">${L('Algorithms','演算法','算法')}</span><strong>${rows.length}</strong></div><nav class="ct-nav rv-nav" aria-label="${L('Algorithms','演算法','算法')}">${rows.map(a=>{const cur=a.id===S.id;return rvGroup('algo:'+a.id,a.name,a.versions.length,cur,a.versions.map((v,i)=>({v,i})).sort((x,y)=>verCmp(y.v.label,x.v.label)).sort((x,y)=>({published:0,draft:1,suspended:2}[x.v.status]??3)-({published:0,draft:1,suspended:2}[y.v.status]??3)).map(({v,i})=>v.status==='draft'?`<button type="button" class="ct-nav-ver rv-draft-row${cur&&i===S.version?' active':''}" data-rv-algo-ver="${esc(a.id)}|${i}"><span>${L('Draft','草稿','草稿')}</span></button>`:verRow(`data-rv-algo-ver="${esc(a.id)}|${i}"`,v.label,algoStatus(v),cur&&i===S.version)).join(''))}).join('')}</nav></aside>`};
 
 var rvAlgoBase=algorithmPage;
 algorithmPage=function(){if(S.tab==='versions')S.tab='editor';const html=rvAlgoBase(),a=currentAlgo();if(!a||!S.id)return html;const v=currentVersion(),st=algoStatus(v);
   const t=document.createElement('template');t.innerHTML=html;const c=t.content;
   c.querySelector('.algorithm-hero .ct-summary')?.remove();
   const title=c.querySelector('.algorithm-hero .api-title');title?.querySelector('.pill:not(.ct-ver-tag)')?.remove();title?.insertAdjacentHTML('beforeend',ctStatusPill(st));
+  const h=title?.querySelector('h2');if(h)h.textContent=algoName(a,v);if(st==='Draft')title?.querySelector('.ct-ver-tag')?.remove();
+  const draft=algoDraft(a),draftIdx=draft?a.versions.indexOf(draft):-1;
   c.querySelector('[data-studio-tab="versions"]')?.remove();
   const box=c.querySelector('.algorithm-hero-actions');
   if(box){const hidden='<button hidden id="studio-save"></button><button hidden id="studio-versions"></button><button hidden id="studio-back"></button>';
-    box.innerHTML=btn(`data-create-draft="${S.version}"`,L('Duplicate','複製','复制'))+(st==='Draft'?btn('id="studio-publish"'+(publishProblem()?' disabled':''),L('Publish','發布','发布'),'btn primary'):'<button hidden id="studio-publish"></button>')
+    /* only one Draft: from Published/Suspended, Duplicate makes it, or Edit draft opens the one that exists */
+    box.innerHTML=(st==='Draft'?'':draft?btn(`data-rv-algo-ver="${esc(a.id)}|${draftIdx}"`,L('Edit draft','編輯草稿','编辑草稿')):btn(`data-create-draft="${S.version}"`,L('Duplicate','複製','复制')))+(st==='Draft'?btn('id="studio-publish"'+(publishProblem()?' disabled':''),L('Publish','發布','发布'),'btn primary'):'<button hidden id="studio-publish"></button>')
       +(st==='Draft'?moreMenu([editItem('id="studio-rename"'),deleteItem(`data-version-delete="${S.version}"`)]):'<button hidden id="studio-rename"></button>')+hidden}
-  if(st!=='Draft')c.querySelector('.studio-detail')?.insertAdjacentHTML('afterbegin',lockNote(st,a.versions.some(x=>x!==v&&x.status==='draft'&&verCmp(x.label,v.label)>0)));
+  if(st!=='Draft')c.querySelector('.studio-detail')?.insertAdjacentHTML('afterbegin',`<div class="ct-lock">${icon('info',16)}<span>${st==='Published'?L('This version is live for users and read-only.','這個版本正在前台使用，無法編輯。','这个版本正在前台使用，无法编辑。'):L('This version is suspended and read-only.','這個版本已暫停使用，無法編輯。','这个版本已暂停使用，无法编辑。')} ${draft?L('Edit the draft to make changes.','請到草稿修改。','请到草稿修改。'):L('Duplicate it to make changes.','請複製成草稿後修改。','请复制成草稿后修改。')}</span></div>`);
   return t.innerHTML};
 
-createDraftFromVersion=function(index){const a=currentAlgo(),src=a?.versions[index];if(!src)return;saveStudio();const d=structuredClone(src);d.label=verNext(a.versions.map(x=>x.label));d.status='draft';d.created=new Date().toISOString();delete d.params;delete d.publishedAt;delete d.publishedName;a.versions.push(d);S.version=a.versions.length-1;S.tab='editor';S.trial=null;S.output=Math.max(0,d.categories?.all?.outputs?.findIndex(o=>o.kind==='output')??0);saveStudio();render();createdToast(d.label)};
+createDraftFromVersion=function(index){const a=currentAlgo(),src=a?.versions[index];if(!src)return;const ex=algoDraft(a);if(ex){S.version=a.versions.indexOf(ex);S.tab='editor';S.trial=null;render();return}saveStudio();const d=structuredClone(src);d.label=algoNextLabel(a);d.status='draft';delete d.name;d.created=new Date().toISOString();delete d.params;delete d.publishedAt;delete d.publishedName;a.versions.push(d);S.version=a.versions.length-1;S.tab='editor';S.trial=null;S.output=Math.max(0,d.categories?.all?.outputs?.findIndex(o=>o.kind==='output')??0);saveStudio();render();if(typeof toast==='function')toast(L('Draft created','已建立草稿','已建立草稿'))};
 
 deleteDraftVersion=function(index){const a=currentAlgo(),v=a?.versions[index];if(!v||v.status!=='draft')return;
   /* only Draft versions can be deleted; the Published one is locked */
-  studioDialog(L(`Delete ${esc(a.name)} ${v.label}?`,`刪除 ${esc(a.name)} ${v.label}？`,`删除 ${esc(a.name)} ${v.label}？`),`<p class="ct-confirm">${deleteText()}</p>`,()=>{
+  const nm=esc(algoName(a,v));studioDialog(L(`Delete the draft of ${nm}?`,`刪除 ${nm} 的草稿？`,`删除 ${nm} 的草稿？`),`<p class="ct-confirm">${L('This draft and its changes will be removed. This cannot be undone.','這份草稿和它的修改都會被移除，無法復原。','这份草稿和它的修改都会被移除，无法复原。')}</p>`,()=>{
     a.versions.splice(index,1);if(!a.versions.length){studio.algorithms=studio.algorithms.filter(x=>x!==a);studio.assignments=studio.assignments.filter(x=>x.algorithmId!==a.id);S.id=null;S.version=0}
     else{const pub=a.versions.findIndex(x=>x.status==='published');S.version=pub>-1?pub:a.versions.length-1}S.tab='editor';S.trial=null})};
 
@@ -122,12 +136,19 @@ publishStudio=function(){const a=currentAlgo(),v=currentVersion();if(publishProb
   /* run the original checks; its dialog is replaced by the API-style confirm below */
   const realDialog=studioDialog;let failed=false;studioDialog=(title,body,accept)=>{if(/尚無法 Publish/.test(title)){failed=true;realDialog(title,body,accept)}};
   try{rvPublishBase()}finally{studioDialog=realDialog}if(failed)return;
-  /* one Published version per algorithm: the current one goes back to Draft and its frames move to the new one */
-  const old=a.versions.find(x=>x!==v&&x.status==='published'),users=old?studio.assignments.filter(x=>x.algorithmId===a.id&&x.versionLabel===old.label):[];
-  const note=old?L(`${v.label} will replace ${old.label} as published version, and after that it can no longer be edited.`,`${v.label} 會取代 ${old.label} 成為 Published 版本，之後就無法再編輯。`,`${v.label} 会取代 ${old.label} 成为 Published 版本，之后就无法再编辑。`):publishNote(v.label);
-  studioDialog(L(`Publish ${esc(a.name)} ${v.label}?`,`發布 ${esc(a.name)} ${v.label}？`,`发布 ${esc(a.name)} ${v.label}？`),`<p class="ct-confirm">${note}</p>`,()=>{
-    if(old){old.status='draft';for(const x of users)x.versionLabel=v.label}
+  /* the Draft gets the next number now; the current Published one becomes Suspended and its frames move over */
+  const old=a.versions.find(x=>x!==v&&x.status==='published'),next=algoNextLabel(a),users=old?studio.assignments.filter(x=>x.algorithmId===a.id&&x.versionLabel===old.label):[],nm=esc(algoName(a,v)),n=users.length;
+  const note=old?L(`The draft will be published as ${next} and replace ${old.label}. ${old.label} will be suspended${n?` and the ${n} frame${n>1?'s':''} using it will switch to ${next}`:''}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old.label}。${old.label} 會暫停使用${n?`，使用中的 ${n} 台車架會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`,`草稿会发布为 ${next} 并取代 ${old.label}。${old.label} 会暂停使用${n?`，使用中的 ${n} 台车架会改用 ${next}`:''}。发布后 ${next} 就无法再编辑。`)
+    :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
+  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>`,()=>{
+    if(old)old.status='suspended';v.label=next;for(const x of users)x.versionLabel=next;
+    if(v.name){a.name=v.name;delete v.name}
     v.status='published';v.publishedName=a.name;v.params=structuredClone(studio.params);v.publishedAt=new Date().toISOString();S.tab='editor';S.trial=null})};
+
+/* Edit (rename) on the Draft only renames the Draft; the live name changes when it is published */
+document.addEventListener('click',e=>{const b=e.target.closest?.('#studio-rename');if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.closest('details')?.removeAttribute('open');const a=currentAlgo(),v=currentVersion();if(!a||v?.status!=='draft')return;
+  studioDialog(L('Edit algorithm','編輯 Algorithm','编辑 Algorithm'),field('name',L('Algorithm name','Algorithm 名稱','Algorithm 名称'),algoName(a,v),{required:true,wide:true}),d=>{const name=d.name.trim();if(!name)throw Error(L('Enter an algorithm name.','請輸入 Algorithm 名稱。','请输入 Algorithm 名称。'));
+    if(a.versions.some(x=>x.status!=='draft')){if(name===a.name)delete v.name;else v.name=name}else{a.name=name;delete v.name}})},true);
 
 /* edits save right away, like API */
 var rvDirtyBase=dirtyStudio,rvSaveTimer;

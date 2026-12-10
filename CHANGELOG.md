@@ -25,6 +25,13 @@ git config core.hooksPath .githooks
   - 欄位刪除放在 Edit API Field 對話框左下角；Published 版本不能改名、編輯或刪除欄位
   - 子欄位轉角圖示垂直置中、操作欄靠右、Description 靠左
   - 英文模式：對話框輸入框的中文資料顯示為英文（未修改則存回原值），並整句補齊約一百筆只翻一半的文字
+- Algorithms 改為單一 Published／Draft、版本號從 v1.0 起、API 細節調整
+  - Algorithms：每個最多一個 Published 和一個 Draft；Draft 沒有版本號，發布時才給下一個號碼，被取代的 Published 變成 Suspended（唯讀），車架自動改用新版本
+  - Draft 改名只影響草稿，發布後才上線；已有草稿時顯示 Edit draft，沒有時才能 Duplicate
+  - Blank algorithm 建立完全空白的版本；所有新版本從 v1.0 開始
+  - API：Published 版本不能改名、編輯或刪除欄位；欄位刪除移到 Edit API Field 對話框左下角；Description 靠左
+  - API 四個 tab 拿掉與 tab 重複的卡片標題，只留說明文字
+  - 置中對話框 header 上下 padding 16px；⋯ 選單與頭像選單項目統一為 14px／500
 
 ## 2026-12-09
 

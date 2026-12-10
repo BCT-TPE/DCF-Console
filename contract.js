@@ -292,7 +292,7 @@ t.content.querySelectorAll('.algorithm-status').forEach(e=>e.remove());return t.
    Active versions are what Fitting Workspace runs; Published is what the storefront calls and is read-only (change it by
    duplicating it into a new version). */
 var ctStatusSeed={body:[['v1','Published']],suggest:[['v1','Published'],['v2','Active']],config:[['v1','Active']]};
-var ctStatusText=s=>({Draft:localized('Draft','草稿','草稿'),Published:localized('Published','已發布','已发布'),Active:localized('Active','已啟用','已启用'),Retired:localized('Retired','已停用','已停用')})[s]||s;
+var ctStatusText=s=>({Draft:localized('Draft','草稿','草稿'),Published:localized('Published','已發布','已发布'),Active:localized('Active','已啟用','已启用'),Retired:localized('Retired','已停用','已停用'),Suspended:localized('Suspended','已暫停','已暂停')})[s]||s;
 var ctStatusPill=s=>`<span class="pill ct-status ct-status-${s.toLowerCase()}">${ctStatusText(s)}</span>`;
 var ctVersions=function(api){if(!Array.isArray(api.versions)||!api.versions.length)api.versions=(ctStatusSeed[api.id]||[['v1','Draft']]).map(([v,status])=>({v,status}));return api.versions};
 var ctSelVer={};
@@ -663,3 +663,10 @@ editContractField=function(kind,index){ctDeleteEditBase.apply(this,arguments);co
 /* Published (or retired) versions are read-only: never open the field editor there */
 var ctLockEditBase=editContractField;
 editContractField=function(){if(!ctEditable(ctVer(currentApi())))return;return ctLockEditBase.apply(this,arguments)};
+
+/* The tab already names the section, so the card's own title (API Request Schema, Execution Source, API Response Schema,
+   Contract Preview) is dropped; its description stays. Sub-section titles inside JSON Preview (h3) are kept. */
+var ctNoTitleBase=contractPage;
+contractPage=function(){const html=ctNoTitleBase.apply(this,arguments),t=document.createElement('template');t.innerHTML=html;
+  t.content.querySelectorAll('section.contract-content>.card-head').forEach(h=>{const h2=h.querySelector(':scope>div>h2');if(!h2)return;h2.remove();h.classList.add('ct-head-notitle')});
+  return t.innerHTML};

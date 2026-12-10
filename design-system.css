@@ -726,3 +726,14 @@ body .contract-table td:has(> [data-contract-edit],> .ct-readonly,> .row-actions
 
 /* Delete in the Edit API Field dialog: red text button pinned bottom-left */
 .action-row .btn.link.danger.ct-dialog-delete{margin-right:auto;padding-left:0;color:var(--error,#b23932)}
+/* Algorithms: Suspended = a former Published version kept as read-only history (same muted pill as Retired) */
+.ct-status-suspended,body :is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line,.ct-nav) .pill.ct-status-suspended{background:var(--surface-muted);color:var(--ink-muted)}
+/* API tabs: card head without a title (the tab names it) — the description leads, centred with the action button */
+.card-head.ct-head-notitle{align-items:center}
+.card-head.ct-head-notitle .sub{margin-top:0;font-size:14px;color:var(--ink-body)}
+
+/* Centred dialogs (studioDialog and the audit schedule dialog): header padding 16px top/bottom */
+body .algo-dialog>.card-head{padding-top:16px;padding-bottom:16px}
+/* Every ⋯ / profile menu item uses the same type as the site's buttons: 14px / 500, 44px tall */
+body .action-menu .action-popover button,body .pm-item{font-size:var(--fs-body,14px);font-weight:500;line-height:1.4;min-height:44px;padding-top:0;padding-bottom:0;display:flex;align-items:center}
+body .profile-popover .profile-langs .pm-item.active{font-weight:600}
