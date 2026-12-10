@@ -32,3 +32,138 @@ th{font-weight:600}
 /* the page subtitle already says this */
 .page-head + .notice{display:none}
 .content .btn:not(.link),.content .btn.small{height:36px;min-height:36px}
+/* Equipment: title + description above the tabs, spaced like Rules Library (title 28px from the header, 8px to the description, 20px to the tabs) */
+.content>.page-head.eq-head{margin-top:0;margin-bottom:20px!important}
+.content>.page-head.eq-head p{margin-top:8px}
+/* Equipment tabs: no divider before "To merge into Frames"; the label uses the tabs' 14px size */
+.page-tabs .page-tabs-later{border-left:0!important;padding-left:0!important}
+.page-tabs .page-tabs-later>span{font-size:14px}
+/* Search fields: the icon sits in the vertical centre of the 36px input (was top:13px, 4px too low) */
+.search>svg{top:50%!important;transform:translateY(-50%)}
+/* Frame list (2026-12-10): Type pill and its header give way to Size chart + Algorithm columns */
+#records .frame-tree-leaf>.pill,#records>.frame-thead [data-col="type"]{display:none!important}
+/* the two columns share the width right of the name evenly; each holds a select (max 260px) */
+#records .frame-catalog-tree .frame-tree-leaf{justify-content:stretch!important}
+/* --eq-n = distance from the name's left edge to this block, --eq-p = extra gap (set by dcf-bridge): name, chart and algorithm start evenly spaced */
+#records .frame-tree-leaf>.eq-cols{display:grid;grid-template-columns:calc(var(--eq-n,256px) + var(--eq-p,32px)) minmax(0,1fr);align-items:center;min-width:0;padding-left:var(--eq-p,32px);box-sizing:border-box}
+#records .eq-chart{padding-right:16px}
+#records .eq-col{min-width:0}
+#records .eq-col .ui-select-wrap,#records .eq-col select{width:100%;max-width:240px}
+#records>.frame-thead .eq-th{position:absolute;top:50%;translate:0 -50%;white-space:nowrap}
+/* Header: "App visibility / Frame" read as one odd label — the checkbox column keeps its visibility filter, and "Frame" sits over the name column */
+#records>.frame-thead .thead-sub{display:none}
+/* Group rows: one height (54px) and one divider rule — every row (group or frame) has a line on top, no stacked lines at group ends */
+#records .frame-tree-group{border-bottom:0!important}
+#records .frame-tree-group>summary{min-height:54px;box-sizing:border-box;border-top:1px solid var(--line-divider,#e1e6ef)}
+#records .frame-tree-group.level-0>summary{height:54px}
+#records .frame-tree-leaf{border-top:1px solid var(--line-divider,#e1e6ef)!important}
+#records .frame-catalog-tree>.frame-tree-group:first-child>summary{border-top:0}
+/* Pedals / Saddles (2026-12-10): rows laid out like the Frames list — checkbox at 24px, 84×52 image at 171px, name block at 271px */
+#records table.eq-flat{width:100%;border-collapse:collapse}
+#records table.eq-flat tr{display:grid;grid-template-columns:131px 84px minmax(0,1fr);column-gap:16px;align-items:center;padding:0 24px}
+#records table.eq-flat thead tr{height:38px;background:var(--surface-muted);border-bottom:1px solid var(--line-divider,#e1e6ef)}
+#records table.eq-flat thead th{padding:0;border:0;background:none;text-align:left}
+#records table.eq-flat thead th:first-child{grid-column:1/2}
+#records table.eq-flat thead th.eq-name-th{grid-column:2/4}
+#records table.eq-flat tbody tr{padding-top:16px;padding-bottom:16px;border-top:1px solid var(--line-divider,#e1e6ef)}
+#records table.eq-flat tbody tr:first-child{border-top:0}
+#records table.eq-flat tbody td{padding:0;border:0;background:none!important}
+#records table.eq-flat tbody tr.is-link:hover{background:var(--surface-hover)}
+#records table.eq-flat .vis-row .vis-state{display:none}
+#records table.eq-flat .thumb{width:84px;height:52px;border-radius:8px;box-sizing:border-box}
+#records table.eq-flat .thumb img{width:100%;height:100%;object-fit:contain}
+#records table.eq-flat .frame-tree-copy{display:flex;flex-direction:column;gap:6px}
+#records table.eq-flat .product-title{font-size:14px;font-weight:600;color:var(--ink,#10182a);line-height:1.6}
+#records table.eq-flat .frame-tree-copy>span{font-size:13px;color:var(--ink-body,#344258)}
+/* App visibility filter lives in the toolbar now: the header keeps a plain "App visibility" label (no filter icon, not clickable) */
+#records [data-frame-menu="vis"]{pointer-events:none;cursor:default}
+#records [data-frame-menu="vis"]>svg{display:none}
+/* Icon-only toolbar buttons (side edit panel open): no padding, so the + sits in the centre — the Add-button 12px left padding must not apply here */
+@media (min-width:1201px){.dcf-body.side-edit .toolbar-actions .btn,.dcf-body.side-edit .toolbar-actions .btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]){padding:0!important}}
+/* Bike Geometry: hide notes meant for the team (demo mapping pill, pending-confirmation tip, "saved in this browser" note) */
+.card:has(#geometry-form)>.card-head .pill.amber,.card:has(#geometry-form) .geo-title .info-tip,.card:has(#geometry-form) .footer-note{display:none!important}
+/* Bike Geometry card: one spacing rhythm (32 between blocks, 16 title→sizes, 24 inside), no dividers,
+   size buttons share the full row, Save is a plain button (no icon, no "Draft" label) */
+.card:has(#geometry-form){margin-top:20px!important;padding-top:0!important}
+.card:has(#geometry-form)>.card-head{padding-bottom:16px!important;border-bottom:0!important}
+.card:has(#geometry-form)>.card-body{padding:0!important}
+.card:has(#geometry-form) .geo-sizes{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))!important;padding-bottom:24px!important;border-bottom:0!important}
+.card:has(#geometry-form) #geometry-rows{padding-bottom:0!important;border-bottom:0!important}
+.card:has(#geometry-form) .geometry-actions{margin-top:24px!important;padding-top:0!important;border-top:0!important}
+.card:has(#geometry-form) .geometry-actions button[type=submit]>svg{display:none}
+.card:has(#geometry-form) .geometry-actions button[type=submit]{margin-left:0!important}
+.card:has(#geometry-form) #geometry-status.eq-hide{display:none}
+.card:has(#geometry-form) #geometry-status:not(.eq-hide){margin-right:12px}
+/* Frame side panel: "Edit frame" is a text link, no pencil icon */
+.frame-panel-edit>svg{display:none!important}
+/* Panel header with a back button (Edit frame): the ID sits after the title on one line, like the other panel headers */
+.drawer-head>.drawer-back+div{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
+/* the E-bike checkbox is replaced by the "Bike type" select (dcf-bridge) */
+.eq-hide-ebike{display:none!important}
+/* Frame form: no empty space for the size error until there is one; no "Replace image" row (the image itself is clickable) */
+#size-error:empty{display:none}
+.upload-meta{display:none!important}
+/* Frame form: Image section moved to the top (dcf-bridge) — no rule above it, 24px before the fields */
+form>.form-section.eq-img-first{margin-top:0!important;padding-top:0!important;border-top:0!important}
+form>.form-section.eq-img-first+.form-grid{margin-top:16px}
+/* Bike Geometry in the Add / Edit frame form (dcf-bridge) */
+.eq-geo-section{margin-top:32px!important;padding-top:0!important;border-top:0!important}
+.eq-geo-section>.sub{margin-top:4px}
+.eq-geo-section .geo-sizes{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(56px,1fr))!important;padding-bottom:16px!important;border-bottom:0!important}
+.eq-geo-section .eq-geo-rows{padding:0;border:0}
+.eq-geo-section .eq-geo-add{margin-top:16px}
+.eq-geo-section .eq-geo-note{margin-top:12px}
+.eq-geo-section .eq-geo-error:empty{display:none}
+.eq-geo-section .eq-geo-error{display:block;margin-top:12px}
+.eq-geo-section .eq-geo-empty{margin-top:12px}
+/* frame panel: geometry is read-only there */
+.card:has(#geometry-form) #geometry-form{display:none!important}
+.eq-geo-list{margin:0;display:grid;gap:0}
+.eq-geo-list>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:14px}
+.eq-geo-list dt{color:var(--ink-body,#344258)}
+.eq-geo-list dd{margin:0;font-weight:600;color:var(--ink,#10182a);font-variant-numeric:tabular-nums}
+.eq-geo-view .eq-geo-empty{padding:8px 0}
+/* Frame form: "Image" is a field label like the ones below it (same type and spacing); no helper text */
+form>.form-section.eq-img-first>h3{font-size:13px!important;font-weight:600!important;line-height:20.8px!important;color:rgb(52,66,88);margin:0 0 7px!important}
+form>.form-section.eq-img-first>.sub{display:none}
+form>.form-section.eq-img-first>.upload-tile{margin-top:0!important}
+/* Bike Geometry in the frame form reads like the other fields: 16px after Available sizes, label type 13/600, helper text right under it */
+#edit-form .eq-geo-section{margin-top:16px!important}
+#edit-form .eq-geo-section>h3{font-size:13px!important;font-weight:600!important;line-height:20.8px!important;color:rgb(52,66,88);margin:0!important}
+#edit-form .eq-geo-section>.sub{margin:0!important}
+#edit-form .eq-geo-section .geo-sizes{margin-top:12px}
+#edit-form .eq-geo-section .eq-geo-rows:empty{display:none}
+/* Bike Geometry (frame form): 8px under the title; lighter placeholder in the field rows */
+#edit-form .eq-geo-section>h3{margin-bottom:8px!important}
+#edit-form .eq-geo-rows input::placeholder{color:var(--ink-faint,#8490a1);opacity:1}
+/* frame panel (read-only geometry): no helper line under "Bike Geometry" */
+.card:has(#geometry-form)>.card-head .sub{display:none!important}
+/* Side edit panel (1201+): the DCF code measures its own (hidden) header, so on scroll the panel went up to 16px and slid
+   under our 56px sticky header. Keep it at least 16px below our header. */
+@media (min-width:1201px){
+  .dcf-body.side-edit .modal-backdrop:has(.drawer){top:max(var(--side-edit-top,88px),72px)!important}
+  .dcf-body.side-edit .drawer{max-height:calc(100vh - max(var(--side-edit-top,88px),72px) - 24px)!important}
+}
+/* Categories cards: no "No image uploaded · Placeholder" / image URL line */
+.category-info .url{display:none!important}
+/* Pedal / Saddle thumbnail with no picture: a plain image icon */
+#records table.eq-flat .thumb.eq-noimg{background:var(--surface-muted,#f3f5f9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238490a1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='m21 16-5-5-9 8'/%3E%3C/svg%3E") center/22px no-repeat}
+/* Saddle form: Type and Model year side by side (half width each) */
+#edit-form .form-grid:has([name=modelYear]):has([name=type])>.field.wide:has([name=type]),#edit-form .form-grid:has([name=type])>.field.wide:has([name=modelYear]){grid-column:auto!important}
+/* Pedals / Saddles selected row: highlight + 3px brand bar on the row edge; the cell-level bar (which landed on the checkbox) is removed */
+#records table.eq-flat tbody td{box-shadow:none!important}
+#records table.eq-flat tbody tr.eq-sel{background:var(--surface-selected)!important;box-shadow:inset 3px 0 0 var(--brand)}
+/* Pedal / Saddle preview panel: product photo in the frame image box; plain icon if the file is missing */
+.item-panel .frame-image img{object-fit:contain}
+.item-panel .frame-image.eq-noimg{background:var(--surface-muted,#f3f5f9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238490a1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='m21 16-5-5-9 8'/%3E%3C/svg%3E") center/32px no-repeat}
+/* Frames parent rows: Size chart / Algorithm selects, placed under the frame columns (left + width set by the bridge) */
+#records .frame-tree-group>summary{position:relative}
+#records .frame-tree-group>summary>.eq-gcols{position:absolute;inset:0;pointer-events:none}
+#records .frame-tree-group>summary>.eq-gcols .eq-col{position:absolute;top:9px;pointer-events:auto;padding:0!important}
+/* the summary turns its chevron with transform; keep the select chevron centred like the frame rows */
+#records .frame-tree-group>summary>.eq-gcols svg{transform:translateY(-50%)!important;transition:none}
+#records .frame-tree-group>summary>.eq-gcols .ui-select{font-weight:400}
+#records .frame-tree-group>summary>.eq-gcols select{width:100%}
+/* "Not assigned" in the same grey as the geometry placeholders */
+#records select.eq-unset,#records .ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(--ink-faint,#8490a1)}
+#records select.eq-unset option,#records select.eq-unset optgroup{color:var(--ink,#1c2533)}

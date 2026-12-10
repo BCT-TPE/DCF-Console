@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','ui-skeleton.js'];
-  const VERSION='19';
+  const VERSION='69';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language']);
   const routeOf=()=>location.hash.slice(1).split('/')[0];
@@ -55,9 +55,44 @@
     if(ready)return ready;
     ready=Promise.all(FILES.map(f=>fetch(`dcf/${f}?v=${VERSION}`).then(r=>r.text()))).then(parts=>{
       const code=parts.join('\n;\n')+`
+;/* demo data: every frame size without geometry gets a starter set of fields (once; saved with the frames) */
+try{if(!db.geoDemoSeed){const T={XXS:[495,368,74.5,70.5,500,95,960],XS:[510,373,74.5,71,515,110,970],S:[530,380,74,72,530,125,975],M:[550,385,73.5,72.5,545,145,985],ML:[565,390,73.5,73,560,160,990],L:[580,395,73,73,575,175,1000],XL:[600,405,73,73,590,195,1010]};
+  const N=[['Stack','mm'],['Reach','mm'],['Seat Tube Angle','°'],['Head Tube Angle','°'],['Top Tube Length','mm'],['Head Tube Length','mm'],['Wheelbase','mm']];
+  for(const f of db.frames){const cn=(db.categories.find(c=>c.id===f.categoryId)?.name||'').toLowerCase(),d=/mountain|mtb|山/.test(cn)?[10,25,2,-6.5,30,-20,150]:/gravel|礫/.test(cn)?[20,-5,0,-1.5,5,15,40]:/tt|tri|三鐵/.test(cn)?[-45,15,4.5,0,10,-30,5]:[0,0,0,0,0,0,0];
+    f.bikeGeometry=Array.isArray(f.bikeGeometry)?f.bikeGeometry:[];
+    for(const size of f.availableSizes||[]){const base=T[size];if(!base)continue;let g=f.bikeGeometry.find(x=>x.size===size);if(g&&g.fields&&g.fields.length)continue;
+      if(!g){g={size,fields:[]};f.bikeGeometry.push(g)}g.fields=N.map(([name,unit],i)=>({name,value:String(Math.round((base[i]+d[i])*10)/10),unit}))}}
+  db.geoDemoSeed=1;save()}}catch(e){console.warn("geo seed",e)}
+;/* default bike picture (no image uploaded): a calm line drawing in the UI greys */
+bikeSvg=function(color,large){return '<svg width="'+(large?290:84)+'" height="'+(large?140:48)+'" viewBox="0 0 300 150" fill="none" aria-hidden="true"><g stroke="#c5cdd8" stroke-width="3"><circle cx="72" cy="98" r="40"/><circle cx="228" cy="98" r="40"/></g><g stroke="#e1e6ed" stroke-width="1.5"><circle cx="72" cy="98" r="31"/><circle cx="228" cy="98" r="31"/></g><g stroke="#7a8799" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M72 98 112 48h82l-48 50H72z"/><path d="m112 48 34 50"/><path d="M194 48l34 50"/><path d="m106 34 6 14"/><path d="m188 30 6 18"/></g><g stroke="#4c596b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M94 32h26"/><path d="M180 30h20c10 0 10 14 2 16"/></g><circle cx="146" cy="98" r="7" fill="#fff" stroke="#4c596b" stroke-width="3"/><circle cx="72" cy="98" r="3.5" fill="#7a8799"/><circle cx="228" cy="98" r="3.5" fill="#7a8799"/></svg>'};
+;/* Pedals / Saddles: clicking a row opens a read-only preview panel (like a frame); its Edit link opens the edit panel,
+   whose back arrow, Cancel, Save and Esc return to the preview, and X closes */
+var itemPanel=null,backToItem=null;
+function openItem(id){var it=(db[page]||[]).find(function(x){return x.id===id});if(!it)return openDrawer(id);
+  if(document.querySelector('#overlay .drawer'))closeDrawer();
+  itemPanel=id;var cat=page==='categories',title=cat?it.name:(it.brand+' '+it.type).trim(),img=cat?(it.imageURL||''):(it.imageURL||('assets/items/'+id+'.webp')),vis=it.appVisibility==='visible',noun=cat?localized('Edit category','編輯分類'):page==='pedals'?localized('Edit pedal','編輯踏板'):localized('Edit saddle','編輯坐墊');
+  var n=cat?db.frames.filter(function(f){return f.categoryId===id}).length:0,line=cat?(n+' '+localized(n===1?'frame':'frames','款車架')):((page==='saddles'&&it.modelYear?esc(it.modelYear)+' · ':'')+(vis?localized('Visible in App','App 顯示'):localized('Hidden in App','App 隱藏'))),head=cat?esc(it.name):esc(it.brand)+' · '+esc(it.type);
+  $('#overlay').innerHTML='<div class="modal-backdrop"><section class="drawer frame-panel item-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1"><div class="drawer-head"><div><div class="badge-label">'+esc(id)+'</div><h2 id="drawer-title">'+esc(title)+'</h2></div><button class="icon-btn" id="close-drawer" aria-label="'+localized('Close','關閉')+'">'+icon('close')+'</button></div>'+
+    '<div class="drawer-body"><div class="card frame-summary"><div class="frame-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(title)+'" onerror="this.parentNode&&this.parentNode.classList.add(\\'eq-noimg\\');this.remove()">':bikeSvg('#6e7d90',true))+'</div><div><h2>'+head+'</h2><p class="sub">'+line+'</p><button type="button" class="btn frame-panel-edit" data-item-edit="'+esc(id)+'">'+noun+'</button></div></div></div></section></div>';
+  document.body.style.overflow='hidden';$('.drawer').focus();$('#close-drawer').onclick=function(){closeDrawer()};
+  $('.modal-backdrop').onclick=function(e){if(e.target.classList.contains('modal-backdrop'))closeDrawer()};$('.drawer').onkeydown=function(e){if(e.key==='Escape')closeDrawer()};
+  $('[data-item-edit]').onclick=function(){closeDrawer();openDrawer(id);backToItem=id;var head=document.querySelector('#overlay .drawer-head');if(head){head.insertAdjacentHTML('afterbegin','<button type="button" class="icon-btn drawer-back" aria-label="'+esc(localized('Back to '+title,'返回 '+title))+'">'+icon('arrow',18)+'</button>');head.querySelector('.drawer-back').onclick=function(){closeDrawer()};$('#close-drawer').onclick=function(){backToItem=null;closeDrawer()}}};
+  sidePanelShow(id)}
+(function(){var _cd=closeDrawer;closeDrawer=function(){itemPanel=null;var b=backToItem;backToItem=null;var r=_cd.apply(this,arguments);if(b)setTimeout(function(){if((page==='pedals'||page==='saddles'||page==='categories')&&!document.querySelector('#overlay .drawer'))openItem(b)});return r}})();
+;/* geometry entered in the Add / Edit frame form: saved together with the frame (sizes that are no longer offered are dropped) */
+var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingGeo&&page==='frames'){var p=__eqPendingGeo,f=p.id?db.frames.find(function(x){return x.id===p.id}):db.frames[db.frames.length-1];if(f){var keep=f.availableSizes||[];f.bikeGeometry=p.geo.filter(function(g){return keep.indexOf(g.size)>=0})}geoDraft=null;geoDirty=false}return _sv.apply(this,arguments)}})();
 ;return {
   show(p){if(p!==page||detailId)navigate(p);else render()},
   openFrame(id){if(typeof openFrame==='function')openFrame(id)},
+  items(p){return JSON.parse(JSON.stringify(db[p]||[]))},
+  openItem(id){openItem(id)},
+  preview(url,loading){previewImage(url,loading)},
+  frameGeo(id){const f=db.frames.find(x=>x.id===id);return f?JSON.parse(JSON.stringify(f.bikeGeometry||[])):[]},
+  setPendingGeo(p){__eqPendingGeo=p},
+  /* Bike Geometry: does the draft (all sizes) differ from what is saved? */
+  geoChanged(){if(!geoDraft||!detailId||!document.querySelector('#geometry-rows'))return false;try{captureGeo()}catch(e){}const f=db.frames.find(x=>x.id===detailId);if(!f)return false;
+    const norm=list=>(list||[]).filter(g=>g.fields&&g.fields.length).map(g=>({size:g.size,fields:g.fields.map(v=>[String(v.name).trim(),String(v.value),String(v.unit).trim()])})).sort((a,b)=>a.size<b.size?-1:a.size>b.size?1:0);
+    return JSON.stringify(norm(geoDraft))!==JSON.stringify(norm(f.bikeGeometry))},
   setLang(l){if(languageMeta[l]&&appLanguage!==l){appLanguage=l;render()}},
   page:()=>page,
   audit(){const open=auditIssues.filter(x=>x.status==='open');return {critical:open.filter(x=>x.severity==='critical').length,warning:open.filter(x=>x.severity==='warning').length,lastScan:fmtDateTime(auditSettings.lastScan)}}
@@ -131,6 +166,224 @@
     const head=root.querySelector('.assignment-board-head > div'),num=head&&head.querySelector('strong');
     if(num){const tail=num.nextSibling;const v=r==='sizeChartAssignments'?t[2]:t[3];if(tail&&tail.nodeType===3)set(tail,v);else num.after(v)}};
   new MutationObserver(assignWords).observe(root,{childList:true,subtree:true,characterData:true});
+  /* Equipment pages: same header layout as Rules Library / API — page title "Equipment" + its description first, tabs below.
+     The per-tab title (Frame List, Pedal List…) is dropped; the description stays. */
+  const eqHead=()=>{const content=root.querySelector('.content'),tabs=content&&content.querySelector(':scope>nav.page-tabs'),head=content&&content.querySelector(':scope>.page-head');if(!tabs||!head)return;
+    if(tabs.compareDocumentPosition(head)&Node.DOCUMENT_POSITION_FOLLOWING)tabs.before(head);
+    head.classList.add('eq-head');const h=head.querySelector('h1');const v=(localStorage.getItem('fitting-ui-language')||'en')==='en'?'Equipment':'器材';if(h&&h.textContent!==v)h.textContent=v};
+  new MutationObserver(eqHead).observe(root,{childList:true,subtree:true});
+  /* Frame list: the Type pill repeats the Bicycle / E-bike group, so it gives way to two columns —
+     the assigned Size chart and Frame Configuration algorithm(s). Header labels line up with the first row's cells. */
+  const eqText=(en,zh)=>(localStorage.getItem('fitting-ui-language')||'en')==='en'?en:zh;
+  const eqEsc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const eqChart=id=>{try{const cid=sizeChartAssignments[id];const c=cid&&sizeCharts.find(x=>x.id===cid);return c?c.name:''}catch{return ''}};
+  const eqAlgos=id=>{try{return studio.assignments.filter(x=>x.frameId===id&&x.type==='config').map(x=>studio.algorithms.find(a=>a.id===x.algorithmId)?.name).filter(Boolean)}catch{return []}};
+  /* each cell is a select: changing it updates the assignment right here (same rules as the assignment pages) */
+  const eqOpt=(v,label,cur)=>`<option value="${eqEsc(v)}"${String(v)===String(cur||'')?' selected':''}>${eqEsc(label)}</option>`;
+  const eqChartOpts=(id,f)=>{const up=f&&!gaOwn('chart',id)?gaUp('chart',f):null,cur=up?'__inherit':sizeChartAssignments[id]||'',pub=sizeCharts.filter(c=>c.status==='published'),extra=cur&&!pub.some(c=>c.id===cur)?sizeCharts.filter(c=>c.id===cur):[];const up2=f&&gaUp('chart',f);return {cur,html:gaInheritOpt('chart',up2)+eqOpt('',eqText('Not assigned','尚未指派'),cur)+[...pub,...extra].map(c=>eqOpt(c.id,c.name,cur)).join('')+(up2?'</optgroup>':'')}};
+  const eqAlgoOpts=(id,f)=>{const list=studio.assignments.filter(x=>x.frameId===id&&x.type==='config'),up=f&&!gaOwn('algo',id)?gaUp('algo',f):null,cur=up?'__inherit':(list.find(x=>x.isDefault)||list[0])?.algorithmId||'',avail=studio.algorithms.filter(a=>a.type==='config'&&a.versions.some(v=>v.status==='published'));const up2=f&&gaUp('algo',f);return {cur,html:gaInheritOpt('algo',up2)+eqOpt('',eqText('Not assigned','尚未指派'),cur)+avail.map(a=>eqOpt(a.id,a.name,cur)).join('')+(up2?'</optgroup>':'')}};
+  /* Parent rows (Year > Brand > Bicycle/E-bike > Category) also take a Size chart and Algorithm.
+     A parent value applies to every frame below it; the nearest parent wins; a frame's own choice wins over any parent.
+     The effective value is written onto each frame, so the fitting logic keeps reading the per-frame assignment. */
+  const GA_KEY='frame-group-assign-v1',gaBlank=()=>({chart:{},algo:{},own:{chart:[],algo:[]}});
+  let GA;try{GA=Object.assign(gaBlank(),JSON.parse(localStorage.getItem(GA_KEY)||'{}'))}catch{GA=gaBlank()}
+  const gaSave=()=>localStorage.setItem(GA_KEY,JSON.stringify(GA));
+  const gaFrames=()=>{try{return api&&api.items?api.items('frames'):[]}catch{return []}};
+  const gaPath=f=>[String(f.modelYear),f.brandName,f.isEbike?'E-bike':'Bicycle',f.categoryId];
+  const gaKey=(f,d)=>gaPath(f).slice(0,d).join('/');
+  const gaUp=(k,f,below=5)=>{for(let d=below-1;d>=1;d--){const key=gaKey(f,d),v=GA[k][key];if(v)return {v,key}}return null};
+  const gaOwn=(k,id)=>GA.own[k].includes(id);
+  const gaName=(k,v)=>k==='chart'?(sizeCharts.find(c=>c.id===v)||{}).name||v:(studio.algorithms.find(a=>a.id===v)||{}).name||v;
+  const eqSetChart=(id,v)=>{if((sizeChartAssignments[id]||'')!==v)sizeChartAssignments[id]=v};
+  const eqSetAlgo=(id,v)=>{const list=studio.assignments.filter(x=>x.frameId===id&&x.type==='config');
+    /* the chosen algorithm becomes the frame's default; others assigned on the Algorithm Assignment page stay assigned */
+    if(v&&!list.some(x=>x.algorithmId===v))setMatrixAssignment(id,v,true);
+    if(!v)for(const x of [...list])setMatrixAssignment(id,x.algorithmId,false);
+    else for(const x of studio.assignments)if(x.frameId===id&&x.type==='config')x.isDefault=x.algorithmId===v};
+  const gaInheriting=(k,frames)=>new Set(frames.filter(f=>!gaOwn(k,f.id)&&gaUp(k,f)).map(f=>f.id));
+  const gaApply=(k,frames,was)=>{for(const f of frames){if(gaOwn(k,f.id))continue;const up=gaUp(k,f),v=up?up.v:(was&&was.has(f.id)?'':null);if(v===null)continue;k==='chart'?eqSetChart(f.id,v):eqSetAlgo(f.id,v)}
+    k==='chart'?saveSizeChartAssignments():saveStudio()};
+  const gaInheritOpt=(k,up)=>up?`<optgroup label="${eqEsc(eqText('Inherited from parent','沿用上層'))}">${eqOpt('__inherit',gaName(k,up.v),'__inherit')}</optgroup><optgroup label="${eqEsc(eqText('Set for this frame','此車架自訂'))}">`:'';
+  const gaGroupHtml=(f,depth)=>{const key=gaKey(f,depth),cell=k=>{const cur=GA[k][key]||'',up=gaUp(k,f,depth),
+      first=up?`<optgroup label="${eqEsc(eqText('Inherited from parent','沿用上層'))}">${eqOpt('',gaName(k,up.v),cur)}</optgroup><optgroup label="${eqEsc(eqText('Set for this group','此層自訂'))}">`:eqOpt('',eqText('Not assigned','尚未指派'),cur),
+      list=k==='chart'?sizeCharts.filter(c=>c.status==='published').map(c=>eqOpt(c.id,c.name,cur)).join(''):studio.algorithms.filter(a=>a.type==='config'&&a.versions.some(v=>v.status==='published')).map(a=>eqOpt(a.id,a.name,cur)).join('');
+      return `<span class="eq-col eq-${k==='chart'?'chart':'algo'}"><select class="${!up&&!cur?'eq-unset':''}" data-ga-${k}="${eqEsc(key)}" aria-label="${eqEsc(eqText(k==='chart'?'Size chart for every frame in this group':'Algorithm for every frame in this group',k==='chart'?'套用到此層全部車架的尺寸表':'套用到此層全部車架的 Algorithm'))}">${first}${list}${up?'</optgroup>':''}</select></span>`};
+    return `<span class="eq-gcols">${cell('chart')}${cell('algo')}</span>`};
+  const eqCols=()=>{const tree=root.querySelector('#records .frame-catalog-tree');if(!tree)return;
+    const fr=gaFrames(),byId=Object.fromEntries(fr.map(f=>[f.id,f]));
+    tree.querySelectorAll('.frame-tree-leaf').forEach(leaf=>{const id=leaf.dataset.row;let ch,al;try{ch=eqChartOpts(id,byId[id]);al=eqAlgoOpts(id,byId[id])}catch{return}const key=ch.html+'|'+al.html;
+      if(leaf.dataset.eq===key&&leaf.querySelector(':scope>.eq-cols'))return;leaf.dataset.eq=key;leaf.querySelector(':scope>.eq-cols')?.remove();
+      const pill=leaf.querySelector(':scope>.pill');const html=`<span class="eq-cols"><span class="eq-col eq-chart"><select class="${ch.cur===''?'eq-unset':''}" data-eq-chart="${eqEsc(id)}" aria-label="${eqEsc(eqText('Size chart','尺寸表'))}">${ch.html}</select></span><span class="eq-col eq-algo"><select class="${al.cur===''?'eq-unset':''}" data-eq-algo="${eqEsc(id)}" aria-label="${eqEsc(eqText('Algorithm','Algorithm'))}">${al.html}</select></span></span>`;
+      if(pill)pill.insertAdjacentHTML('afterend',html);else leaf.insertAdjacentHTML('beforeend',html)});
+    tree.querySelectorAll('.frame-tree-group>summary').forEach(sm=>{const g=sm.parentElement,lv=+(/level-(\d)/.exec(g.className)||[])[1],leaf=g.querySelector('.frame-tree-leaf'),f=leaf&&byId[leaf.dataset.row];if(!f||isNaN(lv))return;
+      let html;try{html=gaGroupHtml(f,lv+1)}catch{return}if(sm.dataset.eq===html&&sm.querySelector(':scope>.eq-gcols'))return;sm.dataset.eq=html;sm.querySelector(':scope>.eq-gcols')?.remove();sm.insertAdjacentHTML('beforeend',html)});
+    const head=root.querySelector('#records>.frame-thead');if(!head)return;
+    if(!head.querySelector('.eq-th'))head.insertAdjacentHTML('beforeend',`<span class="eq-th" data-eq-col="name"></span><span class="eq-th" data-eq-col="chart"></span><span class="eq-th" data-eq-col="algo"></span>`);
+    const set=(n,v)=>{if(n.textContent!==v)n.textContent=v};set(head.querySelector('[data-eq-col=name]'),eqText('Frame','車架'));set(head.querySelector('[data-eq-col=chart]'),eqText('Size chart','尺寸表'));set(head.querySelector('[data-eq-col=algo]'),eqText('Algorithm','Algorithm'));
+    requestAnimationFrame(()=>{const first=[...tree.querySelectorAll('.frame-tree-leaf')].find(l=>l.offsetParent),hr=head.getBoundingClientRect();
+      /* even spacing: Frame name → Size chart → Algorithm start the same distance apart, leaving 240px for the last select + 24px */
+      const box=first&&first.querySelector('.eq-cols'),copy=first&&first.querySelector('.frame-tree-copy');
+      if(box&&copy){const n=Math.round(box.getBoundingClientRect().left-copy.getBoundingClientRect().left),F=box.getBoundingClientRect().width,pv=Math.max(16,Math.round((F-264-n)/2)),rec=root.querySelector('#records');
+        if(rec.style.getPropertyValue('--eq-p')!==pv+'px'){rec.style.setProperty('--eq-p',pv+'px');rec.style.setProperty('--eq-n',n+'px')}}
+      const lc=first&&first.querySelector('.eq-chart select'),la=first&&first.querySelector('.eq-algo select');
+      if(lc&&la)tree.querySelectorAll('.frame-tree-group>summary>.eq-gcols').forEach(gc=>{const sr=gc.parentElement.getBoundingClientRect(),sl=sr.left,sh=sr.height;
+        [[gc.querySelector('.eq-chart'),lc],[gc.querySelector('.eq-algo'),la]].forEach(([c,ref])=>{if(!c)return;const r=ref.getBoundingClientRect(),x=Math.round(r.left-sl)+'px',w=Math.round(r.width)+'px',y=Math.round((sh-r.height)/2)+'px';/* whole pixels: a half-pixel top blurs the text */if(c.style.left!==x)c.style.left=x;if(c.style.width!==w)c.style.width=w;if(c.style.top!==y)c.style.top=y})});
+      for(const k of ['name','chart','algo']){const th=head.querySelector(`[data-eq-col=${k}]`),cell=first&&first.querySelector(k==='name'?'.thumb':'.eq-'+k);th.hidden=!cell;if(cell){const v=Math.round(cell.getBoundingClientRect().left-hr.left)+'px';if(th.style.left!==v)th.style.left=v}}})};
+  new MutationObserver(eqCols).observe(root,{childList:true,subtree:true});
+  addEventListener('resize',()=>eqCols());
+  /* the selects sit inside a clickable frame row: keep their clicks from opening the frame */
+  root.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('.eq-cols'))e.stopPropagation();if(e.target.closest('.eq-gcols')){e.stopPropagation();if(e.target.closest('select'))e.preventDefault()}});
+  root.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.eq-gcols')&&(e.key===' '||e.key==='Enter'))e.stopPropagation()},true);
+  root.addEventListener('change',e=>{const el=e.target;if(!el.matches)return;
+    const leafK=el.matches('[data-eq-chart]')?'chart':el.matches('[data-eq-algo]')?'algo':null;
+    if(leafK){const id=leafK==='chart'?el.dataset.eqChart:el.dataset.eqAlgo,own=GA.own[leafK].filter(x=>x!==id);
+      /* "Inherited" hands the frame back to its parent; any other choice is the frame's own and wins over the parent */
+      if(el.value==='__inherit'){GA.own[leafK]=own;gaSave();gaApply(leafK,gaFrames().filter(f=>f.id===id))}
+      else{GA.own[leafK]=[...own,id];gaSave();leafK==='chart'?(eqSetChart(id,el.value),saveSizeChartAssignments()):(eqSetAlgo(id,el.value),saveStudio())}
+      eqCols()}
+    const gk=el.matches('[data-ga-chart]')?'chart':el.matches('[data-ga-algo]')?'algo':null;
+    if(gk){const key=gk==='chart'?el.dataset.gaChart:el.dataset.gaAlgo,fr=gaFrames(),was=gaInheriting(gk,fr);
+      if(el.value)GA[gk][key]=el.value;else delete GA[gk][key];gaSave();gaApply(gk,fr,was);eqCols()}});
+  /* Pedals / Saddles: same row layout as Frames — visibility checkbox, 84×52 product image, then the name (brand + model)
+     with "● Visible · ID (· year)" underneath. The ID / Brand / Type / Year columns fold into that block. */
+  const eqItems=()=>{const r=routeOf();if(r!=='pedals'&&r!=='saddles')return;const table=root.querySelector('#records table');if(!table)return;
+    table.classList.add('eq-flat');const list=(api&&api.items)?api.items(r):[];
+    const hr=table.tHead&&table.tHead.rows[0];if(hr&&!hr.dataset.eq){hr.dataset.eq='1';[...hr.cells].slice(1).forEach(c=>c.remove());hr.insertAdjacentHTML('beforeend',`<th class="eq-name-th"></th>`)}
+    const nameTh=hr&&hr.querySelector('.eq-name-th');if(nameTh){const v=r==='pedals'?eqText('Pedal','踏板'):eqText('Saddle','坐墊');if(nameTh.textContent!==v)nameTh.textContent=v}
+    [...(table.tBodies[0]?.rows||[])].forEach(row=>{if(row.dataset.eq||!row.dataset.row)return;row.dataset.eq='1';const id=row.dataset.row,cells=[...row.cells],item=list.find(x=>x.id===id)||{};
+      const state=row.querySelector('.vis-state'),brand=cells[2]?.textContent.trim()||item.brand||'',type=cells[3]?.textContent.trim()||item.type||'',year=r==='saddles'?(cells[4]?.textContent.trim()||item.modelYear||''):'';
+      const img=item.imageURL||`assets/items/${id}.webp`;/* missing file → plain image icon */cells.slice(1).forEach(c=>c.remove());
+      row.insertAdjacentHTML('beforeend',`<td class="eq-thumb-cell"><div class="thumb"><img src="${eqEsc(img)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('eq-noimg');this.remove()"></div></td><td class="eq-copy-cell"><div class="frame-tree-copy"><strong class="product-title">${eqEsc(brand)} ${eqEsc(type)}</strong><span>${state?state.outerHTML:''} · ${eqEsc(id)}${year?' · '+eqEsc(year):''}</span></div></td>`)})};
+  new MutationObserver(eqItems).observe(root,{childList:true,subtree:true});
+  /* Pedals / Saddles: the Add / Edit panel gets the same Image field as frames (first in the form, optional).
+     Choosing an image is a demo: it picks one of the product photos, like the frame form does. */
+  const itemImg=()=>{const r=routeOf();if(r!=='pedals'&&r!=='saddles')return;const form=root.querySelector('form#edit-form');if(!form||form.querySelector('#image-tile'))return;
+    const idEl=root.querySelector('.drawer-head .badge-label'),id=idEl?idEl.textContent.trim():'',item=id&&api&&api.items?api.items(r).find(x=>x.id===id):null,url=(item&&item.imageURL)||(id?`assets/items/${id}.webp`:'');
+    form.querySelector('.form-grid').insertAdjacentHTML('afterend',`<div class="form-section"><h3>${eqText('Image','圖片')}</h3><input name="imageURL" type="hidden" value="${eqEsc(url)}"><button type="button" class="upload-tile" id="image-tile" aria-label="${eqText('Choose image','選擇圖片')}"><span id="image-preview" class="upload-tile-body"></span></button></div>`);
+    if(api&&api.preview)api.preview(url)};
+  new MutationObserver(itemImg).observe(root,{childList:true,subtree:true});
+  /* Pedals / Saddles: the row being edited is marked on the whole row (like a frame row), not on the checkbox cell */
+  const itemSel=()=>{const t=root.querySelector('#records table.eq-flat');if(!t)return;const b=root.querySelector('.drawer-head .badge-label'),id=b?b.textContent.trim():'';
+    t.querySelectorAll('tbody tr[data-row]').forEach(tr=>{const on=!!id&&tr.dataset.row===id;if(tr.classList.contains('eq-sel')!==on)tr.classList.toggle('eq-sel',on)})};
+  new MutationObserver(itemSel).observe(root,{childList:true,subtree:true});
+  /* row click / Enter on a pedal or saddle opens the preview instead of the edit panel (the checkbox keeps its own job) */
+  const itemRow=e=>{const r=routeOf();if(!['pedals','saddles','categories'].includes(r)||!api||!api.openItem||!e.target.closest)return null;if(e.target.closest('input,label,button,a,select,.vis-row'))return null;return e.target.closest(r==='categories'?'#records .card[data-row]':'#records table.eq-flat tbody tr[data-row]')};
+  root.addEventListener('click',e=>{const tr=itemRow(e);if(!tr)return;e.preventDefault();e.stopImmediatePropagation();api.openItem(tr.dataset.row)},true);
+  root.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const tr=itemRow(e);if(!tr)return;e.preventDefault();e.stopImmediatePropagation();api.openItem(tr.dataset.row)},true);
+  let itemBusy=false;
+  root.addEventListener('click',e=>{const r=routeOf();if(r!=='pedals'&&r!=='saddles')return;const t=e.target.closest&&e.target.closest('#image-tile');if(!t||itemBusy||!api)return;
+    const v=root.querySelector('input[name="imageURL"]'),pre=r==='pedals'?'PD':'SD',pool=[1,2,3].map(n=>`assets/items/${pre}-00${n}.webp`).filter(u=>u!==v.value),url=pool[Math.floor(Math.random()*pool.length)];
+    itemBusy=true;api.preview('',true);setTimeout(()=>{itemBusy=false;if(!v.isConnected)return;v.value=url;v.dispatchEvent(new Event('input',{bubbles:true}));api.preview(url)},700)});
+  /* Equipment toolbars: Year before Category, and App visibility becomes a toolbar filter (after them).
+     The toolbar button drives the existing header menu (Visible / Hidden checkboxes), which opens under it;
+     the header keeps "App visibility" as a plain label next to the select-all checkbox. */
+  const EQ_VIS={},eqVisLabel=r=>{const v=EQ_VIS[r];return !v||v==='both'?eqText('All visibility','所有顯示狀態'):v==='visible'?eqText('Visible','顯示'):v==='hidden'?eqText('Hidden','隱藏'):eqText('None','無')};
+  const EQ_CHEV='<svg class="ui-select-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>';
+  const eqToolbar=()=>{const r=routeOf();if(!['frames','pedals','saddles'].includes(r))return;const tb=root.querySelector('.toolbar');if(!tb)return;
+    const year=tb.querySelector('#year-filter')?.closest('.ui-select-wrap'),cat=tb.querySelector('#cat-filter')?.closest('.ui-select-wrap');
+    if(year&&cat&&(year.compareDocumentPosition(cat)&Node.DOCUMENT_POSITION_PRECEDING))cat.before(year);
+    if(!root.querySelector('[data-frame-menu="vis"]'))return;
+    let wrap=tb.querySelector('.eq-vis-wrap');const after=cat||year||tb.querySelector('.search');if(wrap&&after.nextElementSibling!==wrap)after.after(wrap);if(!wrap){
+      after.insertAdjacentHTML('afterend',`<span class="ui-select-wrap eq-vis-wrap"><button type="button" class="ui-select eq-vis-btn" aria-haspopup="menu"><span class="ui-select-text"></span>${EQ_CHEV}</button></span>`);wrap=tb.querySelector('.eq-vis-wrap')}
+    const btn=wrap.querySelector('.eq-vis-btn'),txt=btn.querySelector('.ui-select-text'),v=eqVisLabel(r);if(txt.textContent!==v)txt.textContent=v;
+    btn.classList.toggle('placeholder',!EQ_VIS[r]||EQ_VIS[r]==='both');btn.setAttribute('aria-label',eqText('Filter by App visibility','依顯示狀態篩選'))};
+  new MutationObserver(eqToolbar).observe(root,{childList:true,subtree:true});
+  /* Bike Geometry: user-facing wording only (the demo / pending-confirmation notes for the team are hidden in dcf-shadow.css) */
+  const geoText=()=>{const rows=root.querySelector('#geometry-rows');if(!rows)return;
+    const p=rows.querySelector('.empty>p'),t=eqText('Add fields such as Stack and Reach for this size.','為這個尺寸新增 Stack、Reach 等欄位。');if(p&&p.textContent!==t)p.textContent=t;
+    /* button labels: "Add field" / "Save" (the card is already titled Bike Geometry) */
+    const lab=(b,t)=>{if(!b)return;const n=[...b.childNodes].filter(x=>x.nodeType===3&&x.textContent.trim());if(n.length===1&&n[0].textContent!==t)n[0].textContent=t};
+    lab(root.querySelector('#add-geometry'),eqText('Add field','新增欄位'));lab(root.querySelector('#geometry-form .geometry-actions button[type=submit]'),eqText('Save','儲存'));
+    geoSaveState();
+    rows.querySelectorAll('[data-geo-unit]').forEach(i=>{const v=eqText('e.g. mm','例如 mm');if(i.placeholder!==v)i.placeholder=v})};
+  /* Save is enabled only when the geometry differs from what is saved; "Unsaved changes" shows only then */
+  let geoBusy=false;
+  function geoSaveState(){const btn=root.querySelector('#geometry-form .geometry-actions button[type=submit]'),st=root.querySelector('#geometry-status');if(!btn||!api||!api.geoChanged||geoBusy)return;
+    geoBusy=true;let ch=false;try{ch=api.geoChanged()}catch(e){}geoBusy=false;
+    if(btn.disabled!==!ch)btn.disabled=!ch;
+    if(st){const t=eqText('Unsaved changes','有尚未儲存的變更');if(ch&&st.textContent!==t)st.textContent=t;if(st.classList.contains('eq-hide')!==!ch)st.classList.toggle('eq-hide',!ch)}}
+  ['input','change'].forEach(t=>root.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#geometry-form'))setTimeout(geoSaveState)}));
+  root.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#geometry-form,.geo-sizes'))setTimeout(geoSaveState)});
+  new MutationObserver(geoText).observe(root,{childList:true,subtree:true});
+  /* Frame form: the "E-bike" checkbox becomes a "Bike type" select (Bike / E-bike) above Available sizes.
+     The checkbox stays in the form (hidden) so saving works as before; the select just sets it. */
+  const bikeType=()=>{const cb=root.querySelector('form [name=isEbike][type=checkbox]');if(!cb)return;const lab=cb.closest('label'),sizes=cb.form&&cb.form.querySelector('.size-field');
+    if(!sizes||cb.form.querySelector('.eq-biketype'))return;lab.classList.add('eq-hide-ebike');
+    sizes.insertAdjacentHTML('beforebegin',`<label class="field eq-biketype"><span class="field-label">${eqText('Bike type','車種')}</span><select data-eq-ebike><option value="bike">${eqText('Bicycle','一般車')}</option><option value="ebike">E-bike</option></select></label>`);
+    cb.form.querySelector('[data-eq-ebike]').value=cb.checked?'ebike':'bike'};
+  new MutationObserver(bikeType).observe(root,{childList:true,subtree:true});
+  /* Frame form (Add / Edit): Image comes first, in the same order as the frame panel shows it */
+  const imgFirst=()=>{root.querySelectorAll('form>.form-section:has(#image-tile)').forEach(sec=>{const f=sec.parentElement;if(f.firstElementChild!==sec){f.prepend(sec);sec.classList.add('eq-img-first')}})};
+  new MutationObserver(imgFirst).observe(root,{childList:true,subtree:true});
+  /* (frame image is optional again, like everywhere else on the site) */
+  /* Bike Geometry lives in the Add / Edit frame form (below Available sizes): size tabs follow the sizes ticked above,
+     everything is saved with the form's Save. The frame panel only shows the saved geometry. */
+  const GEO_STD=[['Stack','mm'],['Reach','mm'],['Seat Tube Angle','°'],['Head Tube Angle','°'],['Top Tube Length','mm'],['Head Tube Length','mm'],['Wheelbase','mm']];
+  const GEO_X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  let fg=null;
+  const fgSizes=()=>[...fg.form.querySelectorAll('[name=availableSizes]:checked')].map(i=>i.value);
+  const fgRows=z=>{if(!fg.data[z])fg.data[z]=GEO_STD.map(([name,unit])=>({name,value:'',unit}));return fg.data[z]};
+  const fgCount=z=>(fg.data[z]||[]).filter(v=>String(v.value).trim()!=='').length;
+  const fgCapture=()=>{const box=fg&&fg.form.querySelector('.eq-geo-rows');if(!box||!fg.cur)return;fg.data[fg.cur]=[...box.querySelectorAll('.geometry-row')].map(r=>({name:r.querySelector('[data-fg-name]').value,value:r.querySelector('[data-fg-value]').value,unit:r.querySelector('[data-fg-unit]').value}))};
+  const fgDraw=()=>{const sec=fg.form.querySelector('.eq-geo-section');if(!sec)return;const sizes=fgSizes();if(!sizes.includes(fg.cur))fg.cur=sizes[0]||'';
+    const dropped=Object.keys(fg.data).filter(z=>!sizes.includes(z)&&fgCount(z)&&fg.saved.includes(z));
+    const tabs=sizes.length?`<div class="geo-sizes">${sizes.map(z=>`<button type="button" class="geo-size ${z===fg.cur?'on':''}" data-fg-size="${eqEsc(z)}" aria-pressed="${z===fg.cur}">${eqEsc(z)}<span class="geo-count">${fgCount(z)}</span></button>`).join('')}</div>`:'';
+    const rows=fg.cur?fgRows(fg.cur):[];
+    /* one helper paragraph: the "choose sizes first" hint joins the description */
+    const sub=sec.querySelector(':scope>.sub'),base=eqText('Each frame size is kept separately. Values do not carry over to other sizes.','各車架尺寸分別維護，數值不會自動套用到其他尺寸。'),subT=fg.cur?base:base+' '+eqText('Choose the available sizes first.','請先選擇可用尺寸。');if(sub&&sub.textContent!==subT)sub.textContent=subT;
+    const list=!fg.cur?'':
+      (rows.length?`<div class="geometry-head" aria-hidden="true"><span>${eqText('Field name','欄位名稱')}</span><span>${eqText('Value','數值')}</span><span>${eqText('Unit','單位')}</span><span></span></div>`:'')+
+      rows.map((v,i)=>`<div class="geometry-row"><label class="field"><input data-fg-name value="${eqEsc(v.name)}" placeholder="${eqText('Field name','欄位名稱')}" aria-label="${eqText('Field name','欄位名稱')} ${i+1}"></label><label class="field"><input data-fg-value type="number" step="any" value="${eqEsc(v.value)}" placeholder="${eqText('Not set','尚未填寫')}" aria-label="${eqText('Value','數值')} ${i+1}"></label><label class="field"><input data-fg-unit value="${eqEsc(v.unit)}" placeholder="${eqText('e.g. mm','例如 mm')}" aria-label="${eqText('Unit','單位')} ${i+1}"></label><button class="icon-btn" type="button" data-fg-remove="${i}" aria-label="${eqText('Remove field','移除欄位')} ${i+1}">${GEO_X}</button></div>`).join('');
+    sec.querySelector('.eq-geo-body').innerHTML=tabs+`<div class="eq-geo-rows">${list}</div>`+(fg.cur?`<button class="btn eq-geo-add" type="button" data-fg-add><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${eqText('Add field','新增欄位')}</button>`:'')+
+      (dropped.length?`<p class="sub eq-geo-note">${eqText('Geometry for '+dropped.join(', ')+' will be removed when you save.','儲存後會移除 '+dropped.join('、')+' 的 Geometry。')}</p>`:'')+`<small class="field-error eq-geo-error" role="alert"></small>`};
+  const fgInit=()=>{if(fg&&!fg.form.isConnected)fg=null;const form=root.querySelector('form#edit-form');if(!form||!form.querySelector('.size-field')||form.querySelector('.eq-geo-section'))return;
+    const back=root.querySelector('.drawer-head .drawer-back'),id=back?(root.querySelector('.drawer-head .badge-label')||{}).textContent:null;
+    fg={form,id:id?id.trim():null,data:{},cur:'',saved:[]};if(fg.id&&api&&api.frameGeo)for(const g of api.frameGeo(fg.id))if(g.fields&&g.fields.length){fg.data[g.size]=g.fields.map(v=>({name:v.name,value:String(v.value),unit:v.unit||''}));fg.saved.push(g.size)}
+    const grid=form.querySelector('.form-grid');grid.insertAdjacentHTML('afterend',`<div class="form-section eq-geo-section"><h3>Bike Geometry</h3><p class="sub">${eqText('Each frame size is kept separately. Values do not carry over to other sizes.','各車架尺寸分別維護，數值不會自動套用到其他尺寸。')}</p><div class="eq-geo-body"></div></div>`);fgDraw()};
+  new MutationObserver(fgInit).observe(root,{childList:true,subtree:true});
+  /* Edit panels (frames, pedals, saddles, categories): Save is enabled only when something differs from the record as opened
+     (fields, sizes, image, and for frames the geometry). Add panels keep Save enabled. */
+  let ed=null;
+  const edSnap=form=>{const fd=new FormData(form),o={};for(const k of [...new Set(fd.keys())].sort())o[k]=k==='availableSizes'?fd.getAll(k).sort():String(fd.get(k)).trim();
+    if(fg&&fg.form===form){const sizes=fgSizes();o.geo=sizes.map(z=>[z,(fg.data[z]||[]).filter(v=>v.name.trim()&&String(v.value).trim()!=='').map(v=>[v.name.trim(),String(v.value).trim(),v.unit.trim()])]).filter(g=>g[1].length)}return JSON.stringify(o)};
+  const edState=()=>{const form=root.querySelector('form#edit-form');if(!form){ed=null;return}const isEdit=!!root.querySelector('.drawer-head .badge-label');if(!isEdit)return;
+    if(!ed||ed.form!==form){ed={form,snap:undefined,t:Date.now()};setTimeout(edState,450)}const btn=[...root.querySelectorAll('.drawer button[type=submit]')].find(b=>b.classList.contains('primary'));if(!btn)return;
+    /* the record "as opened" is read once the panel has settled (the page translates some field values right after drawing) */
+    if(ed.snap===undefined&&Date.now()-ed.t<400){if(!btn.disabled)btn.disabled=true;return}
+    if(fg&&fg.form===form)fgCapture();const now=edSnap(form);if(ed.snap===undefined)ed.snap=now;const off=now===ed.snap;if(btn.disabled!==off)btn.disabled=off};
+  new MutationObserver(edState).observe(root,{childList:true,subtree:true});
+  ['input','change','click'].forEach(t=>root.addEventListener(t,()=>setTimeout(edState)));
+  root.addEventListener('click',e=>{if(!fg||!e.target.closest)return;const t=e.target.closest('[data-fg-size],[data-fg-add],[data-fg-remove]');if(!t||!fg.form.contains(t))return;fgCapture();
+    if(t.dataset.fgSize!==undefined)fg.cur=t.dataset.fgSize;else if(t.dataset.fgAdd!==undefined)fgRows(fg.cur).push({name:'',value:'',unit:''});else fgRows(fg.cur).splice(Number(t.dataset.fgRemove),1);
+    fgDraw();if(t.dataset.fgAdd!==undefined){const n=fg.form.querySelectorAll('[data-fg-name]');n[n.length-1]?.focus()}});
+  root.addEventListener('input',e=>{if(!fg||!e.target.closest||!e.target.closest('.eq-geo-rows'))return;fgCapture();const b=fg.form.querySelector(`[data-fg-size="${CSS.escape(fg.cur)}"] .geo-count`);if(b)b.textContent=fgCount(fg.cur);const er=fg.form.querySelector('.eq-geo-error');if(er)er.textContent=''});
+  root.addEventListener('change',e=>{if(fg&&e.target.matches&&e.target.matches('[name=availableSizes]')&&fg.form.contains(e.target)){fgCapture();fgDraw()}});
+  root.addEventListener('submit',e=>{if(!fg||e.target!==fg.form)return;fgCapture();const sizes=fgSizes();let bad=null;
+    for(const z of sizes){const rows=(fg.data[z]||[]).filter(v=>v.name.trim()||String(v.value).trim());const names=rows.map(v=>v.name.trim().toLowerCase());
+      if(rows.some(v=>!v.name.trim()))bad=[z,eqText('Every value needs a field name.','有數值的欄位都需要名稱。')];
+      else if(new Set(names).size!==names.length)bad=[z,eqText('Field names cannot repeat within a size.','同一尺寸的欄位名稱不能重複。')];
+      else if(rows.some(v=>String(v.value).trim()!==''&&!Number.isFinite(Number(v.value))))bad=[z,eqText('Enter a valid number.','請輸入有效數值。')];if(bad)break}
+    if(bad){e.preventDefault();e.stopImmediatePropagation();fg.cur=bad[0];fgDraw();const er=fg.form.querySelector('.eq-geo-error');er.textContent=bad[0]+' · '+bad[1];er.scrollIntoView({block:'center',behavior:'smooth'});return}
+    const geo=sizes.map(z=>({size:z,fields:(fg.data[z]||[]).filter(v=>v.name.trim()&&String(v.value).trim()!=='').map(v=>({name:v.name.trim(),value:String(v.value).trim(),unit:v.unit.trim()}))})).filter(g=>g.fields.length);
+    if(api&&api.setPendingGeo){api.setPendingGeo({id:fg.id,geo});setTimeout(()=>api.setPendingGeo(null))}},true);
+  /* frame panel: read-only geometry for the selected size */
+  const geoView=()=>{const card=root.querySelector('.card:has(#geometry-form)');if(!card||!api||!api.frameGeo)return;const idEl=root.querySelector('.drawer-head .badge-label')||root.querySelector('.badge-label');const id=idEl&&idEl.textContent.trim();
+    const z=(card.querySelector('.geo-size.on')||{}).dataset?.geoSize||'';const g=api.frameGeo(id).find(x=>x.size===z),fields=(g&&g.fields)||[];
+    card.querySelectorAll('.geo-size').forEach(b=>{const c=b.querySelector('.geo-count'),n=String((api.frameGeo(id).find(x=>x.size===b.dataset.geoSize)?.fields||[]).length);if(c&&c.textContent!==n)c.textContent=n});
+    const key=id+'|'+z+'|'+JSON.stringify(fields);let v=card.querySelector('.eq-geo-view');if(v&&v.dataset.key===key)return;
+    const html=fields.length?`<dl class="eq-geo-list">${fields.map(f=>`<div><dt>${eqEsc(f.name)}</dt><dd>${eqEsc(f.value)}${f.unit?' '+eqEsc(f.unit):''}</dd></div>`).join('')}</dl>`:`<p class="sub eq-geo-empty">${eqText('No geometry for this size yet. Add it in Edit frame.','這個尺寸還沒有 Geometry，請到編輯車架新增。')}</p>`;
+    if(!v){card.querySelector('#geometry-form').insertAdjacentHTML('beforebegin','<div class="eq-geo-view"></div>');v=card.querySelector('.eq-geo-view')}v.dataset.key=key;v.innerHTML=html};
+  new MutationObserver(geoView).observe(root,{childList:true,subtree:true});
+  /* frame summary line "2026 · Road · Bike" → "Bicycle", matching the Bike type options */
+  const bikeWord=()=>{root.querySelectorAll('.frame-summary .sub, .frame-summary p').forEach(el=>{for(const n of el.childNodes)if(n.nodeType===3&&/(^|·\s*)Bike\s*$/.test(n.textContent))n.textContent=n.textContent.replace(/Bike(\s*)$/,'Bicycle$1')})};
+  new MutationObserver(bikeWord).observe(root,{childList:true,subtree:true,characterData:true});
+  /* Frame image: the "Replace image" link is hidden, so clicking the image itself replaces it */
+  root.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#image-tile');if(!t)return;const v=root.querySelector('input[name="imageURL"]'),rep=root.querySelector('#replace-image');if(v&&v.value&&rep)rep.click()});
+  root.addEventListener('change',e=>{const sel=e.target.closest&&e.target.closest('[data-eq-ebike]');if(!sel)return;const cb=sel.form&&sel.form.querySelector('[name=isEbike]');if(!cb)return;const v=sel.value==='ebike';if(cb.checked!==v){cb.checked=v;cb.dispatchEvent(new Event('input',{bubbles:true}));cb.dispatchEvent(new Event('change',{bubbles:true}))}});
+  root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.eq-vis-btn');if(!b)return;e.preventDefault();e.stopPropagation();const hf=root.querySelector('[data-frame-menu="vis"]');if(!hf)return;hf.click();
+    const place=()=>{const pop=root.querySelector('.frame-pop');if(!pop)return;const rc=b.getBoundingClientRect();pop.style.left=Math.round(rc.left)+'px';pop.style.top=Math.round(rc.bottom+4)+'px'};place();requestAnimationFrame(place);setTimeout(place,60)},true);
+  root.addEventListener('change',e=>{const o=e.target.closest&&e.target.closest('[data-frame-opt]');if(!o)return;const pop=o.closest('.frame-pop');const on=k=>!!pop?.querySelector(`[data-frame-opt="${k}"]`)?.checked;
+    const vi=on('visible'),hi=on('hidden');EQ_VIS[routeOf()]=vi&&hi?'both':vi?'visible':hi?'hidden':'none';setTimeout(eqToolbar)},true);
   render();
   /* load the DCF code up front so the banner has its numbers on every page */
   load().then(()=>{if(!isDcf(routeOf()))render();else headerMenus()});

@@ -37,6 +37,13 @@ git config core.hooksPath .githooks
   - 被取代的 Published 變成 Suspended（唯讀），使用中的車架自動改用新版本
   - 已有草稿時顯示 Edit draft，沒有時才能 Duplicate；Draft 改名只影響草稿，發布後才上線
   - 舊資料自動整理：多餘的 Published、比 Published 舊或多出來的 Draft 轉為 Suspended
+- Equipment 頁面調整：篩選列、預覽面板、父層指派與表單
+  - 篩選列順序改為搜尋 → 年份 → 分類 → 顯示狀態，顯示狀態改為下拉篩選（Frames / Pedals / Saddles）
+  - Frames 清單：Size chart 與 Algorithm 欄位改為可直接切換的選單；父層（年份 / 品牌 / 車種 / 分類）也可指派，往下套用，車架自訂優先
+  - Bike Geometry 移入新增 / 編輯車架表單，面板改為唯讀；預設 demo geometry；Bike type 選單取代 E-bike 勾選
+  - 編輯面板的 Save 只在有變更時可按（Frames / Pedals / Saddles / Categories）
+  - Pedals / Saddles / Categories 點擊改為先開預覽，再進編輯；新增 Image 欄位，圖片全站改為非必填
+  - 新預設腳踏車圖、側邊面板捲動位置、多處間距與樣式修正
 
 ## 2026-12-09
 
