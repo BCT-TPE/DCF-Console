@@ -78,7 +78,7 @@ insertionItems=function(){const t=document.createElement('template');t.innerHTML
 const alTrialBase=studioTrialResults,alRunBase=runStudioTrial;
 /* Simulation: one result list (value + identifier + formula), success shown as a toast */
 studioTrialResults=function(){const L=localized;if(!S.trial||S.trial.error)return alTrialBase.apply(this,arguments);
-  return `<div class="al-results">${S.trial.trace.map(o=>`<div class="trace-row"><div><strong>${esc(o.name)}${o.kind==='variable'?` <small>${L('Helper','輔助計算','辅助计算')}</small>`:''}</strong><code>${o.kind==='output'?`output.${esc(o.key)} = `:''}${esc(o.expression)}</code></div><strong class="al-value">${esc(displayValue(o.value))}${o.unit?`<small>${esc(o.unit)}</small>`:''}</strong></div>`).join('')}</div>`};
+  return `<div class="al-results">${S.trial.trace.map(o=>`<div class="trace-row"><div><strong>${esc(o.name)}${o.kind==='variable'?` <small>${L('Helper','輔助計算','辅助计算')}</small>`:''}</strong><code>${o.kind==='output'?`output.${esc(o.key)} = `:''}${esc(o.expression)}</code></div><strong class="al-value">${esc(displayValue(o.value))}${o.unit&&o.value!=null?`<small>${esc(o.unit)}</small>`:''}</strong></div>`).join('')}</div>`};
 runStudioTrial=function(){alRunBase.apply(this,arguments);if(S.trial&&!S.trial.error)toast(localized(`Simulation complete · ${currentVersion().label}`,`試算完成 · ${currentVersion().label}`,`试算完成 · ${currentVersion().label}`))};
 
 /* Dialogs: "Start from" is a radio pair (same component as Edit API Field's Requirement); the source
@@ -90,18 +90,17 @@ function alStartFrom(){const form=document.getElementById('studio-dialog-form');
   const src=form.querySelector('[name=source]'),srcField=src?.closest('.field');
   const sync=()=>{const copy=form.querySelector('input[name=method]:checked')?.value==='copy';if(srcField){srcField.hidden=!copy;src.disabled=!copy}};
   form.querySelectorAll('input[name=method]').forEach(r=>r.addEventListener('change',sync));sync()}
-const AL_DATA_TYPES=['string','number','enum','array','object','boolean','mixed'];
+const AL_DATA_TYPES=['string','number','enum','boolean'];
 function alDataType(old){const form=document.getElementById('studio-dialog-form');const sel=form?.querySelector('select[name=unit]');if(!sel)return;
   /* same Data type list as Add API Field; the unit is no longer picked here (Boolean outputs keep the legacy "Boolean" unit) */
-  const cur=old?.dataType||(old?.unit==='Boolean'?'boolean':'number'),keep=old&&old.unit!=='Boolean'?old.unit||'':'';
+  const cur=AL_DATA_TYPES.includes(old?.dataType)?old.dataType:(old?.unit==='Boolean'?'boolean':'number'),keep=old&&old.unit!=='Boolean'?old.unit||'':'';
   sel.name='dataType';sel.innerHTML=AL_DATA_TYPES.map(t=>`<option value="${t}" ${t===cur?'selected':''}>${t}</option>`).join('');
   const field=sel.closest('.field'),lab=field.querySelector('.field-label');if(lab)lab.firstChild.textContent=localized('Data type','資料型別','数据类型')+' ';
   sel.required=true;if(lab&&!lab.querySelector('.required-mark,abbr,.req'))lab.insertAdjacentHTML('beforeend','<span class="required-mark" aria-hidden="true">*</span>');
   field.classList.remove('wide');
   /* sits next to Output responsibility */
   const req=form.querySelector('[name=requirement]')?.closest('.field');if(req){req.classList.remove('wide');req.before(field)}
-  /* half width now: options keep the short name, the note below the condition explains them */
-  form.querySelectorAll('select[name=requirement] option').forEach(o=>{o.textContent=o.textContent.split(' · ')[0]})
+
   const hidden=document.createElement('input');hidden.type='hidden';hidden.name='unit';field.after(hidden);
   const sync=()=>{hidden.value=sel.value==='boolean'?'Boolean':keep};sel.addEventListener('change',sync);sync();
   /* new outputs are built field by field, so the chosen type is written onto the new row after the dialog saves */
@@ -110,6 +109,21 @@ function alDataType(old){const form=document.getElementById('studio-dialog-form'
 function alConditionArea(){const el=document.querySelector('#studio-dialog-form input[name=condition]');if(!el)return;const ta=document.createElement('textarea');ta.name='condition';ta.rows=4;ta.value=el.value;ta.placeholder=el.placeholder;ta.className='ct-field-textarea';el.replaceWith(ta)}
 var alNewOutputBase=newOutputDialog;newOutputDialog=function(){alNewOutputBase.apply(this,arguments);alStartFrom();alDataType(null);alConditionArea();
   /* name and key come first, like Add Frame Configuration */
-  const grid=document.querySelector('#studio-dialog-form .form-grid');if(grid)['key','name'].forEach(n=>{const f=grid.querySelector(`[name=${n}]`)?.closest('.field');if(f)grid.prepend(f)})};
+  const grid=document.querySelector('#studio-dialog-form .form-grid');if(grid)['key','name'].forEach(n=>{const f=grid.querySelector(`[name=${n}]`)?.closest('.field');if(f)grid.prepend(f)});
+  /* Data type + Allow nullable sit right under name/key; Start from (and its source picker) follows */
+  const sw=grid?.querySelector('.al-switch-field'),start=grid?.querySelector('[name=method]')?.closest('.field'),src=grid?.querySelector('[name=source]')?.closest('.field');
+  if(sw&&start){sw.after(start);if(src)start.after(src)}};
 var alOutputBase=outputDialog;outputDialog=function(edit){alOutputBase.apply(this,arguments);alDataType(edit?currentConfig().outputs[S.output]:null);alConditionArea()};
 var alNewAlgoBase=newAlgorithmDialog;newAlgorithmDialog=function(){alNewAlgoBase.apply(this,arguments);alStartFrom()};
+
+/* Output responsibility → Nullable (No / Yes). No applicable condition any more: an output that may be empty
+   returns null from its formula, e.g. if(frame.categoryId == "CAT-TT", …, null). Stored as requirement
+   'required' (No) or 'nullable' (Yes). */
+outputRequirementFields=function(old={}){const L=localized,on=old.requirement==='nullable'||old.requirement==='conditional';
+  return `<div class="field al-switch-field"><span class="field-label" id="al-nullable-label">${L('Allow nullable','允許空值','允许空值')}</span><label class="al-switch"><input type="checkbox" role="switch" aria-labelledby="al-nullable-label" ${on?'checked':''} onchange="this.form.requirement.value=this.checked?'nullable':'required'"><span class="al-switch-track" aria-hidden="true"></span></label><input type="hidden" name="requirement" value="${on?'nullable':'required'}"></div>`};
+outputRequirementText=function(o){return o.requirement==='nullable'?localized('Nullable','可為空值','可为空值'):localized('Required','必要','必需')};
+/* existing data: Conditionally required → Nullable (its condition has to be moved into the formula by hand);
+   data types outputs can no longer have fall back to the unit */
+(function alNullableMigrate(){let changed=false;for(const a of studio.algorithms)for(const v of a.versions)for(const cat of Object.values(v.categories||{}))for(const o of cat.outputs||[]){
+  if(o.requirement==='conditional'){o.requirement='nullable';changed=true}if('condition' in o){delete o.condition;changed=true}
+  if(o.dataType&&!AL_DATA_TYPES.includes(o.dataType)){delete o.dataType;changed=true}}if(changed)saveStudio()})();

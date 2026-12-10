@@ -665,4 +665,64 @@ body :is(.algorithm-list-head,.size-chart-list-head,.catalog-title){padding-left
 body .al-outputs-head{padding-left:24px;padding-right:12px}
 /* API schema: child fields indent under their object / array parent */
 body .contract-table tr.ct-child td:first-child{padding-left:calc(24px + var(--ct-depth,1) * 20px);position:relative}
-body .contract-table tr.ct-child td:first-child::before{content:"";position:absolute;left:calc(12px + var(--ct-depth,1) * 20px);top:22px;width:8px;height:8px;border-left:1px solid var(--line-strong,#c7ced8);border-bottom:1px solid var(--line-strong,#c7ced8)}
+body .contract-table tr.ct-child td:first-child::before{content:"";position:absolute;left:calc(12px + var(--ct-depth,1) * 20px);top:50%;transform:translateY(-50%);width:8px;height:8px;border-left:1px solid var(--line-strong,#c7ced8);border-bottom:1px solid var(--line-strong,#c7ced8)}
+/* Toggle switch (Allow nullable): 40×22 track, sits on the same line as the select beside it */
+.al-switch-field .al-switch{display:inline-flex;align-items:center;height:36px;cursor:pointer}
+.al-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.al-switch-track{position:relative;width:40px;height:22px;border-radius:999px;background:#c9d1dc;transition:background .15s}
+.al-switch-track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(17,26,45,.25);transition:transform .15s}
+.al-switch input:checked + .al-switch-track{background:var(--brand,#0064bd)}
+.al-switch input:checked + .al-switch-track::after{transform:translateX(18px)}
+.al-switch input:focus-visible + .al-switch-track{outline:2px solid var(--brand,#0064bd);outline-offset:2px}
+/* Info tip (i): copied from the Equipment component in dcf/style.css so both look the same */
+.info-tip {
+  position:relative;
+  display:inline-grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  flex:none;
+  padding:0;
+  border:0;
+  border-radius:var(--radius-round);
+  background:none;
+  color:var(--ink-icon-muted);
+}
+.info-tip:hover,.info-tip:focus-visible,.info-tip.open {
+  color:var(--brand);
+}
+.info-tip::after {
+  content:attr(data-tip);
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 8px);
+  z-index:40;
+  width:max-content;
+  max-width:320px;
+  padding:6px 10px;
+  border-radius:var(--radius-sm);
+  background:var(--ink);
+  color:var(--surface);
+  font-size:13px;
+  font-weight:400;
+  line-height:1.4;
+  text-align:left;
+  white-space:normal;
+  transform:translateX(-50%);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .12s;
+}
+.info-tip:hover::after,.info-tip:focus-visible::after,.info-tip.open::after {
+  opacity:1;
+  visibility:visible;
+}
+.ct-readonly{display:inline-flex;align-items:center;gap:4px}
+.ct-readonly .info-tip::after{left:auto;right:-4px;transform:none}
+.ct-manual-cell{gap:12px}
+/* last column (Internal API / Manual input + Edit) hugs the right edge */
+body .contract-table td:has(> [data-contract-edit],> .ct-readonly,> .row-actions){text-align:right}
+
+/* Delete in the Edit API Field dialog: red text button pinned bottom-left */
+.action-row .btn.link.danger.ct-dialog-delete{margin-right:auto;padding-left:0;color:var(--error,#b23932)}

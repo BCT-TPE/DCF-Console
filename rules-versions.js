@@ -138,9 +138,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rv-toggl
 /* ---------- API: same ⋯ menu; Edit renames the API (like Rules' Edit) ---------- */
 var rvApiPageBase=contractPage;
 contractPage=function(){const html=rvApiPageBase(),api=currentApi();if(!api)return html;const t=document.createElement('template');t.innerHTML=html;const acts=t.content.querySelector('.ct-actions');
-  if(acts){const del=acts.querySelector('[data-ct-delete]');del?.remove();acts.insertAdjacentHTML('beforeend',moreMenu([editItem('data-ct-edit'),...(del?[deleteItem('data-ct-delete')]:[])]))}
+  if(acts){const del=acts.querySelector('[data-ct-delete]');del?.remove();
+    /* a Published API version can't be renamed: no Edit item, and no ⋯ at all when nothing is left */
+    const editable=typeof ctEditable!=='function'||ctEditable(ctVer(api)),items=[...(editable?[editItem('data-ct-edit')]:[]),...(del?[deleteItem('data-ct-delete')]:[])];if(items.length)acts.insertAdjacentHTML('beforeend',moreMenu(items))}
   return t.innerHTML};
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ct-edit]');if(!b)return;e.preventDefault();const api=currentApi();if(!api)return;
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ct-edit]');if(!b)return;e.preventDefault();const api=currentApi();if(!api)return;if(typeof ctEditable==='function'&&!ctEditable(ctVer(api)))return;
   studioDialog(L('Edit API','編輯 API','编辑 API'),field('name',L('API name','API 名稱','API 名称'),api.name,{required:true,wide:true}),d=>{const name=d.name.trim();if(!name)throw Error(L('Enter an API name.','請輸入 API 名稱。','请输入 API 名称。'));api.name=name;saveContract()})});
 
 })();

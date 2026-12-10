@@ -13,6 +13,19 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-10
+
+### Commits
+
+- Output 改用 Nullable、API 欄位調整、全站英文模式補翻譯
+  - Add output／Edit definition：Data type 只留 string、number、enum、boolean；Output responsibility 改為 Allow nullable toggle，移除 Applicable condition；公式支援 null
+  - Add output 版面：Data type 與 Allow nullable 移到 Start from 上方
+  - API 欄位對話框：Data type 在前、Parent 只列 object 欄位並顯示名稱；移除 Unit、Applies when、Source / composition rule
+  - Response Schema：Return rule 改為 Allow nullable（true／false），移除 Source / composition rule 欄；Internal API 欄位顯示 (i) 提示，手動欄位顯示 Edit
+  - 欄位刪除放在 Edit API Field 對話框左下角；Published 版本不能改名、編輯或刪除欄位
+  - 子欄位轉角圖示垂直置中、操作欄靠右、Description 靠左
+  - 英文模式：對話框輸入框的中文資料顯示為英文（未修改則存回原值），並整句補齊約一百筆只翻一半的文字
+
 ## 2026-12-09
 
 ### Commits
