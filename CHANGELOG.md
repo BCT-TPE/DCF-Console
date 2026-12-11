@@ -13,6 +13,17 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-11
+
+### Commits
+
+- 指派頁改為 Frames 樣式清單，統一置頂表頭、提示訊息與分類卡片
+  - Size Chart / Algorithm Assignment 改成與 Frames 相同的樹狀清單：搜尋、Year / Category / Status 篩選、父層 radio 指派與 Use parent
+  - 欄位依 Size charts 清單順序排列，等寬且不截字；Frame 欄固定可左右捲動，捲動時加陰影
+  - 搜尋列與表頭捲動時固定在導覽列下方 24px（含 Frames 頁），表格右下角圓角修正
+  - 全站狀態提示統一為底部藍色膠囊，移除 Showing N of N
+  - Categories：卡片圖片區固定 16:9、選取時加藍色外框，新增灰階預設車圖
+
 ## 2026-12-10
 
 ### Commits

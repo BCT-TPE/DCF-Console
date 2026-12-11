@@ -165,5 +165,124 @@ form>.form-section.eq-img-first>.upload-tile{margin-top:0!important}
 #records .frame-tree-group>summary>.eq-gcols .ui-select{font-weight:400}
 #records .frame-tree-group>summary>.eq-gcols select{width:100%}
 /* "Not assigned" in the same grey as the geometry placeholders */
-#records select.eq-unset,#records .ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(--ink-faint,#8490a1)}
+select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(--ink-faint,#8490a1)}
 #records select.eq-unset option,#records select.eq-unset optgroup{color:var(--ink,#1c2533)}
+/* Assignment pages — layout fixes
+   1. frame rows: the name cell stays a table cell (display:flex pulled it out of the column, so it was narrower than its header) */
+.assignment-matrix th.frame-tree-item{display:table-cell;vertical-align:middle}
+.assignment-matrix th.frame-tree-item>.tree-line{display:inline-block;vertical-align:middle;margin-right:10px}
+.assignment-matrix th.frame-tree-item>.tree-indent{display:inline-block;vertical-align:middle;margin-right:10px}
+.assignment-matrix th.frame-tree-item>div{display:inline-flex;vertical-align:middle;max-width:calc(100% - 140px)}
+/* 2. Algorithm select: the wrapper took the select's own border / padding, so each select sat inside a second box */
+.ui-select-wrap.assignment-select{border:0;padding:0;background:none;min-height:0;border-radius:0}
+.ui-select-wrap.assignment-select .ui-select{width:100%}
+/* 3. parent-row selects: same weight as the frame rows */
+.assignment-select.group,.assignment-select.group .ui-select{font-weight:400}
+/* 4. "Show incomplete only" is a filter, not a stat card: right end of the row, sized to its label */
+.assignment-overview>.btn{grid-column:-2;justify-self:end;width:auto;white-space:nowrap}
+/* Size Chart matrix: the name column stays 330px; the chart columns (min 168px) share the remaining width */
+.assignment-matrix:not(.single) thead th:not(.tree-column){width:auto;max-width:none}
+/* Assignment pages (2026-12-11): the whole page scrolls (no inner scroll box); no info alert and no "N published" line;
+   a wider Frame column on desktop */
+.assignment-scroll{max-height:none!important;overflow-y:visible}
+.dcf-body:has(.assignment-board) .notice{display:none}
+.assignment-board-head{display:none!important}
+@media(min-width:1201px){.assignment-matrix .tree-column{width:400px;min-width:400px;max-width:400px}}
+/* Assignment pages: cell padding and header colour as the other tables (20px sides, header on --surface-muted) */
+.assignment-matrix th,.assignment-matrix td{padding:11px 20px}
+.assignment-matrix thead th{padding:12px 20px;background:var(--surface-muted,#f4f6f9)!important}
+.assignment-matrix .frame-tree-item,.assignment-matrix .frame-tree-item.level-4{padding-left:20px!important}
+/* chart header: the Published tag sizes to its text (it was a full-width block), full chart id */
+.assignment-matrix thead th .pill{display:inline-flex!important;align-items:center;width:auto;height:24px;line-height:1}
+.assignment-matrix thead th code{max-width:none}
+.assignment-cell.category-assignment>small{display:block;margin-top:6px;color:var(--ink-muted)}
+/* Size Chart matrix: chart name and Published tag on one line, id under it; parent rows: radio + count on one line */
+.assignment-matrix thead th.eq-chart-th>strong{display:inline!important;vertical-align:middle}
+.assignment-matrix thead th.eq-chart-th>.pill{margin-left:8px;vertical-align:middle}
+.assignment-matrix thead th.eq-chart-th>code{margin:6px 0 0}
+.assignment-cell .eq-gcell{display:inline-flex;align-items:center;gap:12px}
+.assignment-cell .eq-gcell .matrix-check{width:auto}
+.assignment-cell .eq-count{font-size:13px;color:var(--ink-muted)}
+/* Assignment pages as a Frames-style list (no App visibility column). Columns start at --eqa-x and share the rest of the row. */
+.eqa-records{--eqa-x:600px}
+.eqa-records>.eqa-head{position:relative;height:38px;display:flex;align-items:center;padding:0 24px;background:var(--surface-muted);border-bottom:1px solid var(--line-divider);font-size:var(--text-sm);font-weight:600;color:var(--ink-body)}
+.eqa-records .eqa-th-name{position:absolute;left:171px;top:50%;translate:0 -50%}
+.eqa-records .frame-tree-group>summary,.eqa-records .frame-tree-leaf{position:relative}
+.eqa-records .eqa-cols{position:absolute;top:0;bottom:0;left:var(--eqa-x);right:24px;display:grid;grid-template-columns:repeat(var(--eqa-n,1),minmax(0,1fr));column-gap:24px;align-items:center;pointer-events:none}
+.eqa-records .eqa-cols{display:block;overflow:hidden}
+.eqa-records .eqa-track{position:absolute;top:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(var(--eqa-n,1),var(--eqa-cw,240px));column-gap:24px;align-items:center;transform:translateX(calc(-1 * var(--eqa-sx,0px)));pointer-events:none}
+.eqa-records .eqa-track>*{pointer-events:auto;justify-self:start;min-width:0}
+.eqa-records .eqa-th{white-space:nowrap;width:max-content}
+.eqa-records .eqa-th .pill{margin-left:6px;height:22px;display:inline-flex;align-items:center;vertical-align:middle;font-weight:600}
+#records.eqa-records .frame-tree-leaf{grid-template-columns:84px minmax(0,1fr)!important;padding-left:171px!important;cursor:default}
+#records.eqa-records .frame-tree-leaf:hover{background:transparent}
+.eqa-records .eqa-cell{display:inline-flex;align-items:center;gap:12px}
+.eqa-records .eqa-cell .matrix-check{width:auto}
+.eqa-records .eqa-cell select,.eqa-records .eqa-cell .ui-select-wrap{width:240px;max-width:240px}
+.eqa-records summary .eqa-cols .ui-select{font-weight:400}
+.eqa-records summary .eqa-cols svg{transform:translateY(-50%)!important;transition:none}
+.eqa-records .eqa-cols .matrix-check svg{transform:none!important}
+#records.eqa-records .frame-tree-leaf .frame-link{cursor:default}
+/* assignment pages: numbers beside the search instead of the big cards; line above the grey header; counts like the grey sub-lines */
+.dcf-body:has(.eqa) .assignment-overview{display:none!important}
+.eqa .toolbar{display:flex;align-items:center;gap:12px}
+.eqa .eqa-stats{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-muted);white-space:nowrap}
+.eqa .eqa-stats strong{color:var(--ink);font-weight:600}
+.eqa .eqa-stats .eqa-warn strong{color:var(--warning-ink,#b25e09)}
+.eqa .toolbar-actions{margin-left:auto}
+.eqa-records>.eqa-head{border-top:1px solid var(--line-divider)}
+.eqa-records .eq-count{font-size:13px;font-weight:400;color:var(--ink-muted)}
+.eqa-records .eqa-cell .matrix-check span{font-size:13px;font-weight:400;color:var(--ink)}
+/* Toast: same as the rest of the site (blue pill, bottom centre), replacing Equipment's white card at the top */
+#toast{top:auto!important;bottom:28px!important;padding:12px 24px!important;border:0!important;border-radius:999px!important;background:#005eb8!important;color:#fff!important;box-shadow:0 10px 36px rgba(30,70,120,.07)!important;font-size:14px!important;font-weight:400!important;line-height:22px!important;max-width:90vw!important}
+/* frame name stops before the first assignment column at any width; smaller indent on narrow windows */
+#records.eqa-records{--eqa-l:171px}
+#records.eqa-records .frame-tree-leaf{padding-left:var(--eqa-l)!important;padding-right:calc(100% - var(--eqa-x) + 48px)!important}
+#records.eqa-records .eqa-th-name{left:var(--eqa-l)}
+@media(max-width:1200px){#records.eqa-records{--eqa-l:72px;--eqa-x:480px}}
+/* sticky search bar + column header (clip keeps the rounded card without making it a scroll box) */
+/* pinned 16px below the site header; while pinned the bar gets the card's rounded top and the gap above it is covered with the page colour */
+.card.eqa,.card.eq-stick{overflow:clip;overflow-clip-margin:48px}
+.eqa>.toolbar,.eq-stick>.toolbar{position:sticky;top:calc(var(--eqa-top,56px) + 24px);z-index:6;background:transparent}
+.eqa>.toolbar::after,.eq-stick>.toolbar::after{content:'';position:absolute;inset:0;z-index:-1;background:var(--surface,#fff);border-radius:15px 15px 0 0}
+.eqa>.toolbar.eqa-stuck::after,.eq-stick>.toolbar.eqa-stuck::after{border-radius:16px 16px 0 0;box-shadow:0 0 0 1px var(--line-divider,#e1e6ef)}
+.eqa>.toolbar.eqa-stuck::before,.eq-stick>.toolbar.eqa-stuck::before{content:'';position:absolute;left:-48px;right:-48px;bottom:calc(100% - 17px);height:42px;z-index:-2;background:var(--surface-page,#f2f6fb)}
+.eqa .table-foot{border-radius:0 0 15px 15px}
+.eqa-records>.eqa-head,.eq-stick #records>.frame-thead{position:sticky;top:calc(var(--eqa-top,56px) + 24px + var(--eqa-tb,77px));z-index:5}
+/* sideways scrollbar for the chart columns, pinned to the bottom of the window while the list is on screen */
+.eqa-records .eqa-hbar{position:sticky;bottom:0;z-index:4;margin-left:var(--eqa-x);margin-right:24px;overflow-x:auto;overflow-y:hidden;height:14px;background:var(--surface,#fff)}
+.eqa-records .eqa-hbar>div{height:1px}
+.eqa-records .eqa-hbar[hidden]{display:none}
+/* divider between the fixed Frame column and the sliding chart columns (charts slide under it); the pinned bar's page-colour cover must not widen the page */
+.eqa-records .eqa-cols{left:calc(var(--eqa-x) - 24px);border-left:1px solid var(--line-divider,#e1e6ef)}
+.eqa-records .eqa-track{left:24px}
+.dcf-body:has(.eqa),.dcf-body:has(.eq-stick){overflow-x:clip}
+/* chart header: version as a white tag (only published charts are listed, so no "Published" word); "Frame" starts at the left edge like the rows */
+.eqa-records .eqa-th .pill.eqa-ver{background:var(--surface,#fff);border:1px solid var(--line-divider,#e1e6ef);color:var(--ink-body,#344258);padding:0 8px;font-weight:500}
+#records.eqa-records .eqa-th-name{left:24px}
+/* soft shadow on the Frame column's edge once the charts are scrolled sideways */
+.eqa-records .eqa-cols::before{content:'';position:absolute;top:0;bottom:0;left:0;width:14px;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(16,24,42,.08),rgba(16,24,42,0));opacity:0;transition:opacity .15s}
+.eqa-records.eqa-scrolled .eqa-cols::before{opacity:1}
+/* chart columns run to the card's edge (the 24px end space is part of the scroll range, not a clipping margin) */
+.eqa-records .eqa-cols{right:0}
+.eqa-records .eqa-hbar{margin-right:0}
+/* list footers ("Showing N of N …") removed site-wide */
+.table-foot{display:none!important}
+.eqa .eqa-stats{margin-left:8px}
+/* the card lets the pinned bar's cover reach past its edge, so the list itself rounds and clips its bottom corners (clip keeps the sticky header working) */
+#records.eqa-records,.eq-stick #records{overflow:clip;border-radius:0 0 15px 15px}
+/* frame names keep 24px clear of the divider; Frame column 600px (480px under 1200px) */
+/* Categories: no frame line around the card picture; the open category's card gets a brand border (same colours otherwise) */
+#records article.card .category-cover{border:0!important}
+#records article.card.eq-sel{border-color:var(--brand,#005eb8)!important;box-shadow:0 0 0 1px var(--brand,#005eb8),var(--shadow-card,0 10px 36px rgba(30,70,120,.07))!important}
+/* category photo stays inside its 165px picture area; the selected card keeps its white background (only the border changes) */
+#records article.card .category-cover{overflow:hidden;min-height:0}
+#records article.card .category-cover img{height:100%!important;max-height:100%;min-height:0;width:100%;object-fit:contain}
+#records article.card.eq-sel,#records article.card.eq-sel .category-info,#records article.card.eq-sel .category-cover{background:var(--surface,#fff)!important}
+/* category picture area: fixed 16:9 */
+#records article.card .category-cover{height:auto!important;aspect-ratio:16/9}
+#records article.card .category-cover svg{max-width:100%;max-height:100%}
+#records article.card .category-cover img{padding:20px;box-sizing:border-box}
+/* categories with no photo: show the illustrated placeholder instead of the plain line bike */
+#records article.card .category-cover:has(>svg){background:var(--surface,#fff) url(assets/category-placeholder.svg?v=3) center/contain no-repeat!important;background-origin:content-box!important;padding:20px;box-sizing:border-box}
+#records article.card .category-cover>svg{display:none}

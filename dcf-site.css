@@ -3,3 +3,5 @@
 .dcf-on #app .app-frame{min-height:0}
 .dcf-on #app .shell,.dcf-on #app .content{display:none}
 #dcf-host[hidden]{display:none}
+/* list footers ("Showing N of N …") removed site-wide */
+.table-foot{display:none!important}

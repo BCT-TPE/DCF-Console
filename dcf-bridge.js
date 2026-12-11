@@ -8,9 +8,13 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','ui-skeleton.js'];
-  const VERSION='70';
+  const VERSION='110';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
-  const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language']);
+  const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
+    /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
+    'algorithm-studio-v2','size-chart-assignments-v1','size-recommendation-charts-v2']);
+  /* (2026-12-11) earlier the DCF pages kept their own "dcf:" copy of these; the site's copy is the one used for fittings */
+  for(const k of ['algorithm-studio-v2','size-chart-assignments-v1','size-recommendation-charts-v2'])localStorage.removeItem('dcf:'+k);
   const routeOf=()=>location.hash.slice(1).split('/')[0];
   const isDcf=r=>DCF_PAGES.has(r);
 
@@ -50,11 +54,15 @@
   const winAdd=(type,fn,opt)=>{if(type==='hashchange'){const f=e=>{if(isDcf(routeOf()))fn(e)};return window.addEventListener(type,f,opt)}return window.addEventListener(type,fn,opt)};
   const win=new Proxy(window,{get(t,k){if(k==='addEventListener')return winAdd;if(k==='document')return doc;if(k==='localStorage')return store;const v=Reflect.get(t,k);return typeof v==='function'&&!/^[A-Z]/.test(String(k))?v.bind(t):v}});
 
-  let api=null,ready=null;
+  let api=null,ready=null,eqHookInit=null;
   function load(){
     if(ready)return ready;
     ready=Promise.all(FILES.map(f=>fetch(`dcf/${f}?v=${VERSION}`).then(r=>r.text()))).then(parts=>{
       const code=parts.join('\n;\n')+`
+var eqHook=null;
+;/* (2026-12-11) both assignment pages draw a Frames-style list from the bridge (eqHook.board) */
+;(function(){var baseBoard=assignmentMatrixBoard;assignmentMatrixBoard=function(algorithms){if(!eqHook||!eqHook.board)return baseBoard(algorithms);try{return eqHook.board('algo',{frames:db.frames,categories:db.categories,icon:icon,bikeSvg:bikeSvg,algorithms:algorithms})}catch(e){console.warn(e);return baseBoard(algorithms)}}})();
+;(function(){var basePage=sizeChartAssignmentsPage;sizeChartAssignmentsPage=function(){var h=basePage();if(!eqHook||!eqHook.board)return h;try{var i=h.indexOf('<section class="card assignment-board"');if(i<0)return h;var famOf=function(c){return c.family||c.id},famAt=function(c){var k=famOf(c);for(var i=0;i<sizeCharts.length;i++){if(famOf(sizeCharts[i])===k)return i}return 0};var pub=sizeCharts.filter(function(c){return c.status==='published'}).sort(function(a,b){return famAt(a)-famAt(b)});/* columns follow the Size charts list order (families by first appearance) */return h.slice(0,i)+eqHook.board('chart',{frames:db.frames,categories:db.categories,icon:icon,bikeSvg:bikeSvg,charts:pub})}catch(e){console.warn(e);return h}}})();
 ;/* demo data: every frame size without geometry gets a starter set of fields (once; saved with the frames) */
 try{if(!db.geoDemoSeed){const T={XXS:[495,368,74.5,70.5,500,95,960],XS:[510,373,74.5,71,515,110,970],S:[530,380,74,72,530,125,975],M:[550,385,73.5,72.5,545,145,985],ML:[565,390,73.5,73,560,160,990],L:[580,395,73,73,575,175,1000],XL:[600,405,73,73,590,195,1010]};
   const N=[['Stack','mm'],['Reach','mm'],['Seat Tube Angle','°'],['Head Tube Angle','°'],['Top Tube Length','mm'],['Head Tube Length','mm'],['Wheelbase','mm']];
@@ -95,19 +103,27 @@ var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingG
     return JSON.stringify(norm(geoDraft))!==JSON.stringify(norm(f.bikeGeometry))},
   setLang(l){if(languageMeta[l]&&appLanguage!==l){appLanguage=l;render()}},
   page:()=>page,
+  shared(){return {studio,sizeChartAssignments,sizeCharts,setMatrixAssignment,saveStudio,saveSizeChartAssignments}},
+  reloadShared(){try{const s=JSON.parse(localStorage.getItem('algorithm-studio-v2'));if(s&&s.algorithms&&s.algorithms.length)studio=s}catch(e){}
+    try{const a=JSON.parse(localStorage.getItem('size-chart-assignments-v1'));if(a)sizeChartAssignments=a}catch(e){}
+    try{const c=JSON.parse(localStorage.getItem('size-recommendation-charts-v2'));if(Array.isArray(c)&&c.length)sizeCharts.splice(0,sizeCharts.length,...c)}catch(e){}},
+  setHook(h){eqHook=h},
+  rerender(){if(page==='assignments')renderAssignmentInPlace();else render()},
   audit(){const open=auditIssues.filter(x=>x.status==='open');return {critical:open.filter(x=>x.severity==='critical').length,warning:open.filter(x=>x.severity==='warning').length,lastScan:fmtDateTime(auditSettings.lastScan)}}
 };`;
       // eslint-disable-next-line no-new-func
       api=new Function('document','window','localStorage','addEventListener','removeEventListener','self','globalThis',code)(doc,win,store,winAdd,window.removeEventListener.bind(window),win,win);
+      try{eqHookInit&&eqHookInit()}catch(e){console.warn(e)}
       return api});
     return ready}
 
+  let wasOnDcf=false;
   /* Our side: on a DCF route keep our header, hide our page body and show the DCF page under it */
   function sync(){
     const r=routeOf(),on=isDcf(r);
     document.body.classList.toggle('dcf-on',on);host.hidden=!on;
-    if(!on)return;
-    load().then(a=>{if(!isDcf(routeOf()))return;a.setLang(lang(localStorage.getItem('fitting-ui-language')||'en'));
+    if(!on){wasOnDcf=false;return}
+    load().then(a=>{if(!isDcf(routeOf()))return;if(!wasOnDcf){a.reloadShared();wasOnDcf=true}a.setLang(lang(localStorage.getItem('fitting-ui-language')||'en'));
       const sub=location.hash.slice(1);
       if(sub.startsWith('frames/')){if(a.page()!=='frames')a.show('frames');a.openFrame(decodeURIComponent(sub.slice(7)))}
       else a.show(r)})
@@ -125,7 +141,11 @@ var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingG
   addEventListener('hashchange',()=>{const r=routeOf();if(isDcf(r)&&typeof page!=='undefined'&&page!==r){page=r;baseRender()}sync()});
   /* coming back from Equipment: re-read the equipment data the DCF pages may have changed */
   let wasDcf=false;
-  addEventListener('hashchange',()=>{const on=isDcf(routeOf());if(wasDcf&&!on){try{const d=JSON.parse(localStorage.getItem('fitting-workspace-preview-v1'));if(d&&Array.isArray(d.frames))db=d}catch{}render()}wasDcf=on});
+  addEventListener('hashchange',()=>{const on=isDcf(routeOf());if(wasDcf&&!on){try{const d=JSON.parse(localStorage.getItem('fitting-workspace-preview-v1'));if(d&&Array.isArray(d.frames))db=d}catch{}
+    try{const s=JSON.parse(localStorage.getItem('algorithm-studio-v2'));if(s&&s.algorithms&&s.algorithms.length)studio=s}catch{}
+    try{const a=JSON.parse(localStorage.getItem('size-chart-assignments-v1'));if(a)sizeChartAssignments=a}catch{}
+    try{const c=JSON.parse(localStorage.getItem('size-recommendation-charts-v2'));if(Array.isArray(c)&&c.length)sizeCharts.splice(0,sizeCharts.length,...c)}catch{}
+    render()}wasDcf=on});
   wasDcf=isDcf(routeOf());
   if(isDcf(routeOf())&&typeof page!=='undefined'&&page!==routeOf()){page=routeOf()}
   /* (2026-12-08) Header: the audit banner becomes a notification bell next to the profile, and the language picker
@@ -172,16 +192,19 @@ var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingG
     if(tabs.compareDocumentPosition(head)&Node.DOCUMENT_POSITION_FOLLOWING)tabs.before(head);
     head.classList.add('eq-head');const h=head.querySelector('h1');const v=(localStorage.getItem('fitting-ui-language')||'en')==='en'?'Equipment':'器材';if(h&&h.textContent!==v)h.textContent=v};
   new MutationObserver(eqHead).observe(root,{childList:true,subtree:true});
+  /* the Equipment pages' own copy of assignments / algorithms / charts (the assignment pages show the same objects) */
+  const D0={studio:{assignments:[],algorithms:[]},sizeChartAssignments:{},sizeCharts:[],setMatrixAssignment(){},saveStudio(){},saveSizeChartAssignments(){}};
+  const D=()=>api&&api.shared?api.shared():D0;
   /* Frame list: the Type pill repeats the Bicycle / E-bike group, so it gives way to two columns —
      the assigned Size chart and Frame Configuration algorithm(s). Header labels line up with the first row's cells. */
   const eqText=(en,zh)=>(localStorage.getItem('fitting-ui-language')||'en')==='en'?en:zh;
   const eqEsc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  const eqChart=id=>{try{const cid=sizeChartAssignments[id];const c=cid&&sizeCharts.find(x=>x.id===cid);return c?c.name:''}catch{return ''}};
-  const eqAlgos=id=>{try{return studio.assignments.filter(x=>x.frameId===id&&x.type==='config').map(x=>studio.algorithms.find(a=>a.id===x.algorithmId)?.name).filter(Boolean)}catch{return []}};
+  const eqChart=id=>{try{const cid=D().sizeChartAssignments[id];const c=cid&&D().sizeCharts.find(x=>x.id===cid);return c?c.name:''}catch{return ''}};
+  const eqAlgos=id=>{try{return D().studio.assignments.filter(x=>x.frameId===id&&x.type==='config').map(x=>D().studio.algorithms.find(a=>a.id===x.algorithmId)?.name).filter(Boolean)}catch{return []}};
   /* each cell is a select: changing it updates the assignment right here (same rules as the assignment pages) */
   const eqOpt=(v,label,cur)=>`<option value="${eqEsc(v)}"${String(v)===String(cur||'')?' selected':''}>${eqEsc(label)}</option>`;
-  const eqChartOpts=(id,f)=>{const up=f&&!gaOwn('chart',id)?gaUp('chart',f):null,cur=up?'__inherit':sizeChartAssignments[id]||'',pub=sizeCharts.filter(c=>c.status==='published'),extra=cur&&!pub.some(c=>c.id===cur)?sizeCharts.filter(c=>c.id===cur):[];const up2=f&&gaUp('chart',f);return {cur,html:gaInheritOpt('chart',up2)+eqOpt('',eqText('Not assigned','尚未指派'),cur)+[...pub,...extra].map(c=>eqOpt(c.id,c.name,cur)).join('')+(up2?'</optgroup>':'')}};
-  const eqAlgoOpts=(id,f)=>{const list=studio.assignments.filter(x=>x.frameId===id&&x.type==='config'),up=f&&!gaOwn('algo',id)?gaUp('algo',f):null,cur=up?'__inherit':(list.find(x=>x.isDefault)||list[0])?.algorithmId||'',avail=studio.algorithms.filter(a=>a.type==='config'&&a.versions.some(v=>v.status==='published'));const up2=f&&gaUp('algo',f);return {cur,html:gaInheritOpt('algo',up2)+eqOpt('',eqText('Not assigned','尚未指派'),cur)+avail.map(a=>eqOpt(a.id,a.name,cur)).join('')+(up2?'</optgroup>':'')}};
+  const eqChartOpts=(id,f)=>{const up=f&&!gaOwn('chart',id)?gaUp('chart',f):null,cur=up?'__inherit':D().sizeChartAssignments[id]||'',pub=D().sizeCharts.filter(c=>c.status==='published'),extra=cur&&!pub.some(c=>c.id===cur)?D().sizeCharts.filter(c=>c.id===cur):[];const up2=f&&gaUp('chart',f);return {cur,html:gaInheritOpt('chart',up2)+eqOpt('',eqText('Not assigned','尚未指派'),cur)+[...pub,...extra].map(c=>eqOpt(c.id,c.name,cur)).join('')+(up2?'</optgroup>':'')}};
+  const eqAlgoOpts=(id,f)=>{const list=D().studio.assignments.filter(x=>x.frameId===id&&x.type==='config'),up=f&&!gaOwn('algo',id)?gaUp('algo',f):null,cur=up?'__inherit':(list.find(x=>x.isDefault)||list[0])?.algorithmId||'',avail=D().studio.algorithms.filter(a=>a.type==='config'&&a.versions.some(v=>v.status==='published'));const up2=f&&gaUp('algo',f);return {cur,html:gaInheritOpt('algo',up2)+eqOpt('',eqText('Not assigned','尚未指派'),cur)+avail.map(a=>eqOpt(a.id,a.name,cur)).join('')+(up2?'</optgroup>':'')}};
   /* Parent rows (Year > Brand > Bicycle/E-bike > Category) also take a Size chart and Algorithm.
      A parent value applies to every frame below it; the nearest parent wins; a frame's own choice wins over any parent.
      The effective value is written onto each frame, so the fitting logic keeps reading the per-frame assignment. */
@@ -193,23 +216,111 @@ var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingG
   const gaKey=(f,d)=>gaPath(f).slice(0,d).join('/');
   const gaUp=(k,f,below=5)=>{for(let d=below-1;d>=1;d--){const key=gaKey(f,d),v=GA[k][key];if(v)return {v,key}}return null};
   const gaOwn=(k,id)=>GA.own[k].includes(id);
-  const gaName=(k,v)=>k==='chart'?(sizeCharts.find(c=>c.id===v)||{}).name||v:(studio.algorithms.find(a=>a.id===v)||{}).name||v;
-  const eqSetChart=(id,v)=>{if((sizeChartAssignments[id]||'')!==v)sizeChartAssignments[id]=v};
-  const eqSetAlgo=(id,v)=>{const list=studio.assignments.filter(x=>x.frameId===id&&x.type==='config');
+  const gaName=(k,v)=>k==='chart'?(D().sizeCharts.find(c=>c.id===v)||{}).name||v:(D().studio.algorithms.find(a=>a.id===v)||{}).name||v;
+  const eqSetChart=(id,v)=>{if((D().sizeChartAssignments[id]||'')!==v)D().sizeChartAssignments[id]=v};
+  const eqSetAlgo=(id,v)=>{const list=D().studio.assignments.filter(x=>x.frameId===id&&x.type==='config');
     /* the chosen algorithm becomes the frame's default; others assigned on the Algorithm Assignment page stay assigned */
-    if(v&&!list.some(x=>x.algorithmId===v))setMatrixAssignment(id,v,true);
-    if(!v)for(const x of [...list])setMatrixAssignment(id,x.algorithmId,false);
-    else for(const x of studio.assignments)if(x.frameId===id&&x.type==='config')x.isDefault=x.algorithmId===v};
+    if(v&&!list.some(x=>x.algorithmId===v))D().setMatrixAssignment(id,v,true);
+    if(!v)for(const x of [...list])D().setMatrixAssignment(id,x.algorithmId,false);
+    else for(const x of D().studio.assignments)if(x.frameId===id&&x.type==='config')x.isDefault=x.algorithmId===v};
   const gaInheriting=(k,frames)=>new Set(frames.filter(f=>!gaOwn(k,f.id)&&gaUp(k,f)).map(f=>f.id));
   const gaApply=(k,frames,was)=>{for(const f of frames){if(gaOwn(k,f.id))continue;const up=gaUp(k,f),v=up?up.v:(was&&was.has(f.id)?'':null);if(v===null)continue;k==='chart'?eqSetChart(f.id,v):eqSetAlgo(f.id,v)}
-    k==='chart'?saveSizeChartAssignments():saveStudio()};
+    k==='chart'?D().saveSizeChartAssignments():D().saveStudio()};
   const gaInheritOpt=(k,up)=>up?`<optgroup label="${eqEsc(eqText('Inherited from parent','沿用上層'))}">${eqOpt('__inherit',gaName(k,up.v),'__inherit')}</optgroup><optgroup label="${eqEsc(eqText('Set for this frame','此車架自訂'))}">`:'';
+  const gaGroupOpts=(k,f,depth)=>{const key=gaKey(f,depth),cur=GA[k][key]||'',up=gaUp(k,f,depth),
+      first=up?`<optgroup label="${eqEsc(eqText('Inherited from parent','沿用上層'))}">${eqOpt('',gaName(k,up.v),cur)}</optgroup><optgroup label="${eqEsc(eqText('Set for this group','此層自訂'))}">`:eqOpt('',eqText('Not assigned','尚未指派'),cur),
+      list=k==='chart'?D().sizeCharts.filter(c=>c.status==='published').map(c=>eqOpt(c.id,c.name,cur)).join(''):D().studio.algorithms.filter(a=>a.type==='config'&&a.versions.some(v=>v.status==='published')).map(a=>eqOpt(a.id,a.name,cur)).join('');
+    return {key,unset:!up&&!cur,html:first+list+(up?'</optgroup>':'')}};
+  /* Assignment pages (2026-12-11): the same list as Frames — card, search, header bar, Year > Brand > Bicycle / E-bike > Category groups
+     and frame rows with the thumbnail — without App visibility. The columns are the published size charts (one radio per chart)
+     or the Frame Configuration algorithm (one select). Parent rows set the shared parent value; frames follow it unless they have their own. */
+  let eqaQ='',eqaYear='',eqaCat='',eqaStat='';
+  const board=(kind,o)=>{const fr=o.frames,chart=kind==='chart',k=chart?'chart':'algo';
+    /* columns: published size charts, or published Frame Configuration algorithms (both pages work the same way) */
+    const cols=chart?(o.charts||[]):(o.algorithms||[]).map(a=>({id:a.id,name:a.name,version:((a.versions||[]).filter(v=>v.status==='published').pop()||{}).label||''}));
+    const eff=chart?f=>D().sizeChartAssignments[f.id]||'':f=>{const l=D().studio.assignments.filter(x=>x.frameId===f.id&&x.type==='config');return ((l.find(x=>x.isDefault)||l[0])||{}).algorithmId||''};
+    const setA=chart?'data-ga-chart-set':'data-ga-algo-set',leafA=chart?'data-size-chart-frame':'data-algo-frame',resetA=chart?'data-ga-chart-reset':'data-ga-algo-reset';
+    const gcells=(list,depth)=>{const f=list[0],n=list.length,key=gaKey(f,depth),cur=GA[k][key]||'',up=gaUp(k,f,depth);
+      return cols.map(c=>{const on=cur===c.id,inh=!cur&&!!up&&up.v===c.id,m=list.filter(x=>eff(x)===c.id).length;
+        return `<span class="eqa-cell"><label class="matrix-check"><input type="radio" name="ga-${k}-${eqEsc(key)}" ${setA}="${eqEsc(key)}" data-col="${eqEsc(c.id)}" ${on||inh?'checked':''}><span>${on||inh?eqText('Assigned','已指派'):eqText('Assign all','全部指派')}</span></label><span class="eq-count">${m}/${n}</span></span>`}).join('')};
+    const lcells=f=>{const v=eff(f);return cols.map(c=>{const on=v===c.id;return `<span class="eqa-cell"><label class="matrix-check"><input type="radio" name="${k}-${eqEsc(f.id)}" ${leafA}="${eqEsc(f.id)}" value="${eqEsc(c.id)}" ${on?'checked':''}><span>${on?eqText('Assigned','已指派'):eqText('Assign','指派')}</span></label></span>`}).join('')};
+    const leaf=f=>{const reset=gaOwn(k,f.id)&&gaUp(k,f)?` · <button type="button" class="link-btn eq-ga-reset" ${resetA}="${eqEsc(f.id)}">${eqText('Use parent','改回沿用上層')}</button>`:'';
+      const img=f.imageURL?`<img src="${eqEsc(f.imageURL)}" alt="${eqEsc(f.name)}">`:o.bikeSvg(f.color);
+      return `<div class="frame-tree-leaf" data-eqa-row="${eqEsc(f.id)}" data-frame-row="${eqEsc(f.id)}" data-find="${eqEsc((f.name+' '+f.id+' '+f.brandName+' '+(f.familyName||'')).toLowerCase())}" data-year="${eqEsc(String(f.modelYear))}" data-cat="${eqEsc(f.categoryId)}"><div class="thumb">${img}</div><div class="frame-tree-copy"><span class="frame-link product-title">${eqEsc(f.name)}</span><span>${eqEsc(f.id)} · ${f.availableSizes.map(eqEsc).join(' / ')}${reset}</span></div><span class="eqa-cols"><span class="eqa-track">${lcells(f)}</span></span></div>`};
+    const grp=(label,list,depth,inner)=>`<details class="frame-tree-group level-${depth-1}" open><summary><span class="frame-tree-indent" style="--level:${depth-1}"></span>${o.icon('chevron',15)}<strong>${eqEsc(label)}</strong><span class="page-tab-count tree-count">${list.length}</span><span class="eqa-cols"><span class="eqa-track">${gcells(list,depth)}</span></span></summary><div class="frame-tree-children">${inner}</div></details>`;
+    let tree='';
+    for(const y of [...new Set(fr.map(f=>String(f.modelYear)))].sort().reverse()){const yf=fr.filter(f=>String(f.modelYear)===y);let bh='';
+      for(const b of [...new Set(yf.map(f=>f.brandName))].sort()){const bf=yf.filter(f=>f.brandName===b);let th='';
+        for(const [t,e] of [['Bicycle',false],['E-bike',true]]){const tf=bf.filter(f=>!!f.isEbike===e);if(!tf.length)continue;let ch='';
+          for(const c of o.categories.filter(c=>tf.some(f=>f.categoryId===c.id))){const cf=tf.filter(f=>f.categoryId===c.id);ch+=grp(c.name,cf,4,cf.map(leaf).join(''))}
+          th+=grp(t,tf,3,ch)}
+        bh+=grp(b,bf,2,th)}
+      tree+=grp(y,yf,1,bh)}
+    const heads=cols.map(c=>`<span class="eqa-th" title="${eqEsc(c.id)}">${eqEsc(c.name)}${c.version?` <span class="pill eqa-ver">${eqEsc(c.version)}</span>`:''}</span>`).join('');
+    const opt=(v,t,cur)=>`<option value="${eqEsc(v)}" ${v===cur?'selected':''}>${eqEsc(t)}</option>`;
+    const filters=`<select id="eqa-year" class="eqa-filter" aria-label="${eqEsc(eqText('Filter by year','篩選年份'))}">${opt('',eqText('All years','所有年份'),eqaYear)}${[...new Set(fr.map(f=>String(f.modelYear)))].sort().reverse().map(y=>opt(y,y,eqaYear)).join('')}</select>`
+      +`<select id="eqa-cat" class="eqa-filter" aria-label="${eqEsc(eqText('Filter by category','篩選分類'))}">${opt('',eqText('All categories','所有分類'),eqaCat)}${o.categories.filter(c=>fr.some(f=>f.categoryId===c.id)).map(c=>opt(c.id,c.name,eqaCat)).join('')}</select>`
+      +`<select id="eqa-stat" class="eqa-filter" aria-label="${eqEsc(eqText('Filter by assignment','篩選指派狀態'))}">${opt('',eqText('All status','所有狀態'),eqaStat)}${opt('on',eqText('Assigned','已指派'),eqaStat)}${opt('off',eqText('Not assigned','尚未指派'),eqaStat)}</select>`;
+    return `<section class="card assignment-board eqa"><div class="toolbar"><div class="search">${o.icon('search',18)}<input id="eqa-search" type="search" value="${eqEsc(eqaQ)}" placeholder="${eqEsc(eqText('Search frame name, brand, or ID…','搜尋車架名稱、品牌或 ID…'))}" aria-label="${eqEsc(eqText('Search frames','搜尋車架'))}"></div>${filters}</div><div id="records" class="eqa-records" style="--eqa-n:${Math.max(1,cols.length)}"><div class="eqa-head"><span class="eqa-th-name">${eqEsc(eqText('Frame','車架'))}</span><span class="eqa-cols"><span class="eqa-track">${heads}</span></span></div><div class="frame-catalog-tree">${tree}</div><div class="eqa-hbar" aria-hidden="true"><div></div></div></div></section>`};
+  /* search (and the Algorithm page's "Show incomplete only"): hide frames that do not match, then empty groups */
+  const eqaFilter=()=>{const rec=root.querySelector('.eqa-records');if(!rec)return;const q=eqaQ.trim().toLowerCase();let n=0,all=0;
+    rec.querySelectorAll('.frame-tree-leaf').forEach(l=>{all++;let ok=(!q||l.dataset.find.includes(q))&&(!eqaYear||l.dataset.year===eqaYear)&&(!eqaCat||l.dataset.cat===eqaCat);if(ok&&eqaStat){const on=!!l.querySelector('.eqa-cell input:checked');ok=eqaStat==='on'?on:!on}if(l.hidden!==!ok)l.hidden=!ok;if(ok)n++});
+    [...rec.querySelectorAll('details.frame-tree-group')].reverse().forEach(d=>{const show=!!d.querySelector('.frame-tree-leaf:not([hidden])');if(d.hidden!==!show)d.hidden=!show});
+    const ft=rec.querySelector('.eqa-foot'),t=eqText(`Showing ${n} of ${all} frames`,`顯示 ${n} 筆，共 ${all} 筆資料`);if(ft&&ft.textContent!==t)ft.textContent=t;
+    let em=rec.querySelector('.eqa-empty');if(!n&&!em){rec.querySelector('.frame-catalog-tree').insertAdjacentHTML('afterend',`<div class="empty eqa-empty"><h3>${eqEsc(eqText('No matching frames','沒有符合的車架'))}</h3><p>${eqEsc(eqText('Try another name, brand, ID, or filter.','換個名稱、品牌、ID 或篩選條件再試試。'))}</p></div>`)}else if(n&&em)em.remove()};
+  new MutationObserver(eqaFilter).observe(root,{childList:true,subtree:true});
+  /* the summary numbers sit quietly beside the search (not as big cards above); "Show incomplete only" moves to the toolbar's right */
+  const eqaStats=()=>{let mc0=null;const tb=root.querySelector('.eqa .toolbar'),ov=root.querySelector('.assignment-overview');if(!tb||!ov)return;
+    const n=[...ov.querySelectorAll(':scope>div')].map(d=>({v:(d.querySelector('strong')||{}).textContent||'',t:(d.querySelector('span')||{}).textContent||''}));
+    const html=n.map((x,i)=>`<span class="${i&&x.v!=='0'?'eqa-warn':''}"><strong>${eqEsc(x.v)}</strong> ${eqEsc(x.t)}</span>`).join('<span class="eqa-dot">·</span>');
+    let st=tb.querySelector('.eqa-stats');const lastF=[...tb.querySelectorAll('.eqa-filter')].map(x=>x.closest('.ui-select-wrap')||x).pop()||tb.querySelector('.search');if(!st){st=document.createElement('div');st.className='eqa-stats'}if(lastF.nextElementSibling!==st)lastF.after(st);if(st.innerHTML!==html)st.innerHTML=html;
+    const b=null,mc=root.querySelector('.page-head [data-nav="sizeCharts"], header [data-nav="sizeCharts"]')||[...root.querySelectorAll('[data-nav="sizeCharts"]')].find(x=>!tb.contains(x));
+    /* the page's "Manage charts" button moves down into the list toolbar as the blue primary action */
+    if(!mc&&routeOf()==='assignments'&&!tb.querySelector('[data-nav="algorithms"]')){const n=document.createElement('button');n.type='button';n.className='btn primary';n.dataset.nav='algorithms';n.textContent=eqText('Manage algorithms','管理演算法');n.onclick=()=>{location.hash='#algorithms'};mc0=n}
+    if(b||mc||mc0){let act=tb.querySelector('.toolbar-actions');if(!act){act=document.createElement('div');act.className='toolbar-actions';tb.append(act)}if(b)act.replaceChildren(b);if(mc){mc.classList.add('primary');act.replaceChildren(mc)}if(mc0)act.replaceChildren(mc0)}};
+  new MutationObserver(eqaStats).observe(root,{childList:true,subtree:true,characterData:true});
+  /* search bar and column header stay pinned under the site header while the list scrolls */
+  const eqaStick=()=>{const fc=routeOf()==='frames'&&root.querySelector('#records')?.closest('.card');if(fc&&!fc.classList.contains('eq-stick'))fc.classList.add('eq-stick');/* the Frames list pins its search bar and header the same way */
+    const card=root.querySelector('.eqa')||fc,tb=card&&card.querySelector(':scope>.toolbar');if(!tb)return;const gh=document.querySelector('.global-header'),h=gh&&getComputedStyle(gh).position==='sticky'?Math.round(gh.getBoundingClientRect().height):0,t=Math.round(tb.getBoundingClientRect().height);
+    if(card.style.getPropertyValue('--eqa-top')!==h+'px')card.style.setProperty('--eqa-top',h+'px');if(card.style.getPropertyValue('--eqa-tb')!==t+'px')card.style.setProperty('--eqa-tb',t+'px');tb.classList.toggle('eqa-stuck',card.getBoundingClientRect().top<h+24)};
+  new MutationObserver(eqaStick).observe(root,{childList:true,subtree:true});addEventListener('resize',eqaStick);addEventListener('scroll',eqaStick,{passive:true});
+  /* chart columns: one width for all (at least 240px and never narrower than a chart name), filling the row when they fit;
+     when they do not, the frame column stays put and the charts slide sideways (scrollbar under the list, trackpad / shift+wheel) */
+  const eqaLayout=()=>{const rec=root.querySelector('.eqa-records'),win=rec&&rec.querySelector('.eqa-head .eqa-cols'),bar=rec&&rec.querySelector('.eqa-hbar');if(!win||!bar)return;
+    const n=+getComputedStyle(rec).getPropertyValue('--eqa-n')||1,G=24,W=win.clientWidth-48,lab=Math.max(0,...[...rec.querySelectorAll('.eqa-head .eqa-th')].map(t=>t.scrollWidth));
+    const cw=Math.floor(Math.max(240,lab+8,(W-G*(n-1))/n)),tw=n*cw+G*(n-1);
+    if(rec.style.getPropertyValue('--eqa-cw')!==cw+'px')rec.style.setProperty('--eqa-cw',cw+'px');
+    const inner=bar.firstElementChild;if(inner.style.width!==tw+24+'px')inner.style.width=tw+24+'px';const over=tw>W+1;if(bar.hidden===over)bar.hidden=!over;
+    if(!over&&bar.scrollLeft)bar.scrollLeft=0;eqaSx(rec,bar)};
+  const eqaSx=(rec,bar)=>{const v=Math.round(bar.scrollLeft)+'px';if(rec.style.getPropertyValue('--eqa-sx')!==v)rec.style.setProperty('--eqa-sx',v);rec.classList.toggle('eqa-scrolled',bar.scrollLeft>0)};
+  new MutationObserver(eqaLayout).observe(root,{childList:true,subtree:true});addEventListener('resize',eqaLayout);
+  root.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('eqa-hbar'))eqaSx(e.target.closest('.eqa-records'),e.target)},true);
+  root.addEventListener('wheel',e=>{const rec=e.target.closest&&e.target.closest('.eqa-records'),bar=rec&&rec.querySelector('.eqa-hbar');if(!bar||bar.hidden)return;
+    const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.shiftKey?e.deltaY:0;if(!dx)return;e.preventDefault();bar.scrollLeft+=dx},{passive:false});
+  root.addEventListener('input',e=>{if(e.target.id==='eqa-search'){eqaQ=e.target.value;eqaFilter()}});
+  root.addEventListener('change',e=>{const id=e.target.id;if(id==='eqa-year')eqaYear=e.target.value;else if(id==='eqa-cat')eqaCat=e.target.value;else if(id==='eqa-stat')eqaStat=e.target.value;else return;eqaFilter()});
+  /* selects and radios inside a group row must not open / close the group */
+  root.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.eqa-records summary .eqa-cols')&&e.target.closest('select,.ui-select'))e.preventDefault()});
+  root.addEventListener('click',e=>{if(!e.target.closest)return;
+    const lb=e.target.closest('label'),pick=sel=>e.target.closest(sel)||(lb&&lb.querySelector(sel));
+    /* parent row: choose a column for the whole group (again = clear it) */
+    const set=pick('[data-ga-chart-set],[data-ga-algo-set]');
+    if(set){e.preventDefault();const k=set.hasAttribute('data-ga-chart-set')?'chart':'algo',key=set.getAttribute('data-ga-'+k+'-set'),v=set.dataset.col,fr=gaFrames(),was=gaInheriting(k,fr);if(GA[k][key]===v)delete GA[k][key];else GA[k][key]=v;gaSave();gaApply(k,fr,was);api&&api.rerender();return}
+    /* frame row on the Algorithm page (the Size Chart radios go through DCF's own handler): same rule — the parent's value again means "follow the parent" */
+    const al=pick('[data-algo-frame]');
+    if(al){e.preventDefault();const id=al.dataset.algoFrame,v=al.value,f=gaFrames().find(x=>x.id===id),up=f&&gaUp('algo',f);GA.own.algo=GA.own.algo.filter(x=>x!==id);if(!(up&&up.v===v))GA.own.algo.push(id);gaSave();eqSetAlgo(id,v);D().saveStudio();api&&api.rerender();return}
+    const rs=pick('[data-ga-chart-reset],[data-ga-algo-reset]');
+    if(rs){const k=rs.hasAttribute('data-ga-chart-reset')?'chart':'algo',id=rs.getAttribute('data-ga-'+k+'-reset');GA.own[k]=GA.own[k].filter(x=>x!==id);gaSave();gaApply(k,gaFrames().filter(f=>f.id===id));api&&api.rerender();return}
+    const tg=e.target.closest('[data-eq-tree]');
+    if(tg){const path=tg.dataset.eqTree,open=tg.getAttribute('aria-expanded')==='true';tg.setAttribute('aria-expanded',String(!open));tg.classList.toggle('collapsed',open);
+      root.querySelectorAll('tr[data-tree-path]').forEach(r=>{if(r.dataset.treePath.startsWith(path+'/'))r.hidden=open})}});
+  eqHookInit=()=>api.setHook({board});if(api)eqHookInit();
   const gaGroupHtml=(f,depth)=>{const key=gaKey(f,depth),cell=k=>{const cur=GA[k][key]||'',up=gaUp(k,f,depth),
       first=up?`<optgroup label="${eqEsc(eqText('Inherited from parent','沿用上層'))}">${eqOpt('',gaName(k,up.v),cur)}</optgroup><optgroup label="${eqEsc(eqText('Set for this group','此層自訂'))}">`:eqOpt('',eqText('Not assigned','尚未指派'),cur),
-      list=k==='chart'?sizeCharts.filter(c=>c.status==='published').map(c=>eqOpt(c.id,c.name,cur)).join(''):studio.algorithms.filter(a=>a.type==='config'&&a.versions.some(v=>v.status==='published')).map(a=>eqOpt(a.id,a.name,cur)).join('');
+      list=k==='chart'?D().sizeCharts.filter(c=>c.status==='published').map(c=>eqOpt(c.id,c.name,cur)).join(''):D().studio.algorithms.filter(a=>a.type==='config'&&a.versions.some(v=>v.status==='published')).map(a=>eqOpt(a.id,a.name,cur)).join('');
       return `<span class="eq-col eq-${k==='chart'?'chart':'algo'}"><select class="${!up&&!cur?'eq-unset':''}" data-ga-${k}="${eqEsc(key)}" aria-label="${eqEsc(eqText(k==='chart'?'Size chart for every frame in this group':'Algorithm for every frame in this group',k==='chart'?'套用到此層全部車架的尺寸表':'套用到此層全部車架的 Algorithm'))}">${first}${list}${up?'</optgroup>':''}</select></span>`};
     return `<span class="eq-gcols">${cell('chart')}${cell('algo')}</span>`};
-  const eqCols=()=>{const tree=root.querySelector('#records .frame-catalog-tree');if(!tree)return;
+  const eqCols=()=>{if(routeOf()!=='frames')return;const tree=root.querySelector('#records .frame-catalog-tree');if(!tree)return;
     const fr=gaFrames(),byId=Object.fromEntries(fr.map(f=>[f.id,f]));
     tree.querySelectorAll('.frame-tree-leaf').forEach(leaf=>{const id=leaf.dataset.row;let ch,al;try{ch=eqChartOpts(id,byId[id]);al=eqAlgoOpts(id,byId[id])}catch{return}const key=ch.html+'|'+al.html;
       if(leaf.dataset.eq===key&&leaf.querySelector(':scope>.eq-cols'))return;leaf.dataset.eq=key;leaf.querySelector(':scope>.eq-cols')?.remove();
@@ -242,11 +353,19 @@ var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingG
     if(leafK){const id=leafK==='chart'?el.dataset.eqChart:el.dataset.eqAlgo,own=GA.own[leafK].filter(x=>x!==id);
       /* "Inherited" hands the frame back to its parent; any other choice is the frame's own and wins over the parent */
       if(el.value==='__inherit'){GA.own[leafK]=own;gaSave();gaApply(leafK,gaFrames().filter(f=>f.id===id))}
-      else{GA.own[leafK]=[...own,id];gaSave();leafK==='chart'?(eqSetChart(id,el.value),saveSizeChartAssignments()):(eqSetAlgo(id,el.value),saveStudio())}
+      else{GA.own[leafK]=[...own,id];gaSave();leafK==='chart'?(eqSetChart(id,el.value),D().saveSizeChartAssignments()):(eqSetAlgo(id,el.value),D().saveStudio())}
       eqCols()}
     const gk=el.matches('[data-ga-chart]')?'chart':el.matches('[data-ga-algo]')?'algo':null;
     if(gk){const key=gk==='chart'?el.dataset.gaChart:el.dataset.gaAlgo,fr=gaFrames(),was=gaInheriting(gk,fr);
-      if(el.value)GA[gk][key]=el.value;else delete GA[gk][key];gaSave();gaApply(gk,fr,was);eqCols()}});
+      if(el.value)GA[gk][key]=el.value;else delete GA[gk][key];gaSave();gaApply(gk,fr,was);eqCols();if(routeOf()!=='frames'&&api)api.rerender()}});
+  /* assignment pages: a frame chosen there is the frame's own choice; "Inherited" hands it back to its parent */
+  root.addEventListener('change',e=>{const el=e.target;if(!el.matches)return;
+    if(el.matches('[data-assign-frame]')){const id=el.dataset.assignFrame,own=GA.own.algo.filter(x=>x!==id);
+      if(el.value==='__inherit'){e.stopImmediatePropagation();GA.own.algo=own;gaSave();gaApply('algo',gaFrames().filter(f=>f.id===id));api&&api.rerender()}
+      else{GA.own.algo=[...own,id];gaSave()}}
+    if(el.matches('[data-size-chart-frame]')){const id=el.dataset.sizeChartFrame,f=gaFrames().find(x=>x.id===id),up=f&&gaUp('chart',f);GA.own.chart=GA.own.chart.filter(x=>x!==id);if(!(up&&up.v===el.value))GA.own.chart.push(id);gaSave()}},true);
+  root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-size-chart-batch]');if(!b)return;
+    const ids=gaFrames().filter(f=>f.categoryId===b.dataset.sizeChartBatch).map(f=>f.id);GA.own.chart=[...new Set([...GA.own.chart,...ids])];gaSave()},true);
   /* Pedals / Saddles: same row layout as Frames — visibility checkbox, 84×52 product image, then the name (brand + model)
      with "● Visible · ID (· year)" underneath. The ID / Brand / Type / Year columns fold into that block. */
   const eqItems=()=>{const r=routeOf();if(r!=='pedals'&&r!=='saddles')return;const table=root.querySelector('#records table');if(!table)return;
@@ -266,8 +385,9 @@ var __eqPendingGeo=null;(function(){var _sv=save;save=function(){if(__eqPendingG
     if(api&&api.preview)api.preview(url)};
   new MutationObserver(itemImg).observe(root,{childList:true,subtree:true});
   /* Pedals / Saddles: the row being edited is marked on the whole row (like a frame row), not on the checkbox cell */
-  const itemSel=()=>{const t=root.querySelector('#records table.eq-flat');if(!t)return;const b=root.querySelector('.drawer-head .badge-label'),id=b?b.textContent.trim():'';
-    t.querySelectorAll('tbody tr[data-row]').forEach(tr=>{const on=!!id&&tr.dataset.row===id;if(tr.classList.contains('eq-sel')!==on)tr.classList.toggle('eq-sel',on)})};
+  /* the open item is marked in the list: table rows (Pedals / Saddles) and category cards */
+  const itemSel=()=>{const t=root.querySelector('#records table.eq-flat'),cards=routeOf()==='categories'?root.querySelectorAll('#records article.card[data-row]'):[];if(!t&&!cards.length)return;const b=root.querySelector('.drawer-head .badge-label'),id=b?b.textContent.trim():'';
+    [...(t?t.querySelectorAll('tbody tr[data-row]'):[]),...cards].forEach(tr=>{const on=!!id&&tr.dataset.row===id;if(tr.classList.contains('eq-sel')!==on)tr.classList.toggle('eq-sel',on)})};
   new MutationObserver(itemSel).observe(root,{childList:true,subtree:true});
   /* row click / Enter on a pedal or saddle opens the preview instead of the edit panel (the checkbox keeps its own job) */
   const itemRow=e=>{const r=routeOf();if(!['pedals','saddles','categories'].includes(r)||!api||!api.openItem||!e.target.closest)return null;if(e.target.closest('input,label,button,a,select,.vis-row'))return null;return e.target.closest(r==='categories'?'#records .card[data-row]':'#records table.eq-flat tbody tr[data-row]')};
