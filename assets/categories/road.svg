@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none" stroke="#7d8a9b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Road: slim tyres, drop handlebar, flat road line -->
-  <line x1="70" y1="232" x2="410" y2="232" stroke="#c3cad4" stroke-width="4"/>
-  <circle cx="150" cy="172" r="56"/><circle cx="330" cy="172" r="56"/>
-  <path d="M150 172 L212 172 L264 98 L196 98 Z"/>
-  <path d="M212 172 L188 82"/><path d="M174 80 h30"/>
-  <path d="M264 98 L330 172"/><path d="M264 98 L272 76"/>
-  <path d="M262 76 h22 c14 0 18 10 18 18 c0 10 -8 14 -16 12"/>
-</svg>

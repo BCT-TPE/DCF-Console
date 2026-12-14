@@ -33,6 +33,11 @@ git config core.hooksPath .githooks
   - Decision 2：頂部導覽、Equipment、Rules Library、Algorithms、API 的選中分頁一律深色字加品牌藍底線，與 Audit Center 一致；README 補上規則。
   - Workspace 4：API Request Schema 的 gender 改為 Required（male / female），移除中性換算與 neutral fallback；沒有 Not specified。已存的 API 設定自動更新一次。
   - Workspace 的 Gender 兩段式按鈕移除上方間距，與 Height 輸入框對齊。
+- Categories 改成清單、清單縮圖留白、Equipment 頁不再多出捲軸
+  - Categories（review Candace 8）：卡片改成和 Pedals、Saddles 同一套清單與篩選列，縮圖 84×52，沒有照片時顯示分類圖示；點列開預覽面板，面板加「View N frames」，打開 Frames 並選好分類篩選。移除上一版的四張卡片插圖。
+  - Frames、Pedals、Saddles、Categories 清單縮圖：圖片原本超出 84×52 框、貼邊，現在完整放進框內並留 4／8px。
+  - Equipment 頁面外框扣掉頂部導覽 56px，內容少的頁面不再出現捲軸。
+  - README 補上分類清單規則。
 
 ## 2026-12-11
 

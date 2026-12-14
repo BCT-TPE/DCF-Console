@@ -316,8 +316,6 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 /* "Edit size charts / Edit algorithms" (go to Rules Library): white secondary button (site .btn) */
 .eqa .toolbar .eq-go-link{white-space:nowrap}
 /* Categories: four cards in a row so every category is on the first screen (two when narrow) */
-#records .grid-categories{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:1100px){#records .grid-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* the Frame column divider runs down to the card bottom, through the strip that holds the horizontal scrollbar */
 .eqa-records:has(>.eqa-hbar:not([hidden])){background:linear-gradient(var(--line-divider,#e1e6ef),var(--line-divider,#e1e6ef)) no-repeat calc(var(--eqa-x) - 24px) 100%/1px 14px}
 /* Frames list: Size chart and Algorithm columns are the same fixed width (--eq-w: 240px, 160px with the side panel open), set at the right;
@@ -364,13 +362,20 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 .card.eq-geo-card:has(#geometry-form) .geo-sizes{display:none!important}
 .eq-geo-read .eq-geo-name{min-width:0;white-space:nowrap}
 .eq-geo-read .eq-geo-size{min-width:48px}
-/* (2026-12-14, review Candace 8) one illustration per category type */
-#records article.card .category-cover[data-eq-cat]:has(>svg){background-image:url(assets/categories/road.svg?v=1)!important}
-#records article.card .category-cover[data-eq-cat=gravel]:has(>svg){background-image:url(assets/categories/gravel.svg?v=1)!important}
-#records article.card .category-cover[data-eq-cat=tt]:has(>svg){background-image:url(assets/categories/tt.svg?v=1)!important}
-#records article.card .category-cover[data-eq-cat=mountain]:has(>svg){background-image:url(assets/categories/mountain.svg?v=2)!important}
 /* (2026-12-14, Candace 16 site-wide) empty states: 14px title, 13px grey text, same as the main site */
 .empty h3,.empty-state h3{font-size:var(--text-md)!important;font-weight:600!important;line-height:1.4!important;margin:0 0 4px!important}
 .empty p,.empty-state p{font-size:var(--text-sm)!important;color:var(--ink-muted)!important}
 /* (2026-12-14, Decision 2) tab underline is brand blue site-wide (Equipment tabs were ink) */
 .page-tab.active{border-bottom-color:var(--brand)!important;color:var(--ink)!important}
+/* (2026-12-14, review Candace 8) Categories as a list: same rows as Pedals / Saddles, 64px high, 40px type icon */
+#records .grid-categories{display:none!important}
+#records table.eq-cat-list tr{grid-template-columns:84px minmax(0,1fr)}
+#records table.eq-cat-list thead th.eq-name-th{grid-column:1/-1}
+#records table.eq-cat-list .eq-cat-thumb:has(>svg){display:grid;place-items:center;background:var(--surface-muted,#f3f5f9);color:var(--ink-muted)}
+.item-panel .frame-panel-edit+[data-cat-frames]{margin-left:16px}
+/* (2026-12-14) list thumbnails (Frames, Pedals, Saddles, Categories): the photo sat edge to edge and overflowed the 52px box
+   (height:100% fell back to the image's own height). It now fits inside with 4px / 8px of space. */
+#records .thumb{position:relative}
+#records .thumb>img,#records table.eq-flat .thumb>img{position:absolute;inset:4px 8px;width:calc(100% - 16px);height:calc(100% - 8px);object-fit:contain}
+/* (2026-12-14) the DCF frame starts under our 56px header, so 100vh made every short Equipment page scroll by 56px */
+.app-frame{min-height:calc(100vh - 56px)}

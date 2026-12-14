@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','ui-skeleton.js'];
-  const VERSION='134';
+  const VERSION='143';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -426,11 +426,11 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
   new MutationObserver(itemImg).observe(root,{childList:true,subtree:true});
   /* Pedals / Saddles: the row being edited is marked on the whole row (like a frame row), not on the checkbox cell */
   /* the open item is marked in the list: table rows (Pedals / Saddles) and category cards */
-  const itemSel=()=>{const t=root.querySelector('#records table.eq-flat'),cards=routeOf()==='categories'?root.querySelectorAll('#records article.card[data-row]'):[];if(!t&&!cards.length)return;const b=root.querySelector('.drawer-head .badge-label'),id=b?b.textContent.trim():'';
-    [...(t?t.querySelectorAll('tbody tr[data-row]'):[]),...cards].forEach(tr=>{const on=!!id&&tr.dataset.row===id;if(tr.classList.contains('eq-sel')!==on)tr.classList.toggle('eq-sel',on)})};
+  const itemSel=()=>{const t=root.querySelector('#records table.eq-flat');if(!t)return;const b=root.querySelector('.drawer-head .badge-label'),id=b?b.textContent.trim():'';
+    [...t.querySelectorAll('tbody tr[data-row]')].forEach(tr=>{const on=!!id&&tr.dataset.row===id;if(tr.classList.contains('eq-sel')!==on)tr.classList.toggle('eq-sel',on)})};
   new MutationObserver(itemSel).observe(root,{childList:true,subtree:true});
   /* row click / Enter on a pedal or saddle opens the preview instead of the edit panel (the checkbox keeps its own job) */
-  const itemRow=e=>{const r=routeOf();if(!['pedals','saddles','categories'].includes(r)||!api||!api.openItem||!e.target.closest)return null;if(e.target.closest('input,label,button,a,select,.vis-row'))return null;return e.target.closest(r==='categories'?'#records .card[data-row]':'#records table.eq-flat tbody tr[data-row]')};
+  const itemRow=e=>{const r=routeOf();if(!['pedals','saddles','categories'].includes(r)||!api||!api.openItem||!e.target.closest)return null;if(e.target.closest('input,label,button,a,select,.vis-row'))return null;return e.target.closest('#records table.eq-flat tbody tr[data-row]')};
   root.addEventListener('click',e=>{const tr=itemRow(e);if(!tr)return;e.preventDefault();e.stopImmediatePropagation();api.openItem(tr.dataset.row)},true);
   root.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const tr=itemRow(e);if(!tr)return;e.preventDefault();e.stopImmediatePropagation();api.openItem(tr.dataset.row)},true);
   let itemBusy=false;
@@ -569,10 +569,30 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
     const html=rows.length&&sizes.length?`<div class="eq-geo-table-wrap"><table class="eq-geo-table eq-geo-read"><thead><tr><th class="eq-geo-name">${eqText('Field','欄位')}</th>${sizes.map(z=>`<th class="eq-geo-size">${eqEsc(z)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th scope="row" class="eq-geo-name">${eqEsc(r.name)}${r.unit?` <span class="eq-geo-u">${eqEsc(r.unit)}</span>`:''}</th>${sizes.map(z=>r.v[z]!==undefined&&String(r.v[z]).trim()!==''?`<td class="eq-geo-size">${eqEsc(r.v[z])}</td>`:`<td class="eq-geo-size eq-geo-unset">${eqText('Not set','未填')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="sub eq-geo-empty">${eqText('No geometry yet. Add it in Edit frame.','還沒有 Geometry，請到編輯車架新增。')}</p>`;
     if(!v){card.querySelector('#geometry-form').insertAdjacentHTML('beforebegin','<div class="eq-geo-view"></div>');v=card.querySelector('.eq-geo-view')}v.dataset.key=key;v.innerHTML=html;card.classList.add('eq-geo-card')};
   new MutationObserver(geoView).observe(root,{childList:true,subtree:true});
-  /* (2026-12-14, review Candace 8) category cards without a photo show an illustration of their own type, not the same road bike */
-  const catArt=()=>{if(routeOf()!=='categories')return;root.querySelectorAll('#records article.card[data-row] .category-cover').forEach(c=>{const name=(c.closest('article').querySelector('h2,h3,strong,.title')||c.closest('article')).textContent.toLowerCase();
-    const t=/mountain|mtb|山/.test(name)?'mountain':/gravel|礫/.test(name)?'gravel':/\btt\b|tri|計時|三鐵/.test(name)?'tt':'road';if(c.dataset.eqCat!==t)c.dataset.eqCat=t})};
-  new MutationObserver(catArt).observe(root,{childList:true,subtree:true});
+  /* (2026-12-14, review Candace 8) Categories is a list like Pedals / Saddles: 64px rows, a 40px icon of the category type
+     (or its uploaded photo), the name, and "CAT-001 · 8 frames". The manager's card grid stays in the DOM (hidden) and is
+     the source of the rows, so search keeps working; clicking a row opens the preview panel. */
+  const CAT_ICON={road:'<path d="M9 21 11 3M15 21 13 3"/><path d="M12 6v1.5M12 11v2M12 17v2.5"/>',
+    gravel:'<path d="M3 19h18"/><path d="M5.5 16.5c0-1.4 1.1-2.5 2.5-2.5s2.5 1.1 2.5 2.5"/><path d="M12 16.5c0-1.9 1.6-3.5 3.5-3.5S19 14.6 19 16.5"/><circle cx="8" cy="9" r="1.2"/><circle cx="14" cy="7" r="1.2"/><circle cx="18" cy="10" r="1"/>',
+    tt:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2.5"/><path d="M10 2.5h4M12 2.5V6"/>',
+    mountain:'<path d="m2.5 20 7-12 4.5 7 2.5-3.5 5 8.5z"/><path d="m8 10.5 1.5 1.5 1.5-1.5"/>',
+    other:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="m6 16 4-7h6l2 7M10 9l3 7h-3M9 6.5h3"/>'};
+  const catType=name=>{const n=String(name).toLowerCase();return /mountain|mtb|山/.test(n)?'mountain':/gravel|礫/.test(n)?'gravel':/\btt\b|tri|計時|三鐵/.test(n)?'tt':/road|公路/.test(n)?'road':'other'};
+  const catList=()=>{if(routeOf()!=='categories')return;const grid=root.querySelector('#records .grid-categories');if(!grid)return;
+    const cards=[...grid.querySelectorAll('article.card[data-row]')],cats=(api&&api.items)?api.items('categories'):[],frames=(api&&api.items)?api.items('frames'):[];
+    const rows=cards.map(c=>{const id=c.dataset.row,it=cats.find(x=>x.id===id)||{},img=c.querySelector('.category-cover img');return{id,name:it.name||c.querySelector('h2,h3')?.textContent.trim()||id,n:frames.filter(f=>f.categoryId===id).length,img:img?img.getAttribute('src'):''}});
+    const sig=eqText('en','zh')+'|'+rows.map(r=>[r.id,r.name,r.n,r.img].join('~')).join('|');let t=root.querySelector('#records table.eq-cat-list');if(t&&t.dataset.sig===sig)return;
+    const box=root.querySelector('#records')?.parentElement;if(box&&!box.classList.contains('card'))box.classList.add('card');const tb=box&&box.querySelector(':scope>.toolbar');if(tb&&tb.hasAttribute('style'))tb.removeAttribute('style');/* same white card around toolbar + list as Pedals */
+    if(!t){t=document.createElement('table');t.className='eq-flat eq-cat-list';grid.after(t)}t.dataset.sig=sig;
+    t.innerHTML=`<thead><tr><th class="eq-name-th">${eqText('Category','分類')}</th></tr></thead><tbody>${rows.map(r=>`<tr class="is-link" data-row="${eqEsc(r.id)}" tabindex="0" aria-label="${eqEsc(eqText('Preview ','預覽 ')+r.name)}"><td class="eq-thumb-cell"><div class="thumb eq-cat-thumb">${r.img?`<img src="${eqEsc(r.img)}" alt="" loading="lazy">`:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_ICON[catType(r.name)]}</svg>`}</div></td><td class="eq-copy-cell"><div class="frame-tree-copy"><strong class="product-title">${eqEsc(r.name)}</strong><span>${eqEsc(r.id)} · ${r.n} ${r.n===1?eqText('frame','款車架'):eqText('frames','款車架')}</span></div></td></tr>`).join('')}</tbody>`};
+  new MutationObserver(catList).observe(root,{childList:true,subtree:true});
+  /* the category preview panel links to its frames: Frames opens with the Category filter set */
+  const catGo=()=>{if(routeOf()!=='categories')return;const p=root.querySelector('.item-panel');if(!p||p.querySelector('[data-cat-frames]'))return;const id=p.querySelector('.drawer-head .badge-label')?.textContent.trim(),edit=p.querySelector('.frame-panel-edit');if(!id||!edit)return;
+    const n=((api&&api.items)?api.items('frames'):[]).filter(f=>f.categoryId===id).length;if(!n)return;
+    edit.insertAdjacentHTML('afterend',`<button type="button" class="btn frame-panel-edit" data-cat-frames="${eqEsc(id)}">${eqText(`View ${n} ${n===1?'frame':'frames'}`,`查看 ${n} 款車架`)}</button>`)};
+  new MutationObserver(catGo).observe(root,{childList:true,subtree:true});
+  root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cat-frames]');if(!b)return;const id=b.dataset.catFrames;root.querySelector('#close-drawer')?.click();location.hash='#frames';
+    let tries=0;const set=()=>{const s=root.querySelector('#cat-filter');if(!s||routeOf()!=='frames'){if(++tries<40)setTimeout(set,50);return}s.value=id;s.dispatchEvent(new Event('change',{bubbles:true}))};setTimeout(set,50)});
   /* frame summary line "2026 · Road · Bike" → "Bicycle", matching the Bike type options */
   const bikeWord=()=>{root.querySelectorAll('.frame-summary .sub, .frame-summary p').forEach(el=>{for(const n of el.childNodes)if(n.nodeType===3&&/(^|·\s*)Bike\s*$/.test(n.textContent))n.textContent=n.textContent.replace(/Bike(\s*)$/,'Bicycle$1')})};
   new MutationObserver(bikeWord).observe(root,{childList:true,subtree:true,characterData:true});
