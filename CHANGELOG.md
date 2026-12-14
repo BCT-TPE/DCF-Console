@@ -29,6 +29,10 @@ git config core.hooksPath .githooks
   - API：版本由新到舊、Response Schema 改 Built-in／Custom 並加範例欄位。
   - 其他：英文介面編輯雙語名稱不再刪掉中文、字級改用變數、
   - 移除不用的舊程式碼，規則寫進 design-system 文件。
+- 分頁底線全站改品牌藍、Gender 改必填、Gender 按鈕間距
+  - Decision 2：頂部導覽、Equipment、Rules Library、Algorithms、API 的選中分頁一律深色字加品牌藍底線，與 Audit Center 一致；README 補上規則。
+  - Workspace 4：API Request Schema 的 gender 改為 Required（male / female），移除中性換算與 neutral fallback；沒有 Not specified。已存的 API 設定自動更新一次。
+  - Workspace 的 Gender 兩段式按鈕移除上方間距，與 Height 輸入框對齊。
 
 ## 2026-12-11
 

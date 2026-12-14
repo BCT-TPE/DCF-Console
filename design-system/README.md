@@ -51,6 +51,7 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
   - 彈窗標題 20/600
   - 區塊標題、確認框標題 16/600
   - 分頁 14/600，選中和沒選中一樣，只差顏色和底線（2026-12-01：Audit Center 從 16 改小，頁面上方分頁從 13/500 統一）
+  - 選中的分頁：字 `ink`，2px `brand` 底線。全站所有分頁列（頂部導覽、Equipment、Rules Library、Algorithms、API、Audit Center）都一樣（2026-12-14 Decision 2：原本 Rules、API、Equipment 是黑色底線）
   - 內文 14/400
   - 選單和連結 14/600
   - 按鈕 14/500

@@ -85,10 +85,13 @@ body .empty p{font-size:var(--fs-label);color:var(--ink-muted)}
 .eyebrow,.sidebar-context span,.subnav-group>span{text-transform:none!important;letter-spacing:normal!important}
 
 /* (2026-12-14) Workspace Gender: two-button control under its label, same component as the Body Dimension page */
-.wf-shared .rf-gender{display:flex;width:max-content;margin-top:8px}
+.wf-shared .rf-gender{display:flex;width:max-content}
 
 /* (2026-12-14, Candace 18 (3)) "Inputs changed" bar above the steps: stays in view under the header; the old results are dimmed */
 .wf-stale-all:not([hidden]){display:flex;align-items:center;gap:8px;position:sticky;top:88px;z-index:5;margin:0 0 16px;padding:12px 20px;background:var(--warn-bg);color:var(--warn-text);font-size:var(--fs-label);border-radius:12px;box-shadow:0 2px 8px rgba(16,24,40,.08)}
 .wf-stale-all>span{flex:1;min-width:0}
 .wf-is-stale>.wf-sec .wf-sec-body{opacity:.45;transition:opacity .15s}
 .wf-is-stale>.wf-sec .stale-notice{display:none!important}
+
+/* (2026-12-14, Decision 2) every tab underline is brand blue; the top nav used #0064bd from release-v39.css */
+body.release39 .module-link.active::after{background:var(--brand)}

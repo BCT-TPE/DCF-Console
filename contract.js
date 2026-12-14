@@ -5,12 +5,12 @@ const contractDefaults={apis:[
     {key:'heightMm',name:'身高',type:'number',unit:'mm',requirement:'required',description:'騎士身高',control:'number'},
     {key:'shoeSize',name:'鞋碼',type:'number',requirement:'required',description:'搭配 shoeSizeSystem 使用',control:'number'},
     {key:'shoeSizeSystem',name:'鞋碼單位',type:'enum',requirement:'required',description:'EU / US / UK',control:'select',options:['EU','US','UK']},
-    {key:'gender',name:'性別',type:'enum',requirement:'optional',description:'male / female；未提供時使用中性換算',control:'select',options:['male','female']}
+    {key:'gender',name:'性別',type:'enum',requirement:'required',description:'male / female',control:'select',options:['male','female']}
   ],mappings:[
     {target:'heightMm',algorithm:'所選 Body Dimension',sourceType:'API Input',source:'request.heightMm',fallback:'—'},
     {target:'shoeSize',algorithm:'所選 Body Dimension',sourceType:'API Input',source:'request.shoeSize',fallback:'—'},
     {target:'shoeSizeSystem',algorithm:'所選 Body Dimension',sourceType:'API Input',source:'request.shoeSizeSystem',fallback:'—'},
-    {target:'gender',algorithm:'所選 Body Dimension',sourceType:'API Input',source:'request.gender',fallback:'neutral'}
+    {target:'gender',algorithm:'所選 Body Dimension',sourceType:'API Input',source:'request.gender',fallback:'阻擋執行'}
   ],response:[
     {key:'bodyDimensions',name:'身體尺寸',type:'object',requirement:'required',mapping:'Body Dimension Table 查詢結果'},
     {key:'bodyDimensions.footLengthMm',name:'足長',type:'number',unit:'mm',requirement:'required',mapping:'table.result.footLengthMm'},
@@ -75,7 +75,7 @@ function declaredInputsFor(stage){
     {target:'heightMm',required:true,sourceType:'API Request',source:'request.heightMm',fallback:'阻擋執行'},
     {target:'shoeSize',required:true,sourceType:'API Request',source:'request.shoeSize',fallback:'阻擋執行'},
     {target:'shoeSizeSystem',required:true,sourceType:'API Request',source:'request.shoeSizeSystem',fallback:'阻擋執行'},
-    {target:'gender',required:false,sourceType:'API Request',source:'request.gender',fallback:'neutral'}];
+    {target:'gender',required:true,sourceType:'API Request',source:'request.gender',fallback:'阻擋執行'}];
   if(stage.algorithmType==='Suggested Frame Size')return[
     {target:'body.*',required:true,sourceType:'Previous Algorithm Output',source:'Body Dimension.output',fallback:'阻擋執行'},
     {target:'geometry.*',required:true,sourceType:'Frame Data',source:'request.frameId → 每個 Size Geometry',fallback:'阻擋該 Size'},
@@ -588,6 +588,13 @@ var ctIsApiField=function(apiId,row){const def=contractDefaults.apis.find(a=>a.i
 var ctOriginInit=function(){let changed=false;if(!contractData.originScheme){contractData.apis.forEach(api=>(api.response||[]).forEach(r=>{r.origin=ctIsApiField(api.id,r)?'api':'manual'}));contractData.originScheme=1;changed=true}
   contractData.apis.forEach(api=>(api.response||[]).forEach(r=>{if(!r.origin){r.origin='manual';changed=true}}));if(changed)saveContract()};
 ctOriginInit();
+/* (2026-12-14, review Workspace 4, decided: required) gender is required in every API request, only male / female,
+   no neutral fallback and no "Not specified". Saved contracts are updated once. */
+(function ctGenderRequired(){if(contractData.genderRequired)return;contractData.genderRequired=1;
+  for(const api of contractData.apis){for(const f of [...(api.request||[]),...Object.values(api.variants||{}).flatMap(v=>v.fields||[])])if(f.key==='gender'){f.requirement='required';f.description='male / female';f.options=['male','female']}
+    for(const st of api.algorithmRequirements||[])for(const m of st.inputMappings||[])if(m.target==='gender'){m.required=true;if(m.fallback==='neutral')m.fallback='阻擋執行'}
+    for(const m of api.mappings||[])if(m.target==='gender'&&m.fallback==='neutral')m.fallback='阻擋執行'}
+  saveContract()})();
 /* (2026-12-14, review API 3) demo data gets one Custom field, so the Built-in / Custom difference is visible */
 (function ctDemoCustom(){if(contractData.demoCustom)return;const api=contractData.apis.find(a=>a.id==='body');contractData.demoCustom=1;
   if(api&&Array.isArray(api.response)&&!api.response.some(r=>r.origin==='manual'))api.response.push({key:'disclaimer',name:'結果說明',type:'string',requirement:'required',mapping:'固定文字：結果為估算值，請由專業 fitter 確認。',origin:'manual'});saveContract()})();

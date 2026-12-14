@@ -372,3 +372,5 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 /* (2026-12-14, Candace 16 site-wide) empty states: 14px title, 13px grey text, same as the main site */
 .empty h3,.empty-state h3{font-size:var(--text-md)!important;font-weight:600!important;line-height:1.4!important;margin:0 0 4px!important}
 .empty p,.empty-state p{font-size:var(--text-sm)!important;color:var(--ink-muted)!important}
+/* (2026-12-14, Decision 2) tab underline is brand blue site-wide (Equipment tabs were ink) */
+.page-tab.active{border-bottom-color:var(--brand)!important;color:var(--ink)!important}
