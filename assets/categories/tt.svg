@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none" stroke="#7d8a9b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- TT / Tri: disc rear wheel, low aero bars, wind lines -->
+  <line x1="70" y1="232" x2="410" y2="232" stroke="#c3cad4" stroke-width="4"/>
+  <g stroke="#c3cad4" stroke-width="4"><path d="M40 92 h56"/><path d="M24 118 h60"/><path d="M48 144 h40"/></g>
+  <circle cx="150" cy="172" r="56" fill="#e6eaef"/><circle cx="150" cy="172" r="8"/><circle cx="330" cy="172" r="56"/>
+  <path d="M150 172 L212 172 L270 106 L200 96 Z"/>
+  <path d="M212 172 L196 80"/><path d="M180 78 h32"/>
+  <path d="M270 106 L330 172"/><path d="M270 106 L276 92"/>
+  <path d="M268 92 h66"/><path d="M276 92 v-10"/>
+</svg>

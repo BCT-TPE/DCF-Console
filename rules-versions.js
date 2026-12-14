@@ -24,6 +24,10 @@ const verRow=(attr,label,status,active)=>`<button type="button" class="ct-nav-ve
 var rvOpen={};
 /* like API: the live Published version first, then newest first */
 /* every published version first (keeping the list's newest-first order), then drafts */
+/* Rules 3: the confirm button names the action ("Publish v1.1"), not "Confirm" */
+const publishBtn=v=>{const b=document.querySelector('#studio-dialog-form button[type=submit]');if(b)b.textContent=L(`Publish ${v}`,`發布 ${v}`,`发布 ${v}`)};
+/* Rules 5: every completed publish gets its own toast */
+const publishedToast=(nm,v)=>{if(typeof toast==='function')toast(L(`${nm} ${v} published`,`已發布 ${nm} ${v}`,`已发布 ${nm} ${v}`))};
 const pubFirst=(list,isPub)=>[...list.filter(isPub),...list.filter(x=>!isPub(x))];
 const publishNote=v=>L(`${v} becomes available to use. After that it can no longer be edited.`,`${v} 發布後即可使用，之後就無法再編輯。`,`${v} 发布后即可使用，之后就无法再编辑。`);
 const rvGroup=(key,name,count,cur,rows)=>{if(rvOpen[key]===undefined&&cur)rvOpen[key]=true;const open=!!rvOpen[key];return `<div class="ct-nav-group${open?' open':''}"><button type="button" class="ct-nav-api${cur?' current':''}" data-rv-toggle="${esc(key)}" aria-expanded="${open}"><span class="ct-chev" aria-hidden="true">${icon('chevron',16)}</span><span class="ct-nav-name">${esc(name)}</span><span class="ct-nav-count">${count}</span></button>${open?`<div class="ct-nav-vers">${rows}</div>`:''}</div>`};
@@ -60,13 +64,24 @@ sizeRecommendationChartsPage=function(){
   const draft=chartDraft(f);
   const acts=c.querySelector('.size-chart-editor>.card-head .action-row');
   /* only one Draft: from Published/Suspended, Duplicate makes it, or Edit draft opens the one that exists */
-  if(acts)acts.innerHTML=(st==='Draft'?'':draft?btn(`data-size-chart-select="${esc(draft.id)}"`,L('Edit draft','編輯草稿','编辑草稿')):btn('data-rv-chart-dup',L('Duplicate','複製','复制')))+(st==='Draft'?btn('data-rv-chart-publish'+(chart.rows.length?'':' disabled'),L('Publish','發布','发布'),'btn primary'):'')
+  if(acts)acts.innerHTML=(st==='Draft'?'':draft?btn(`data-size-chart-select="${esc(draft.id)}"`,L('Edit draft','編輯草稿','编辑草稿')):btn('data-rv-chart-dup',L('Duplicate','複製','复制')))+(st==='Draft'?btn('data-rv-chart-publish',L('Publish','發布','发布'),'btn primary'):'')
     /* same rules as Algorithms: the Published version is locked, only Drafts can be edited or deleted */
     +(st==='Draft'?moreMenu([editItem('data-rv-chart-rename'),deleteItem('data-rv-chart-delete')]):'');
   /* size mismatches: a pill next to the chart summary; the info icon opens the frame list */
   const health=c.querySelector('.size-chart-health'),sub=c.querySelector('.size-chart-editor>.card-head p.sub');
   if(health&&sub){const pill=health.querySelector('.pill'),list=health.querySelector(':scope>div');
     /* <details> cannot live inside <p>: the summary line becomes a div */const line=document.createElement('div');line.className='sub rv-summary';line.innerHTML=sub.innerHTML;sub.replaceWith(line);line.insertAdjacentHTML('beforeend',`<details class="rv-health"><summary aria-label="${L('Show frames with size mismatches','顯示尺寸不符的車架','显示尺寸不符的车架')}">${pill.outerHTML.replace(/<\/span>$/,icon('info',14)+'</span>')}</summary><div class="action-popover rv-health-pop">${list?.innerHTML||''}</div></details>`);health.remove()}
+  /* Rules 2: a Draft that will replace a Published version talks about those frames, and checks against them */
+  if(st==='Draft'){const old=f.find(x=>x!==chart&&x.status==='published');if(old){const fr=db.frames.filter(fm=>sizeChartAssignments[fm.id]===old.id),n=fr.length;
+    const sum=c.querySelector('.size-chart-editor .rv-summary')||c.querySelector('.size-chart-editor>.card-head .sub');
+    if(sum){const tn=[...sum.childNodes].find(x=>x.nodeType===3&&/\d/.test(x.textContent));const rest=' · '+chart.rows.length+' '+L('sizes','個尺寸','个尺寸');const txt=(n?L(`Replaces ${old.version} on ${n} frame${n>1?'s':''} when published`,`發布後取代 ${old.version}，${n} 台車架會改用`,`发布后取代 ${old.version}，${n} 台车架会改用`):L(`Replaces ${old.version} when published`,`發布後取代 ${old.version}`,`发布后取代 ${old.version}`))+rest;if(tn)tn.textContent=txt+' ';else sum.insertAdjacentText('afterbegin',txt+' ')}
+    const iss=fr.map(frame=>({frame,...sizeChartCompatibility(chart,frame)})).filter(x=>x.missing.length||x.extra.length);
+    const pill=c.querySelector('.size-chart-editor .rv-health .pill');if(pill){pill.classList.toggle('amber',!!iss.length);pill.classList.toggle('green',!iss.length);const t0=[...pill.childNodes].find(x=>x.nodeType===3);const msg=iss.length?L(`${iss.length} of these frames have size mismatches`,`其中 ${iss.length} 台車架尺寸不相容`,`其中 ${iss.length} 台车架尺寸不兼容`):n?L('Compatible with these frames','與這些車架相容','与这些车架兼容'):'';if(!msg)c.querySelector('.size-chart-editor .rv-health')?.remove();else if(t0)t0.textContent=msg}
+    const pop=c.querySelector('.size-chart-editor .rv-health-pop');if(pop)pop.innerHTML=iss.map(x=>`<p><strong>${esc(x.frame.name)}</strong>: ${x.missing.length?L('missing','缺少','缺少')+' '+x.missing.map(esc).join(' / '):''}${x.missing.length&&x.extra.length?' · ':''}${x.extra.length?L('chart-only','尺寸表多出','尺寸表多出')+' '+x.extra.map(esc).join(' / '):''}</p>`).join('')}}
+  /* a Published or Suspended version no frame uses has nothing to be compatible with: no green pill */
+  if(st!=='Draft'&&!db.frames.some(fm=>sizeChartAssignments[fm.id]===chart.id))c.querySelector('.size-chart-editor .rv-health')?.remove();
+  /* Rules 7: read-only versions have no actions column (it only showed "—") */
+  if(st!=='Draft')c.querySelectorAll('.size-chart-editor .range-table tr').forEach(tr=>{const last=tr.lastElementChild;if(last&&(last.tagName==='TH'?!last.textContent.trim():/^—?$/.test(last.textContent.trim())))last.remove()});
   const body=c.querySelector('.size-chart-body');
   if(body){body.querySelector(':scope>.ct-lock')?.remove();if(st!=='Draft')body.insertAdjacentHTML('afterbegin',`<div class="ct-lock">${icon('info',16)}<span>${st==='Published'?L('This version is live for users and read-only.','這個版本正在前台使用，無法編輯。','这个版本正在前台使用，无法编辑。'):L('This version is suspended and read-only.','這個版本已暫停使用，無法編輯。','这个版本已暂停使用，无法编辑。')} ${draft?L('Edit the draft to make changes.','請到草稿修改。','请到草稿修改。'):L('Duplicate it to make changes.','請複製成草稿後修改。','请复制成草稿后修改。')}</span></div>`)}
   return t.innerHTML};
@@ -79,7 +94,7 @@ function chartPublish(){const chart=selectedSizeChart();if(!chart.rows.length){t
     :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
   studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>`,()=>{
     if(old){old.status='suspended';for(const k of users)sizeChartAssignments[k]=chart.id;if(n)saveSizeChartAssignments()}
-    chart.version=next;chart.status='published';saveSizeCharts()})}
+    chart.version=next;chart.status='published';saveSizeCharts();publishedToast(chart.name,next)});publishBtn(next)}
 function chartDelete(){const chart=selectedSizeChart();if(chart.status!=='draft')return;
   const users=Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===chart.id),to=familyOf(chart).find(x=>x!==chart&&x.status==='published');
   const nm=esc(chart.name);studioDialog(L(`Delete the draft of ${nm}?`,`刪除 ${nm} 的草稿？`,`删除 ${nm} 的草稿？`),`<p class="ct-confirm">${L('This draft and its changes will be removed. This cannot be undone.','這份草稿和它的修改都會被移除，無法復原。','这份草稿和它的修改都会被移除，无法复原。')}${framesNote(users.length,to?.version)}</p>`,()=>{
@@ -125,7 +140,7 @@ algorithmPage=function(){if(S.tab==='versions')S.tab='editor';const html=rvAlgoB
   const box=c.querySelector('.algorithm-hero-actions');
   if(box){const hidden='<button hidden id="studio-save"></button><button hidden id="studio-versions"></button><button hidden id="studio-back"></button>';
     /* only one Draft: from Published/Suspended, Duplicate makes it, or Edit draft opens the one that exists */
-    box.innerHTML=(st==='Draft'?'':draft?btn(`data-rv-algo-ver="${esc(a.id)}|${draftIdx}"`,L('Edit draft','編輯草稿','编辑草稿')):btn(`data-create-draft="${S.version}"`,L('Duplicate','複製','复制')))+(st==='Draft'?btn('id="studio-publish"'+(publishProblem()?' disabled':''),L('Publish','發布','发布'),'btn primary'):'<button hidden id="studio-publish"></button>')
+    box.innerHTML=(st==='Draft'?'':draft?btn(`data-rv-algo-ver="${esc(a.id)}|${draftIdx}"`,L('Edit draft','編輯草稿','编辑草稿')):btn(`data-create-draft="${S.version}"`,L('Duplicate','複製','复制')))+(st==='Draft'?btn('id="studio-publish"',L('Publish','發布','发布'),'btn primary'):'<button hidden id="studio-publish"></button>')
       +(st==='Draft'?moreMenu([editItem('id="studio-rename"'),deleteItem(`data-version-delete="${S.version}"`)]):'<button hidden id="studio-rename"></button>')+hidden}
   if(st!=='Draft')c.querySelector('.studio-detail')?.insertAdjacentHTML('afterbegin',`<div class="ct-lock">${icon('info',16)}<span>${st==='Published'?L('This version is live for users and read-only.','這個版本正在前台使用，無法編輯。','这个版本正在前台使用，无法编辑。'):L('This version is suspended and read-only.','這個版本已暫停使用，無法編輯。','这个版本已暂停使用，无法编辑。')} ${draft?L('Edit the draft to make changes.','請到草稿修改。','请到草稿修改。'):L('Duplicate it to make changes.','請複製成草稿後修改。','请复制成草稿后修改。')}</span></div>`);
   return t.innerHTML};
@@ -141,10 +156,13 @@ deleteDraftVersion=function(index){const a=currentAlgo(),v=a?.versions[index];if
 /* the same checks Publish runs; returns the first error, or '' when the draft can be published */
 function publishProblem(){const a=currentAlgo(),c=currentConfig();if(!a||!c)return 'none';
   try{const probe=structuredClone(c);analyzeConfig(probe);computeConfig(probe,Object.fromEntries(studio.params.map(p=>[p.id,p.sample])),studio.params);return ''}catch(e){return e.message||'error'}}
-function syncPublish(){const b=document.getElementById('studio-publish');if(b&&!b.hidden)b.disabled=!!publishProblem()}
+/* Publish stays clickable (Rules 4); a problem is shown when it is pressed */
+function syncPublish(){const b=document.getElementById('studio-publish');if(b)b.disabled=false;const ed=document.getElementById('expression-editor');if(ed&&ed.classList.contains('invalid')&&!publishProblem()){ed.classList.remove('invalid');ed.closest('.field')?.querySelector('.rv-pub-error')?.remove();document.getElementById('expression-error')?.classList.remove('rv-on')}}
+function showPublishProblem(msg){const ed=document.getElementById('expression-editor');if(ed){ed.classList.add('invalid');/* reuse the editor's own error line when it has one; it turns red */const own=document.getElementById('expression-error');if(own){own.textContent=msg;own.classList.add('rv-on')}else{const f=ed.closest('.field')||ed.parentElement;let e=f.querySelector('.rv-pub-error');if(!e){e=document.createElement('small');e.className='field-error on rv-pub-error';f.append(e)}e.textContent=msg}ed.scrollIntoView({block:'center',behavior:'smooth'});ed.focus({preventScroll:true})}
+  if(typeof toast==='function')toast(L(`Can't publish yet: ${msg}`,`還不能發布：${msg}`,`还不能发布：${msg}`))}
 document.addEventListener('input',e=>{if(e.target.id==='expression-editor')setTimeout(syncPublish,50)});
 var rvPublishBase=publishStudio;
-publishStudio=function(){const a=currentAlgo(),v=currentVersion();if(publishProblem())return syncPublish();
+publishStudio=function(){const a=currentAlgo(),v=currentVersion();{const pr=publishProblem();if(pr)return showPublishProblem(pr)}
   /* run the original checks; its dialog is replaced by the API-style confirm below */
   const realDialog=studioDialog;let failed=false;studioDialog=(title,body,accept)=>{if(/尚無法 Publish/.test(title)){failed=true;realDialog(title,body,accept)}};
   try{rvPublishBase()}finally{studioDialog=realDialog}if(failed)return;
@@ -155,7 +173,7 @@ publishStudio=function(){const a=currentAlgo(),v=currentVersion();if(publishProb
   studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>`,()=>{
     if(old)old.status='suspended';v.label=next;for(const x of users)x.versionLabel=next;
     if(v.name){a.name=v.name;delete v.name}
-    v.status='published';v.publishedName=a.name;v.params=structuredClone(studio.params);v.publishedAt=new Date().toISOString();S.tab='editor';S.trial=null})};
+    v.status='published';v.publishedName=a.name;v.params=structuredClone(studio.params);v.publishedAt=new Date().toISOString();S.tab='editor';S.trial=null;publishedToast(a.name,next)});publishBtn(next)};
 
 /* Edit (rename) on the Draft only renames the Draft; the live name changes when it is published */
 document.addEventListener('click',e=>{const b=e.target.closest?.('#studio-rename');if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.closest('details')?.removeAttribute('open');const a=currentAlgo(),v=currentVersion();if(!a||v?.status!=='draft')return;
@@ -167,7 +185,12 @@ var rvDirtyBase=dirtyStudio,rvSaveTimer;
 dirtyStudio=function(){rvDirtyBase.apply(this,arguments);clearTimeout(rvSaveTimer);rvSaveTimer=setTimeout(saveStudio,400)};
 
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rv-algo-ver]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();saveStudio();const [id,idx]=b.dataset.rvAlgoVer.split('|');S.id=id;S.version=Number(idx);S.category=Object.keys(currentVersion()?.categories||{})[0]||S.category;S.tab='editor';S.trial=null;S.output=Math.max(0,currentConfig()?.outputs.findIndex(o=>o.kind==='output')??0);render()},true);
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rv-toggle]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.rvToggle;rvOpen[k]=!rvOpen[k];render()},true);
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rv-toggle]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.rvToggle;
+  /* Rules 6: a name that is not open yet opens its Published version (or the newest) and expands; the open one just folds */
+  if(!b.classList.contains('current')){rvOpen[k]=true;const [kind,id]=[k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1)];
+    if(kind==='chart'){const g=sizeCharts.filter(x=>fam(x)===id).sort((x,y)=>verCmp(y.version,x.version));const pick=g.find(x=>x.status==='published')||g[0];if(pick)selectedSizeChartId=pick.id}
+    else if(kind==='algo'){const a=studio.algorithms.find(x=>x.id===id);if(a){saveStudio();let i=a.versions.findIndex(x=>x.status==='published');if(i<0)i=a.versions.length-1;S.id=a.id;S.version=i;S.category=Object.keys(a.versions[i]?.categories||{})[0]||S.category;S.tab='editor';S.trial=null;S.output=Math.max(0,currentConfig()?.outputs.findIndex(o=>o.kind==='output')??0)}}}
+  else rvOpen[k]=!rvOpen[k];render()},true);
 /* ---------- API: same ⋯ menu; Edit renames the API (like Rules' Edit) ---------- */
 var rvApiPageBase=contractPage;
 contractPage=function(){const html=rvApiPageBase(),api=currentApi();if(!api)return html;const t=document.createElement('template');t.innerHTML=html;const acts=t.content.querySelector('.ct-actions');

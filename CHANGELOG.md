@@ -13,6 +13,23 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-14
+
+### Commits
+
+- 依 12/14 review 修正 Equipment、Rules Library、Fitting Workspace 與 API
+  - Equipment：必填檢查、Save 不停用、名稱不可重複、圖片 Replace／Remove、
+  - Bicycle／E-bike 兩段式按鈕、Bike Geometry 改成欄位 × 尺寸表格、
+  - Size chart／Algorithm 表頭篩選與等寬下拉、分類插圖、窄版「● 2」可見數。
+  - Rules Library：十字高亮、卡片等高、發布確認按鈕「Publish v1.1」、
+  - Publish 不停用並標出錯誤、Toast 3 秒、點名稱開 Published 版本、
+  - 草稿影響說明、唯讀表移除空欄、截字 tooltip、固定 Algorithm ID。
+  - Fitting Workspace：Calculate 移到右下、自訂下拉、空狀態、來源標籤、
+  - Gender 兩段式按鈕、輸入變更提示條、尺寸 Reset、單位與大小寫。
+  - API：版本由新到舊、Response Schema 改 Built-in／Custom 並加範例欄位。
+  - 其他：英文介面編輯雙語名稱不再刪掉中文、字級改用變數、
+  - 移除不用的舊程式碼，規則寫進 design-system 文件。
+
 ## 2026-12-11
 
 ### Commits

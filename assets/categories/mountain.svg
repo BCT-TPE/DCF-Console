@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none" stroke="#7d8a9b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Mountain: peaks behind, knobbly tyres, suspension fork, flat bar -->
+  <path d="M20 232 L58 160 L78 192 L96 176" stroke="#c3cad4" stroke-width="4"/><path d="M384 176 L404 150 L428 186 L444 168 L466 232" stroke="#c3cad4" stroke-width="4"/><path d="M70 232 h340" stroke="#c3cad4" stroke-width="4"/>
+  <circle cx="150" cy="176" r="54" stroke-width="10"/><circle cx="330" cy="176" r="54" stroke-width="10"/>
+  <path d="M150 176 L214 176 L258 110 L194 104 Z"/>
+  <path d="M214 176 L190 86"/><path d="M176 84 h30"/>
+  <path d="M258 110 L300 146"/><path d="M296 140 L330 176" stroke-width="9"/><path d="M258 110 L264 86"/>
+  <path d="M244 84 h44"/>
+</svg>

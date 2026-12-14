@@ -24,11 +24,11 @@ body .btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]),:host .btn:has(>svg:f
 /* Site audit: buttons 36px, inputs 36px, table headers 600, one pill size, tabs 44px, card names 16px */
 .btn,.btn.small{box-sizing:border-box;height:36px;min-height:36px}
 select.assignment-select,.assignment-select select{height:36px;min-height:36px;box-sizing:border-box}
-.toolbar select,.toolbar input{font-size:13px}
+.toolbar select,.toolbar input{font-size:var(--text-sm)}
 th{font-weight:600}
-.pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:27px;padding:0 12px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:27px;padding:0 12px;font-size:var(--text-xs);font-weight:600;line-height:1;white-space:nowrap}
 .audit-tab{height:44px}
-.category-meta h2{font-size:16px;font-weight:600}
+.category-meta h2{font-size:var(--text-lg);font-weight:600}
 /* the page subtitle already says this */
 .page-head + .notice{display:none}
 .content .btn:not(.link),.content .btn.small{height:36px;min-height:36px}
@@ -37,7 +37,7 @@ th{font-weight:600}
 .content>.page-head.eq-head p{margin-top:8px}
 /* Equipment tabs: no divider before "To merge into Frames"; the label uses the tabs' 14px size */
 .page-tabs .page-tabs-later{border-left:0!important;padding-left:0!important}
-.page-tabs .page-tabs-later>span{font-size:14px}
+.page-tabs .page-tabs-later>span{font-size:var(--text-md)}
 /* Search fields: the icon sits in the vertical centre of the 36px input (was top:13px, 4px too low) */
 .search>svg{top:50%!important;transform:translateY(-50%)}
 /* Frame list (2026-12-10): Type pill and its header give way to Size chart + Algorithm columns */
@@ -73,8 +73,8 @@ th{font-weight:600}
 #records table.eq-flat .thumb{width:84px;height:52px;border-radius:8px;box-sizing:border-box}
 #records table.eq-flat .thumb img{width:100%;height:100%;object-fit:contain}
 #records table.eq-flat .frame-tree-copy{display:flex;flex-direction:column;gap:6px}
-#records table.eq-flat .product-title{font-size:14px;font-weight:600;color:var(--ink,#10182a);line-height:1.6}
-#records table.eq-flat .frame-tree-copy>span{font-size:13px;color:var(--ink-body,#344258)}
+#records table.eq-flat .product-title{font-size:var(--text-md);font-weight:600;color:var(--ink,#10182a);line-height:1.6}
+#records table.eq-flat .frame-tree-copy>span{font-size:var(--text-sm);color:var(--ink-body,#344258)}
 /* App visibility filter lives in the toolbar now: the header keeps a plain "App visibility" label (no filter icon, not clickable) */
 #records [data-frame-menu="vis"]{pointer-events:none;cursor:default}
 #records [data-frame-menu="vis"]>svg{display:none}
@@ -102,7 +102,7 @@ th{font-weight:600}
 .eq-hide-ebike{display:none!important}
 /* Frame form: no empty space for the size error until there is one; no "Replace image" row (the image itself is clickable) */
 #size-error:empty{display:none}
-.upload-meta{display:none!important}
+/* (upload-meta shown again: Replace image / Remove under the picture) */
 /* Frame form: Image section moved to the top (dcf-bridge) — no rule above it, 24px before the fields */
 form>.form-section.eq-img-first{margin-top:0!important;padding-top:0!important;border-top:0!important}
 form>.form-section.eq-img-first+.form-grid{margin-top:16px}
@@ -119,17 +119,17 @@ form>.form-section.eq-img-first+.form-grid{margin-top:16px}
 /* frame panel: geometry is read-only there */
 .card:has(#geometry-form) #geometry-form{display:none!important}
 .eq-geo-list{margin:0;display:grid;gap:0}
-.eq-geo-list>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:14px}
+.eq-geo-list>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:var(--text-md)}
 .eq-geo-list dt{color:var(--ink-body,#344258)}
 .eq-geo-list dd{margin:0;font-weight:600;color:var(--ink,#10182a);font-variant-numeric:tabular-nums}
 .eq-geo-view .eq-geo-empty{padding:8px 0}
 /* Frame form: "Image" is a field label like the ones below it (same type and spacing); no helper text */
-form>.form-section.eq-img-first>h3{font-size:13px!important;font-weight:600!important;line-height:20.8px!important;color:rgb(52,66,88);margin:0 0 7px!important}
+form>.form-section.eq-img-first>h3{font-size:var(--text-sm)!important;font-weight:600!important;line-height:20.8px!important;color:rgb(52,66,88);margin:0 0 7px!important}
 form>.form-section.eq-img-first>.sub{display:none}
 form>.form-section.eq-img-first>.upload-tile{margin-top:0!important}
 /* Bike Geometry in the frame form reads like the other fields: 16px after Available sizes, label type 13/600, helper text right under it */
 #edit-form .eq-geo-section{margin-top:16px!important}
-#edit-form .eq-geo-section>h3{font-size:13px!important;font-weight:600!important;line-height:20.8px!important;color:rgb(52,66,88);margin:0!important}
+#edit-form .eq-geo-section>h3{font-size:var(--text-sm)!important;font-weight:600!important;line-height:20.8px!important;color:rgb(52,66,88);margin:0!important}
 #edit-form .eq-geo-section>.sub{margin:0!important}
 #edit-form .eq-geo-section .geo-sizes{margin-top:12px}
 #edit-form .eq-geo-section .eq-geo-rows:empty{display:none}
@@ -202,7 +202,7 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 .assignment-matrix thead th.eq-chart-th>code{margin:6px 0 0}
 .assignment-cell .eq-gcell{display:inline-flex;align-items:center;gap:12px}
 .assignment-cell .eq-gcell .matrix-check{width:auto}
-.assignment-cell .eq-count{font-size:13px;color:var(--ink-muted)}
+.assignment-cell .eq-count{font-size:var(--text-sm);color:var(--ink-muted)}
 /* Assignment pages as a Frames-style list (no App visibility column). Columns start at --eqa-x and share the rest of the row. */
 .eqa-records{--eqa-x:600px}
 .eqa-records>.eqa-head{position:relative;height:38px;display:flex;align-items:center;padding:0 24px;background:var(--surface-muted);border-bottom:1px solid var(--line-divider);font-size:var(--text-sm);font-weight:600;color:var(--ink-body)}
@@ -226,15 +226,15 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 /* assignment pages: numbers beside the search instead of the big cards; line above the grey header; counts like the grey sub-lines */
 .dcf-body:has(.eqa) .assignment-overview{display:none!important}
 .eqa .toolbar{display:flex;align-items:center;gap:12px}
-.eqa .eqa-stats{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-muted);white-space:nowrap}
+.eqa .eqa-stats{display:flex;align-items:center;gap:8px;font-size:var(--text-sm);color:var(--ink-muted);white-space:nowrap}
 .eqa .eqa-stats strong{color:var(--ink);font-weight:600}
 .eqa .eqa-stats .eqa-warn strong{color:var(--warning-ink,#b25e09)}
 .eqa .toolbar-actions{margin-left:auto}
 .eqa-records>.eqa-head{border-top:1px solid var(--line-divider)}
-.eqa-records .eq-count{font-size:13px;font-weight:400;color:var(--ink-muted)}
-.eqa-records .eqa-cell .matrix-check span{font-size:13px;font-weight:400;color:var(--ink)}
+.eqa-records .eq-count{font-size:var(--text-sm);font-weight:400;color:var(--ink-muted)}
+.eqa-records .eqa-cell .matrix-check span{font-size:var(--text-sm);font-weight:400;color:var(--ink)}
 /* Toast: same as the rest of the site (blue pill, bottom centre), replacing Equipment's white card at the top */
-#toast{top:auto!important;bottom:28px!important;padding:12px 24px!important;border:0!important;border-radius:999px!important;background:#005eb8!important;color:#fff!important;box-shadow:0 10px 36px rgba(30,70,120,.07)!important;font-size:14px!important;font-weight:400!important;line-height:22px!important;max-width:90vw!important}
+#toast{top:auto!important;bottom:28px!important;padding:12px 24px!important;border:0!important;border-radius:999px!important;background:#005eb8!important;color:#fff!important;box-shadow:0 10px 36px rgba(30,70,120,.07)!important;font-size:var(--text-md)!important;font-weight:400!important;line-height:22px!important;max-width:90vw!important}
 /* frame name stops before the first assignment column at any width; smaller indent on narrow windows */
 #records.eqa-records{--eqa-l:171px}
 #records.eqa-records .frame-tree-leaf{padding-left:var(--eqa-l)!important;padding-right:calc(100% - var(--eqa-x) + 48px)!important}
@@ -286,3 +286,89 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 /* categories with no photo: show the illustrated placeholder instead of the plain line bike */
 #records article.card .category-cover:has(>svg){background:var(--surface,#fff) url(assets/category-placeholder.svg?v=3) center/contain no-repeat!important;background-origin:content-box!important;padding:20px;box-sizing:border-box}
 #records article.card .category-cover>svg{display:none}
+/* side panels (add / edit forms and previews): always the full height under the page header, whatever the content */
+.drawer{height:calc(100vh - max(var(--side-edit-top,88px),72px) - 24px)!important}
+/* required fields: a size list with no size picked shows the same red as other fields */
+.size-field.eq-invalid .size-opt input:not(:checked)+span{border-color:var(--danger)}
+/* image: Replace image / Remove under the picture (left-aligned, Remove in red) */
+#edit-form .upload-meta{justify-content:flex-start;margin:8px 0 0}
+#edit-form .upload-links{margin-left:0}
+.link-btn.eq-link-danger{color:var(--danger)}
+/* segmented control: same as the site's .seg39 (Body Dimension Region / Gender) */
+.seg39{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgb(233,238,245);width:max-content}
+.seg39>button{padding:8px 20px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:var(--text-sm);font-weight:600;color:rgb(52,66,88);cursor:pointer;line-height:1.6}
+.seg39>button:hover{color:rgb(16,24,42)}
+.seg39>button.active{background:#fff;color:rgb(16,24,42);box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.seg39>button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.eq-biketype{display:flex;flex-direction:column;gap:6px}
+/* Available sizes: checkbox + label in a row (multi-select), not boxes */
+#edit-form .size-opts{display:flex!important;flex-wrap:wrap;gap:12px 24px}
+#edit-form .size-opt{display:inline-flex;align-items:center;gap:8px}
+#edit-form .size-opt input.vis-box{position:static;width:16px;height:16px;opacity:1}
+#edit-form .size-opt span{display:inline;height:auto;border:0!important;background:none!important;padding:0;font-size:var(--text-md);font-weight:400;color:var(--ink)!important}
+#edit-form .size-field.eq-invalid .size-opt input.vis-box{border-color:var(--danger)}
+/* Bike Geometry size tabs (form and frame panel): underline tabs like the page tabs; thin focus ring */
+#edit-form .eq-geo-section .geo-sizes,.card:has(#geometry-form) .geo-sizes{display:flex!important;gap:24px!important;padding:0!important;margin-bottom:16px;border-bottom:1px solid var(--line-divider)!important}
+.geo-size{height:auto!important;padding:10px 0!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;margin-bottom:-1px;background:none!important;font-size:var(--text-md);font-weight:600;color:var(--ink-body)!important;gap:6px}
+.geo-size.on{border-bottom-color:var(--ink)!important;color:var(--ink)!important}
+.geo-size .geo-count,.geo-size.on .geo-count{background:var(--line-divider)!important;color:var(--ink-muted)!important}
+.geo-size:focus-visible{outline:1px solid var(--brand)!important;outline-offset:2px}
+/* "Edit size charts / Edit algorithms" (go to Rules Library): white secondary button (site .btn) */
+.eqa .toolbar .eq-go-link{white-space:nowrap}
+/* Categories: four cards in a row so every category is on the first screen (two when narrow) */
+#records .grid-categories{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){#records .grid-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the Frame column divider runs down to the card bottom, through the strip that holds the horizontal scrollbar */
+.eqa-records:has(>.eqa-hbar:not([hidden])){background:linear-gradient(var(--line-divider,#e1e6ef),var(--line-divider,#e1e6ef)) no-repeat calc(var(--eqa-x) - 24px) 100%/1px 14px}
+/* Frames list: Size chart and Algorithm columns are the same fixed width (--eq-w: 240px, 160px with the side panel open), set at the right;
+   the frame name takes the rest and stays on one line (ellipsis, full text on hover) so rows keep their height */
+#records:not(.eqa-records) .frame-tree-leaf>.eq-cols{grid-template-columns:var(--eq-w,240px) var(--eq-w,240px)!important;column-gap:24px;justify-content:end;padding-left:24px!important}
+#records:not(.eqa-records) .eq-col .ui-select-wrap,#records:not(.eqa-records) .eq-col select{width:var(--eq-w,240px)!important;max-width:none!important}
+#records:not(.eqa-records) .frame-tree-leaf .frame-tree-copy{min-width:0;overflow:hidden}
+#records:not(.eqa-records) .frame-tree-leaf .frame-tree-copy>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#records:not(.eqa-records) .frame-tree-leaf>.eq-cols{min-width:calc(var(--eq-w,240px) * 2 + 48px)}
+#records.eq-tight:not(.eqa-records) .frame-tree-leaf{grid-template-columns:calc(16px + 84px) 0 minmax(0,1fr) auto!important}
+#records.eq-tight:not(.eqa-records) .frame-tree-leaf>.thumb{visibility:hidden;width:0;min-width:0;overflow:hidden}
+#records.eq-tight:not(.eqa-records) .frame-tree-leaf>.eq-cols{padding-left:8px!important;min-width:calc(var(--eq-w,240px) * 2 + 32px)}
+/* narrow list: a group row's "n visible" note never runs under the Size chart select */
+/* (2026-12-14) narrow list: "● 2" instead of "2 visible" (full text in the hover tooltip) */
+#records.eq-tight:not(.eqa-records) .frame-tree-group>summary>.vis-state[data-n]{font-size:0;gap:4px;white-space:nowrap}
+#records.eq-tight:not(.eqa-records) .frame-tree-group>summary>.vis-state[data-n]::after{content:attr(data-n);font-size:var(--text-sm)}
+/* image links: Remove (delete) at the far left, Replace image at the far right — deleting is always on the left */
+#edit-form .upload-meta .upload-links{width:100%;justify-content:space-between}
+#edit-form .upload-meta #remove-image{order:-1}
+
+/* (2026-12-14, review Candace 3) Bike Geometry table: rows = fields, columns = sizes; field column stays put when it scrolls sideways */
+.eq-geo-table-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line-divider);border-radius:8px}
+.eq-geo-table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--text-sm)}
+.eq-geo-table th,.eq-geo-table td{padding:6px 8px;border-bottom:1px solid var(--line-divider);text-align:left;vertical-align:middle;background:#fff}
+.eq-geo-table tbody tr:last-child>*{border-bottom:0}
+.eq-geo-table thead th{font-weight:600;color:var(--ink-muted);background:var(--surface-subtle,#f7f9fc);white-space:nowrap}
+.eq-geo-table .eq-geo-name{position:sticky;left:0;z-index:1;min-width:140px;border-right:1px solid var(--line-divider)}
+.eq-geo-table thead .eq-geo-name{z-index:2}
+.eq-geo-table .eq-geo-unit{width:64px;min-width:64px}
+.eq-geo-table .eq-geo-size{min-width:72px;text-align:right}
+.eq-geo-table .eq-geo-x{width:36px;padding:0 4px}
+.eq-geo-table input{width:100%;min-width:0;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:var(--text-sm);background:#fff;color:var(--ink)}
+.eq-geo-table .eq-geo-size input{text-align:right;font-variant-numeric:tabular-nums}
+.eq-geo-table input::placeholder{color:var(--ink-faint,#8490a1);opacity:1}
+.eq-geo-table input.invalid{border-color:var(--danger,#b23932)}
+.eq-geo-table .eq-geo-count{font-weight:500;color:var(--ink-faint,#8490a1);margin-left:2px}
+.eq-geo-table .icon-btn{width:28px;height:28px}
+/* read-only (frame panel) */
+.eq-geo-read th,.eq-geo-read td{padding:10px 12px}
+.eq-geo-read tbody th{font-weight:500;color:var(--ink-body,#344258)}
+.eq-geo-read .eq-geo-u{color:var(--ink-faint,#8490a1);font-weight:400}
+.eq-geo-read td{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.eq-geo-read td.eq-geo-unset{font-weight:400;color:var(--ink-faint,#8490a1)}
+.card.eq-geo-card:has(#geometry-form) .geo-sizes{display:none!important}
+.eq-geo-read .eq-geo-name{min-width:0;white-space:nowrap}
+.eq-geo-read .eq-geo-size{min-width:48px}
+/* (2026-12-14, review Candace 8) one illustration per category type */
+#records article.card .category-cover[data-eq-cat]:has(>svg){background-image:url(assets/categories/road.svg?v=1)!important}
+#records article.card .category-cover[data-eq-cat=gravel]:has(>svg){background-image:url(assets/categories/gravel.svg?v=1)!important}
+#records article.card .category-cover[data-eq-cat=tt]:has(>svg){background-image:url(assets/categories/tt.svg?v=1)!important}
+#records article.card .category-cover[data-eq-cat=mountain]:has(>svg){background-image:url(assets/categories/mountain.svg?v=2)!important}
+/* (2026-12-14, Candace 16 site-wide) empty states: 14px title, 13px grey text, same as the main site */
+.empty h3,.empty-state h3{font-size:var(--text-md)!important;font-weight:600!important;line-height:1.4!important;margin:0 0 4px!important}
+.empty p,.empty-state p{font-size:var(--text-sm)!important;color:var(--ink-muted)!important}
