@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','ui-skeleton.js'];
-  const VERSION='143';
+  const VERSION='145';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -78,10 +78,10 @@ bikeSvg=function(color,large){return '<svg width="'+(large?290:84)+'" height="'+
 var itemPanel=null,backToItem=null;
 function openItem(id){var it=(db[page]||[]).find(function(x){return x.id===id});if(!it)return openDrawer(id);
   if(document.querySelector('#overlay .drawer'))closeDrawer();
-  itemPanel=id;var cat=page==='categories',title=cat?it.name:(it.brand+' '+it.type).trim(),img=cat?(it.imageURL||''):(it.imageURL||('assets/items/'+id+'.webp')),vis=it.appVisibility==='visible',noun=cat?localized('Edit category','編輯分類'):page==='pedals'?localized('Edit pedal','編輯踏板'):localized('Edit saddle','編輯坐墊');
+  itemPanel=id;var cat=page==='categories',title=cat?it.name:(it.brand+' '+it.type).trim(),img=cat?(it.imageURL||''):'',vis=it.appVisibility==='visible',noun=cat?localized('Edit category','編輯分類'):page==='pedals'?localized('Edit pedal','編輯踏板'):localized('Edit saddle','編輯坐墊');
   var n=cat?db.frames.filter(function(f){return f.categoryId===id}).length:0,line=cat?(n+' '+localized(n===1?'frame':'frames','款車架')):((page==='saddles'&&it.modelYear?esc(it.modelYear)+' · ':'')+(vis?localized('Visible in App','App 顯示'):localized('Hidden in App','App 隱藏'))),head=cat?esc(it.name):esc(it.brand)+' · '+esc(it.type);
   $('#overlay').innerHTML='<div class="modal-backdrop"><section class="drawer frame-panel item-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1"><div class="drawer-head"><div><div class="badge-label">'+esc(id)+'</div><h2 id="drawer-title">'+esc(title)+'</h2></div><button class="icon-btn" id="close-drawer" aria-label="'+localized('Close','關閉')+'">'+icon('close')+'</button></div>'+
-    '<div class="drawer-body"><div class="card frame-summary"><div class="frame-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(title)+'" onerror="this.parentNode&&this.parentNode.classList.add(\\'eq-noimg\\');this.remove()">':bikeSvg('#6e7d90',true))+'</div><div><h2>'+head+'</h2><p class="sub">'+line+'</p><button type="button" class="btn frame-panel-edit" data-item-edit="'+esc(id)+'">'+noun+'</button></div></div></div></section></div>';
+    '<div class="drawer-body"><div class="card frame-summary'+(cat?'':' eq-noimg-summary')+'">'+(cat?'<div class="frame-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(title)+'" onerror="this.parentNode&&this.parentNode.classList.add(\\'eq-noimg\\');this.remove()">':bikeSvg('#6e7d90',true))+'</div>':'')+'<div><h2>'+head+'</h2><p class="sub">'+line+'</p><button type="button" class="btn frame-panel-edit" data-item-edit="'+esc(id)+'">'+noun+'</button></div></div></div></section></div>';
   document.body.style.overflow='hidden';$('.drawer').focus();$('#close-drawer').onclick=function(){closeDrawer()};
   $('.modal-backdrop').onclick=function(e){if(e.target.classList.contains('modal-backdrop'))closeDrawer()};$('.drawer').onkeydown=function(e){if(e.key==='Escape')closeDrawer()};
   $('[data-item-edit]').onclick=function(){closeDrawer();openDrawer(id);backToItem=id;var head=document.querySelector('#overlay .drawer-head');if(head){head.insertAdjacentHTML('afterbegin','<button type="button" class="icon-btn drawer-back" aria-label="'+esc(localized('Back to '+title,'返回 '+title))+'">'+icon('arrow',18)+'</button>');head.querySelector('.drawer-back').onclick=function(){closeDrawer()};$('#close-drawer').onclick=function(){backToItem=null;closeDrawer()}}};
@@ -364,6 +364,7 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
     requestAnimationFrame(()=>{const first=[...tree.querySelectorAll('.frame-tree-leaf')].find(l=>l.offsetParent),hr=head.getBoundingClientRect();
       /* even spacing: Frame name → Size chart → Algorithm start the same distance apart, leaving 240px for the last select + 24px */
       /* Size chart and Algorithm are always the same width: 240px, or 160px when the list is narrow (side panel open) */
+      if(!root.querySelector('#records')||!head.isConnected)return;/* left Frames before this frame ran */
       {const rec=root.querySelector('#records'),cw=rec.clientWidth<1000?'160px':'240px';if(rec.style.getPropertyValue('--eq-w')!==cw)rec.style.setProperty('--eq-w',cw);
         /* very narrow (1280 with the panel open): thumbnails hide and the indent shrinks so the name keeps room */
         const tight=rec.clientWidth<760;if(rec.classList.contains('eq-tight')!==tight)rec.classList.toggle('eq-tight',tight)}
@@ -406,24 +407,17 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
     if(el.matches('[data-size-chart-frame]')){const id=el.dataset.sizeChartFrame,f=gaFrames().find(x=>x.id===id),up=f&&gaUp('chart',f);GA.own.chart=GA.own.chart.filter(x=>x!==id);if(!(up&&up.v===el.value))GA.own.chart.push(id);gaSave()}},true);
   root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-size-chart-batch]');if(!b)return;
     const ids=gaFrames().filter(f=>f.categoryId===b.dataset.sizeChartBatch).map(f=>f.id);GA.own.chart=[...new Set([...GA.own.chart,...ids])];gaSave()},true);
-  /* Pedals / Saddles: same row layout as Frames — visibility checkbox, 84×52 product image, then the name (brand + model)
+  /* Pedals / Saddles: same row layout as Frames — visibility checkbox, then the name (no photo: the back end has no pictures for them, PM 2026-12-14) (brand + model)
      with "● Visible · ID (· year)" underneath. The ID / Brand / Type / Year columns fold into that block. */
   const eqItems=()=>{const r=routeOf();if(r!=='pedals'&&r!=='saddles')return;const table=root.querySelector('#records table');if(!table)return;
-    table.classList.add('eq-flat');const list=(api&&api.items)?api.items(r):[];
+    table.classList.add('eq-flat','eq-nothumb');const list=(api&&api.items)?api.items(r):[];
     const hr=table.tHead&&table.tHead.rows[0];if(hr&&!hr.dataset.eq){hr.dataset.eq='1';[...hr.cells].slice(1).forEach(c=>c.remove());hr.insertAdjacentHTML('beforeend',`<th class="eq-name-th"></th>`)}
     const nameTh=hr&&hr.querySelector('.eq-name-th');if(nameTh){const v=r==='pedals'?eqText('Pedal','踏板'):eqText('Saddle','坐墊');if(nameTh.textContent!==v)nameTh.textContent=v}
     [...(table.tBodies[0]?.rows||[])].forEach(row=>{if(row.dataset.eq||!row.dataset.row)return;row.dataset.eq='1';const id=row.dataset.row,cells=[...row.cells],item=list.find(x=>x.id===id)||{};
       const state=row.querySelector('.vis-state'),brand=cells[2]?.textContent.trim()||item.brand||'',type=cells[3]?.textContent.trim()||item.type||'',year=r==='saddles'?(cells[4]?.textContent.trim()||item.modelYear||''):'';
-      const img=item.imageURL||`assets/items/${id}.webp`;/* missing file → plain image icon */cells.slice(1).forEach(c=>c.remove());
-      row.insertAdjacentHTML('beforeend',`<td class="eq-thumb-cell"><div class="thumb"><img src="${eqEsc(img)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('eq-noimg');this.remove()"></div></td><td class="eq-copy-cell"><div class="frame-tree-copy"><strong class="product-title">${eqEsc(brand)} ${eqEsc(type)}</strong><span>${state?state.outerHTML:''} · ${eqEsc(id)}${year?' · '+eqEsc(year):''}</span></div></td>`)})};
+      cells.slice(1).forEach(c=>c.remove());
+      row.insertAdjacentHTML('beforeend',`<td class="eq-copy-cell"><div class="frame-tree-copy"><strong class="product-title">${eqEsc(brand)} ${eqEsc(type)}</strong><span>${state?state.outerHTML:''} · ${eqEsc(id)}${year?' · '+eqEsc(year):''}</span></div></td>`)})};
   new MutationObserver(eqItems).observe(root,{childList:true,subtree:true});
-  /* Pedals / Saddles: the Add / Edit panel gets the same Image field as frames (first in the form, optional).
-     Choosing an image is a demo: it picks one of the product photos, like the frame form does. */
-  const itemImg=()=>{const r=routeOf();if(r!=='pedals'&&r!=='saddles')return;const form=root.querySelector('form#edit-form');if(!form||form.querySelector('#image-tile'))return;
-    const idEl=root.querySelector('.drawer-head .badge-label'),id=idEl?idEl.textContent.trim():'',item=id&&api&&api.items?api.items(r).find(x=>x.id===id):null,url=(item&&item.imageURL)||(id?`assets/items/${id}.webp`:'');
-    form.querySelector('.form-grid').insertAdjacentHTML('afterend',`<div class="form-section"><h3>${eqText('Image','圖片')}</h3><input name="imageURL" type="hidden" value="${eqEsc(url)}"><button type="button" class="upload-tile" id="image-tile" aria-label="${eqText('Choose image','選擇圖片')}"><span id="image-preview" class="upload-tile-body"></span></button><div class="upload-meta"><span class="upload-links"><button type="button" class="link-btn" id="replace-image" hidden>${eqText('Replace image','更換圖片')}</button></span></div></div>`);
-    if(api&&api.preview)api.preview(url)};
-  new MutationObserver(itemImg).observe(root,{childList:true,subtree:true});
   /* Pedals / Saddles: the row being edited is marked on the whole row (like a frame row), not on the checkbox cell */
   /* the open item is marked in the list: table rows (Pedals / Saddles) and category cards */
   const itemSel=()=>{const t=root.querySelector('#records table.eq-flat');if(!t)return;const b=root.querySelector('.drawer-head .badge-label'),id=b?b.textContent.trim():'';
@@ -433,10 +427,6 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
   const itemRow=e=>{const r=routeOf();if(!['pedals','saddles','categories'].includes(r)||!api||!api.openItem||!e.target.closest)return null;if(e.target.closest('input,label,button,a,select,.vis-row'))return null;return e.target.closest('#records table.eq-flat tbody tr[data-row]')};
   root.addEventListener('click',e=>{const tr=itemRow(e);if(!tr)return;e.preventDefault();e.stopImmediatePropagation();api.openItem(tr.dataset.row)},true);
   root.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const tr=itemRow(e);if(!tr)return;e.preventDefault();e.stopImmediatePropagation();api.openItem(tr.dataset.row)},true);
-  let itemBusy=false;
-  root.addEventListener('click',e=>{const r=routeOf();if(r!=='pedals'&&r!=='saddles')return;const t=e.target.closest&&e.target.closest('#image-tile');if(!t||itemBusy||!api)return;
-    const v=root.querySelector('input[name="imageURL"]'),pre=r==='pedals'?'PD':'SD',pool=[1,2,3].map(n=>`assets/items/${pre}-00${n}.webp`).filter(u=>u!==v.value),url=pool[Math.floor(Math.random()*pool.length)];
-    itemBusy=true;api.preview('',true);setTimeout(()=>{itemBusy=false;if(!v.isConnected)return;v.value=url;v.dispatchEvent(new Event('input',{bubbles:true}));api.preview(url)},700)});
   /* Equipment toolbars: Year before Category, and App visibility becomes a toolbar filter (after them).
      The toolbar button drives the existing header menu (Visible / Hidden checkboxes), which opens under it;
      the header keeps "App visibility" as a plain label next to the select-all checkbox. */
@@ -601,13 +591,13 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
   root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-eq-ebike]');if(!b)return;const f=b.closest('form'),cb=f&&f.querySelector('[name=isEbike]');if(!cb)return;const v=b.dataset.eqEbike==='ebike';
     b.parentElement.querySelectorAll('[data-eq-ebike]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});
     if(cb.checked!==v){cb.checked=v;cb.dispatchEvent(new Event('input',{bubbles:true}));cb.dispatchEvent(new Event('change',{bubbles:true}))}});
-  /* Image (frames, categories, pedals, saddles): "Replace image" and "Remove" under the picture once there is one */
+  /* Image (frames, categories): "Replace image" and "Remove" under the picture once there is one */
   const imgLinks=()=>{const rep=root.querySelector('form#edit-form #replace-image');if(!rep)return;let rm=rep.parentElement.querySelector('#remove-image');
     if(!rm){rep.insertAdjacentHTML('afterend',`<button type="button" class="link-btn eq-link-danger" id="remove-image" hidden>${eqText('Remove','移除')}</button>`);rm=rep.parentElement.querySelector('#remove-image')}
     if(rm.hidden!==rep.hidden)rm.hidden=rep.hidden};
   new MutationObserver(imgLinks).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   root.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#remove-image,#replace-image');if(!t)return;const r=routeOf();
-    if(t.id==='replace-image'){if(r==='pedals'||r==='saddles'){e.stopImmediatePropagation();root.querySelector('#image-tile')?.click()}return}
+    if(t.id==='replace-image')return;
     const v=root.querySelector('form#edit-form input[name="imageURL"]');if(!v)return;v.value='';v.dispatchEvent(new Event('input',{bubbles:true}));if(api&&api.preview)api.preview('')});
   root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.eq-vis-btn');if(!b)return;e.preventDefault();e.stopPropagation();const hf=root.querySelector('[data-frame-menu="vis"]');if(!hf)return;hf.click();
     const place=()=>{const pop=root.querySelector('.frame-pop');if(!pop)return;const rc=b.getBoundingClientRect();pop.style.left=Math.round(rc.left)+'px';pop.style.top=Math.round(rc.bottom+4)+'px'};place();requestAnimationFrame(place);setTimeout(place,60)},true);

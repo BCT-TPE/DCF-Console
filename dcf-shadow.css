@@ -379,3 +379,6 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 #records .thumb>img,#records table.eq-flat .thumb>img{position:absolute;inset:4px 8px;width:calc(100% - 16px);height:calc(100% - 8px);object-fit:contain}
 /* (2026-12-14) the DCF frame starts under our 56px header, so 100vh made every short Equipment page scroll by 56px */
 .app-frame{min-height:calc(100vh - 56px)}
+/* (2026-12-14, PM) Pedals / Saddles have no photos in the back end: no thumbnail column, no picture in the preview panel */
+#records table.eq-flat.eq-nothumb tr{grid-template-columns:131px minmax(0,1fr)}
+#records table.eq-flat.eq-nothumb thead th.eq-name-th{grid-column:2/-1}

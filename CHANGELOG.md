@@ -38,6 +38,10 @@ git config core.hooksPath .githooks
   - Frames、Pedals、Saddles、Categories 清單縮圖：圖片原本超出 84×52 框、貼邊，現在完整放進框內並留 4／8px。
   - Equipment 頁面外框扣掉頂部導覽 56px，內容少的頁面不再出現捲軸。
   - README 補上分類清單規則。
+- Pedals、Saddles 移除照片，修正快速切換頁面時的錯誤
+  - 依 PM 回饋（後台沒有圖片資料）：Pedals、Saddles 清單移除縮圖欄，預覽面板移除照片，新增／編輯表單移除 Image 欄位。Frames、Categories 不受影響。
+  - 從 Frames 快速切到其他頁時，主控台不再出現 clientWidth 讀到 null 的錯誤。
+  - README 補上踏板、坐墊沒有照片的規則。
 
 ## 2026-12-11
 
