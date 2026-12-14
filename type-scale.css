@@ -1,5 +1,5 @@
 /* Type scale (2026-12-03). Loaded last.
-   Every font-size in style.css / release-v39.css / audit-v40.css points at one
+   Every font-size in style.css / release-v39.css points at one
    of these tokens; tools/type-scale.py rewrites new CSS onto the scale.
    Weights in use: 400 regular · 500 medium · 600 semibold · 700 bold. */
 :root{

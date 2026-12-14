@@ -12,6 +12,18 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory ~/bike-fitting/fitting-
 Then open http://127.0.0.1:8766/ — it lands on Fitting Tools (`#workspace`).
 API Management is at `#contract`.
 
+## Who draws which page (2026-12-14, Decision 3)
+
+- **Audit Center and Equipment** (`#audit`, `#frames`, `#pedals`, `#saddles`, `#categories`,
+  `#sizeChartAssignments`, `#assignments`, `#visibility`) come only from `dcf/`, the manager's DCF console.
+  `dcf/` is the source of truth; its files are not edited here. Changes go through `dcf-bridge.js`
+  (behaviour) and `dcf-shadow.css` (styles).
+- This app's own copies of those pages (old Audit Center, catalog list, frame detail, visibility and
+  assignment pages, `audit-v40.*`) were deleted. `app.js` keeps the routes (`dcfRoutes`) and draws an
+  empty body for them.
+- When the manager updates the DCF console, copy the new files into `dcf/`, then check every Equipment
+  page and the overrides in `dcf-bridge.js` / `dcf-shadow.css`, which find elements by the DCF markup.
+
 ## Change log and before/after review
 
 - `CHANGELOG.md` — text log of every change, newest first.

@@ -77,7 +77,7 @@
 - **Toast**：約 3 秒，一次只有一個，新的取代舊的，放在畫面下方中間，不蓋住表單。每個完成的動作都有自己的 Toast，例如「Road Standard v1.1 published」。
 - **確認框按鈕**：寫動作本身和對象，例如 `Publish v1.1`，不寫 `Confirm`。
 - **版本清單**：照版本號由新到舊排，Published 不固定排第一。點名稱直接打開它的 Published 版本（沒有就打開最新的），並展開版本清單。
-- **被取代的版本**：發布新版後舊的 Published 變成 `Suspended`：灰色標籤、唯讀，只能 Duplicate。
+- **被取代的版本**：發布新版後舊的 Published 變成 `Suspended`：灰色標籤、唯讀，只能 Duplicate。標籤名稱維持 `Suspended`，不改成 review 建議的 `Replaced`（2026-12-14 決定）。
 - **草稿的影響說明**：草稿寫「Replaces v1.0 on 5 frames when published」，相容性用這幾台車架檢查。沒有車架在用的版本不顯示「相容」。
 - **全大寫**：不用。標題、小標、表頭都照原本的大小寫（Sentence case）。
 - **截斷文字**：滑過顯示深色提示（和 (i) 同一個樣式）。文字沒有被截斷，但版面太窄改用縮寫時（例如「● 2」），用 `data-rf-tip` 放完整文字。

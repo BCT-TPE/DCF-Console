@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','ui-skeleton.js'];
-  const VERSION='145';
+  const VERSION='146';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -154,12 +154,6 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
       if(sub.startsWith('frames/')){if(a.page()!=='frames')a.show('frames');a.openFrame(decodeURIComponent(sub.slice(7)))}
       else a.show(r)})
   }
-  /* Audit banner on our pages: same numbers as the DCF Audit Center (its issue list, demo issues and dates) */
-  auditBanner=function(){if(!api)return'';const a=api.audit();if(!a.critical&&!a.warning)return'';
-    const en=(localStorage.getItem('fitting-ui-language')||'en')==='en';/* same wording as the DCF banner */
-    const c=a.critical?(en?a.critical+' critical':a.critical+' 個重大問題'):(en?'No critical issues':'目前沒有重大問題');
-    const rest=en?`${a.warning} warnings · Latest full scan: ${esc(a.lastScan)}`:`${a.warning} 個警告 · 最近完整掃描：${esc(a.lastScan)}`;
-    return `<button class="audit-banner ${a.critical?'critical':''}" data-nav="audit"><span>${icon('info',17)}</span><strong>${c}</strong><span>${rest}</span><b>${en?'View Audit Center →':'查看 Audit Center →'}</b></button>`};
   const baseRender=render;
   /* design system header: DCF mark + wordmark with the product line under it (same as the DCF console) */
   const brandHtml='<span class="brand-mark"></span><span class="brand-text"><span class="brand-word"></span><span class="brand-sub">Fitting Console</span></span>';
@@ -174,9 +168,8 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
     render()}wasDcf=on});
   wasDcf=isDcf(routeOf());
   if(isDcf(routeOf())&&typeof page!=='undefined'&&page!==routeOf()){page=routeOf()}
-  /* (2026-12-08) Header: the audit banner becomes a notification bell next to the profile, and the language picker
+  /* (2026-12-08) Header: a notification bell next to the profile (the old audit banner is gone), and the language picker
      moves into the profile menu. The numbers are the same as the DCF Audit Center. */
-  auditBanner=function(){return ''};
   const T=(en,tw,cn=tw)=>{const l=localStorage.getItem('fitting-ui-language')||'en';return l==='en'?en:l==='zh-CN'?cn:tw};
   const bellSvg='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   function headerMenus(){const actions=document.querySelector('#app .global-actions');if(!actions)return;

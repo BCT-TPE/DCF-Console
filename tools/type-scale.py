@@ -8,7 +8,7 @@ it again. The scale itself is defined in type-scale.css.
 """
 import re, sys, pathlib
 
-FILES = ['style.css', 'release-v39.css', 'audit-v40.css']
+FILES = ['style.css', 'release-v39.css']
 
 # px value -> token (see type-scale.css for what each step is for)
 def token(px: float) -> str:
@@ -34,7 +34,7 @@ weight_re = re.compile(r'font-weight:(\d{3})')
 # (negative margins keep their sign; -1px/-2px border overlaps are left alone)
 # (halves round up: 2->4, 6->8, 10->12, 18->20; 1px -> 0).
 PAD_FILES = FILES + ['type-scale.css']
-PAD_JS = ['app.js', 'workspace.js', 'contract.js', 'algorithm.js', 'release-v39.js', 'audit-v40.js']
+PAD_JS = ['app.js', 'workspace.js', 'contract.js', 'algorithm.js', 'release-v39.js']
 pad_re = re.compile(r'((?<![a-z-])(?:padding|margin)(?:-[a-z-]+)?:|(?<![a-z-])(?:row-|column-|grid-)?gap:)([^;}"`\']+)')
 px_re = re.compile(r'(?<![\d.])(-?)(\d+(?:\.\d+)?)px')
 

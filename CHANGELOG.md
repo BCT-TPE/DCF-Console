@@ -42,6 +42,10 @@ git config core.hooksPath .githooks
   - 依 PM 回饋（後台沒有圖片資料）：Pedals、Saddles 清單移除縮圖欄，預覽面板移除照片，新增／編輯表單移除 Image 欄位。Frames、Categories 不受影響。
   - 從 Frames 快速切到其他頁時，主控台不再出現 clientWidth 讀到 null 的錯誤。
   - README 補上踏板、坐墊沒有照片的規則。
+- Audit Center、Equipment 以 dcf/ 為準，刪除舊頁面程式
+  - Decision 3：Audit Center 與 Equipment 各頁只由 dcf/ 顯示。刪除主站自己的舊版：車架／踏板／坐墊／分類清單、車架詳細與 Geometry 編輯、Visibility、兩個 Assignment 頁、舊 Audit Center（問題清單、掃描設定、橫幅），以及沒有載入的 audit-v40.js／audit-v40.css。app.js 只保留這些頁面的路由（dcfRoutes）。
+  - README 寫明 dcf/ 是唯一來源，以及主管更新 DCF 後的同步與檢查方式。
+  - 舊版標籤維持 Suspended，寫進 design-system/rules.md。
 
 ## 2026-12-11
 
