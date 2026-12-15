@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='186';
+  const VERSION='190';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -391,7 +391,7 @@ function eqDeleteItem(kind,id,done){var it=(db[kind]||[]).find(function(x){retur
   /* search bar and column header stay pinned under the site header while the list scrolls */
   const eqaStick=()=>{const fc=routeOf()==='frames'&&root.querySelector('#records')?.closest('.card');if(fc&&!fc.classList.contains('eq-stick'))fc.classList.add('eq-stick');/* the Frames list pins its search bar and header the same way */
     const card=root.querySelector('.eqa')||fc,tb=card&&card.querySelector(':scope>.toolbar');if(!tb)return;const gh=document.querySelector('.global-header'),h=gh&&getComputedStyle(gh).position==='sticky'?Math.round(gh.getBoundingClientRect().height):0,t=Math.round(tb.getBoundingClientRect().height);
-    if(card.style.getPropertyValue('--eqa-top')!==h+'px')card.style.setProperty('--eqa-top',h+'px');if(card.style.getPropertyValue('--eqa-tb')!==t+'px')card.style.setProperty('--eqa-tb',t+'px');tb.classList.toggle('eqa-stuck',card.getBoundingClientRect().top<h+24)};
+    if(card.style.getPropertyValue('--eqa-top')!==h+'px')card.style.setProperty('--eqa-top',h+'px');if(card.style.getPropertyValue('--eqa-tb')!==t+'px')card.style.setProperty('--eqa-tb',t+'px');tb.classList.toggle('eqa-stuck',card.getBoundingClientRect().top<h+16)};
   new MutationObserver(eqaStick).observe(root,{childList:true,subtree:true});addEventListener('resize',eqaStick);addEventListener('scroll',eqaStick,{passive:true});
   /* chart columns: one width for all (at least 240px and never narrower than a chart name), filling the row when they fit;
      when they do not, the frame column stays put and the charts slide sideways (scrollbar under the list, trackpad / shift+wheel) */
@@ -530,10 +530,9 @@ function eqDeleteItem(kind,id,done){var it=(db[kind]||[]).find(function(x){retur
     const year=tb.querySelector('#year-filter')?.closest('.ui-select-wrap'),cat=tb.querySelector('#cat-filter')?.closest('.ui-select-wrap');
     if(year&&cat&&(year.compareDocumentPosition(cat)&Node.DOCUMENT_POSITION_PRECEDING))cat.before(year)};
   new MutationObserver(eqToolbar).observe(root,{childList:true,subtree:true});
-  /* (2026-12-15, review Equipment 3) side panel open: only Export shrinks to its icon; its name shows in the site's dark tooltip */
-  const exportTip=()=>{const x=root.querySelector('.toolbar-actions [data-action="export"]');if(!x)return;const on=!!root.querySelector('.dcf-body.side-edit')&&innerWidth>1200,t=eqText('Export','匯出');
-    if(on){if(x.dataset.rfTip!==t){x.dataset.rfTip=t;x.setAttribute('aria-label',t)}}else if(x.dataset.rfTip){delete x.dataset.rfTip;x.removeAttribute('aria-label')}};
-  new MutationObserver(exportTip).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',exportTip);
+  /* (2026-12-15) Equipment has no Export: the manager's toolbar still draws the button, so it is taken out on every page */
+  const noExport=()=>root.querySelectorAll('[data-action="export"]').forEach(b=>b.remove());
+  new MutationObserver(noExport).observe(root,{childList:true,subtree:true});
   /* Bike Geometry: user-facing wording only (the demo / pending-confirmation notes for the team are hidden in dcf-shadow.css) */
   const geoText=()=>{const rows=root.querySelector('#geometry-rows');if(!rows)return;
     const p=rows.querySelector('.empty>p'),t=eqText('Add fields such as Stack and Reach for this size.','為這個尺寸新增 Stack、Reach 等欄位。');if(p&&p.textContent!==t)p.textContent=t;
@@ -556,7 +555,7 @@ function eqDeleteItem(kind,id,done){var it=(db[kind]||[]).find(function(x){retur
   const bikeType=()=>{const cb=root.querySelector('form [name=isEbike][type=checkbox]');if(!cb)return;const lab=cb.closest('label'),sizes=cb.form&&cb.form.querySelector('.size-field');
     if(!sizes||cb.form.querySelector('.eq-biketype'))return;lab.classList.add('eq-hide-ebike');
     const seg=(v,t)=>`<button type="button" data-eq-ebike="${v}" class="${(v==='ebike')===cb.checked?'active':''}" aria-pressed="${(v==='ebike')===cb.checked}">${t}</button>`;
-    sizes.insertAdjacentHTML('beforebegin',`<div class="field eq-biketype"><span class="field-label">${eqText('Bike type','車種')}</span><div class="seg39" role="group" aria-label="${eqText('Bike type','車種')}">${seg('bike',eqText('Bicycle','一般車'))}${seg('ebike','E-bike')}</div></div>`)};
+    sizes.insertAdjacentHTML('beforebegin',`<div class="field eq-biketype"><span class="field-label">${eqText('Bike type','車種')}<span class="required-mark" aria-hidden="true">*</span></span><div class="seg39" role="group" aria-label="${eqText('Bike type','車種')}">${seg('bike',eqText('Bicycle','一般車'))}${seg('ebike','E-bike')}</div></div>`)};
   new MutationObserver(bikeType).observe(root,{childList:true,subtree:true});
   /* Available sizes is a multi-select: plain checkboxes (site checkbox), so it no longer looks like the one-at-a-time size tabs of Bike Geometry */
   const sizeBoxes=()=>{root.querySelectorAll('form#edit-form .size-opt input[name=availableSizes]:not(.vis-box)').forEach(i=>i.classList.add('vis-box'))};
@@ -613,7 +612,7 @@ function eqDeleteItem(kind,id,done){var it=(db[kind]||[]).find(function(x){retur
     r.name=tr.querySelector('[data-fg-name]').value;r.unit=tr.querySelector('[data-fg-unit]').value;tr.querySelectorAll('[data-fg-cell]').forEach(i=>{r.v[i.dataset.fgCell]=i.value})})};
   const fgDraw=()=>{const sec=fg.form.querySelector('.eq-geo-section');if(!sec)return;const sizes=fgSizes();
     const dropped=fg.saved.filter(z=>!sizes.includes(z)&&fgCount(z));
-    const table=!sizes.length?'':`<div class="eq-geo-table-wrap"><table class="eq-geo-table"><thead><tr><th class="eq-geo-name">${eqText('Field','欄位')}</th><th class="eq-geo-unit">${eqText('Unit','單位')}</th>${sizes.map(z=>`<th class="eq-geo-size">${eqEsc(z)} <span class="eq-geo-count">${fgCount(z)}/${fg.rows.length}</span></th>`).join('')}<th class="eq-geo-x"></th></tr></thead><tbody>`+
+    const table=!sizes.length?`<p class="eq-geo-hint">${eqText('Select available sizes to enter geometry.','先勾選可用尺寸，才能填 Geometry。')}</p>`:`<div class="eq-geo-table-wrap"><table class="eq-geo-table"><thead><tr><th class="eq-geo-name">${eqText('Field','欄位')}</th><th class="eq-geo-unit">${eqText('Unit','單位')}</th>${sizes.map(z=>`<th class="eq-geo-size">${eqEsc(z)} <span class="eq-geo-count">${fgCount(z)}/${fg.rows.length}</span></th>`).join('')}<th class="eq-geo-x"></th></tr></thead><tbody>`+
       fg.rows.map((r,i)=>`<tr data-i="${i}"><td class="eq-geo-name"><input data-fg-name value="${eqEsc(r.name)}" placeholder="${eqText('Field name','欄位名稱')}" aria-label="${eqText('Field name','欄位名稱')} ${i+1}"></td><td class="eq-geo-unit"><input data-fg-unit value="${eqEsc(r.unit)}" placeholder="mm" aria-label="${eqText('Unit','單位')} ${i+1}"></td>${sizes.map(z=>`<td class="eq-geo-size"><input data-fg-cell="${eqEsc(z)}" type="number" step="any" value="${eqEsc(r.v[z]??'')}" placeholder="N/A" aria-label="${eqEsc((r.name||eqText('Field','欄位'))+' · '+z)}"></td>`).join('')}<td class="eq-geo-x"><button class="icon-btn" type="button" data-fg-remove="${i}" aria-label="${eqText('Remove field','移除欄位')} ${i+1}">${GEO_X}</button></td></tr>`).join('')+'</tbody></table></div>';
     sec.querySelector('.eq-geo-body').innerHTML=table+(sizes.length?`<button class="btn eq-geo-add" type="button" data-fg-add><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${eqText('Add field','新增欄位')}</button>`:'')+
       (dropped.length?`<p class="sub eq-geo-note">${eqText('Geometry for '+dropped.join(', ')+' will be removed when you save.','儲存後會移除 '+dropped.join('、')+' 的 Geometry。')}</p>`:'')+`<small class="field-error eq-geo-error" role="alert"></small>`;
@@ -734,24 +733,30 @@ function eqDeleteItem(kind,id,done){var it=(db[kind]||[]).find(function(x){retur
   /* (2026-12-14, review Candace 8) Categories is a list like Pedals / Saddles: 64px rows, a 40px icon of the category type
      (or its uploaded photo), the name, and "CAT-001 · 8 frames". The manager's card grid stays in the DOM (hidden) and is
      the source of the rows, so search keeps working; clicking a row opens the preview panel. */
-  const CAT_ICON={road:'<path d="M9 21 11 3M15 21 13 3"/><path d="M12 6v1.5M12 11v2M12 17v2.5"/>',
+  /* road = a road bike: drop bars, straight top tube (2026-12-15, review Equipment 7) */
+  const CAT_ICON={road:'<circle cx="5.5" cy="16.5" r="4"/><circle cx="18.5" cy="16.5" r="4"/><path d="M5.5 16.5 9 9.5h6.8L11.5 16.5z"/><path d="M11.5 16.5 8.3 7.2M6.9 7.2h2.9"/><path d="M18.5 16.5 15.4 7.2h2.2a1.8 1.8 0 0 1 0 3.6h-.6"/>',
     gravel:'<path d="M3 19h18"/><path d="M5.5 16.5c0-1.4 1.1-2.5 2.5-2.5s2.5 1.1 2.5 2.5"/><path d="M12 16.5c0-1.9 1.6-3.5 3.5-3.5S19 14.6 19 16.5"/><circle cx="8" cy="9" r="1.2"/><circle cx="14" cy="7" r="1.2"/><circle cx="18" cy="10" r="1"/>',
     tt:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2.5"/><path d="M10 2.5h4M12 2.5V6"/>',
     mountain:'<path d="m2.5 20 7-12 4.5 7 2.5-3.5 5 8.5z"/><path d="m8 10.5 1.5 1.5 1.5-1.5"/>',
     other:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="m6 16 4-7h6l2 7M10 9l3 7h-3M9 6.5h3"/>'};
   const catType=name=>{const n=String(name).toLowerCase();return /mountain|mtb|山/.test(n)?'mountain':/gravel|礫/.test(n)?'gravel':/\btt\b|tri|計時|三鐵/.test(n)?'tt':/road|公路/.test(n)?'road':'other'};
+  const catSvg=(name,px)=>`<svg class="eq-cat-icon" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_ICON[catType(name)]}</svg>`;
   const catList=()=>{if(routeOf()!=='categories')return;const grid=root.querySelector('#records .grid-categories');if(!grid)return;
     const cards=[...grid.querySelectorAll('article.card[data-row]')],cats=(api&&api.items)?api.items('categories'):[],frames=(api&&api.items)?api.items('frames'):[];
     const rows=cards.map(c=>{const id=c.dataset.row,it=cats.find(x=>x.id===id)||{},img=c.querySelector('.category-cover img');return{id,name:it.name||c.querySelector('h2,h3')?.textContent.trim()||id,n:frames.filter(f=>f.categoryId===id).length,img:img?img.getAttribute('src'):''}});
     const sig=eqText('en','zh')+'|'+rows.map(r=>[r.id,r.name,r.n,r.img].join('~')).join('|');let t=root.querySelector('#records table.eq-cat-list');if(t&&t.dataset.sig===sig)return;
     const box=root.querySelector('#records')?.parentElement;if(box&&!box.classList.contains('card'))box.classList.add('card');const tb=box&&box.querySelector(':scope>.toolbar');if(tb&&tb.hasAttribute('style'))tb.removeAttribute('style');/* same white card around toolbar + list as Pedals */
     if(!t){t=document.createElement('table');t.className='eq-flat eq-cat-list';grid.after(t)}t.dataset.sig=sig;
-    t.innerHTML=`<thead><tr><th class="eq-name-th">${eqText('Category','分類')}</th></tr></thead><tbody>${rows.map(r=>`<tr class="is-link" data-row="${eqEsc(r.id)}" tabindex="0" aria-label="${eqEsc(eqText('Preview ','預覽 ')+r.name)}"><td class="eq-thumb-cell"><div class="thumb eq-cat-thumb">${r.img?`<img src="${eqEsc(r.img)}" alt="" loading="lazy">`:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_ICON[catType(r.name)]}</svg>`}</div></td><td class="eq-copy-cell"><div class="frame-tree-copy"><strong class="product-title">${eqEsc(r.name)}</strong><span>${eqEsc(r.id)} · ${r.n} ${r.n===1?eqText('frame','款車架'):eqText('frames','款車架')}</span></div></td></tr>`).join('')}</tbody>`};
+    t.innerHTML=`<thead><tr><th class="eq-name-th">${eqText('Category','分類')}</th></tr></thead><tbody>${rows.map(r=>`<tr class="is-link" data-row="${eqEsc(r.id)}" tabindex="0" aria-label="${eqEsc(eqText('Preview ','預覽 ')+r.name)}"><td class="eq-thumb-cell"><div class="thumb eq-cat-thumb">${r.img?`<img src="${eqEsc(r.img)}" alt="" loading="lazy">`:catSvg(r.name,32)}</div></td><td class="eq-copy-cell"><div class="frame-tree-copy"><strong class="product-title">${eqEsc(r.name)}</strong><span>${eqEsc(r.id)} · ${r.n} ${r.n===1?eqText('frame','款車架'):eqText('frames','款車架')}</span></div></td></tr>`).join('')}</tbody>`};
   new MutationObserver(catList).observe(root,{childList:true,subtree:true});
   /* the category preview panel links to its frames: Frames opens with the Category filter set */
   const catGo=()=>{if(routeOf()!=='categories')return;const p=root.querySelector('.item-panel');if(!p||p.querySelector('[data-cat-frames]'))return;const id=p.querySelector('.drawer-head .badge-label')?.textContent.trim(),info=p.querySelector('.frame-summary>div:last-child');if(!id||!info)return;
     const n=((api&&api.items)?api.items('frames'):[]).filter(f=>f.categoryId===id).length;if(!n)return;
     info.insertAdjacentHTML('beforeend',`<button type="button" class="btn frame-panel-edit" data-cat-frames="${eqEsc(id)}">${eqText(`View ${n} ${n===1?'frame':'frames'}`,`查看 ${n} 款車架`)}</button>`)};
+  /* the preview panel shows the same icon as the list */
+  const catPic=()=>{if(routeOf()!=='categories')return;const p=root.querySelector('.item-panel'),old=p&&p.querySelector('.frame-image>svg:not(.eq-cat-icon)');if(!old)return;
+    old.parentElement.classList.add('eq-cat-pic');old.outerHTML=catSvg(p.querySelector('.frame-summary h2')?.textContent||'',64)};
+  new MutationObserver(catPic).observe(root,{childList:true,subtree:true});
   new MutationObserver(catGo).observe(root,{childList:true,subtree:true});
   /* (2026-12-15) no Chinese in the English UI: a two-language name the DCF word list doesn't know ("Gravel Bike 礫石車")
      shows its English half, in text and in option labels (data stays as typed) */

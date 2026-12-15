@@ -45,8 +45,10 @@
 .body-data39 tbody tr:hover td{background:transparent}
 /* (2026-12-14) "table tbody tr td" outranks the ".body-data39 tbody tr:hover td{background:transparent}" row-hover reset,
    so the hovered row keeps its light blue and the crossing cell its blue (it was white text on white under a real mouse) */
-.body-data39 table tbody tr td.rf-row,.body-data39 table tbody tr td.rf-col,.body-data39 table thead tr th.rf-col{background:var(--surface-active)}
-.body-data39 table tbody tr td.rf-cross{background:var(--brand);color:var(--surface);font-weight:700}
+/* (2026-12-15, review Candace 10) light grey cross, light blue cell with a brand border: same as the Geometry table in the frame panel */
+.body-data39 table tbody tr td.rf-row,.body-data39 table tbody tr td.rf-col{background:#f4f6f9}
+.body-data39 table thead tr th.rf-col{background:#e9edf3}
+.body-data39 table tbody tr td.rf-cross{background:#e7eef9;box-shadow:inset 0 0 0 1px var(--brand);color:var(--brand)}
 
 /* ---------- Candace 13: list card and detail card end at the same line ---------- */
 body .size-chart-master-detail,body .algorithm-master-detail{align-items:stretch!important}
@@ -85,7 +87,9 @@ body .empty p{font-size:var(--fs-label);color:var(--ink-muted)}
 .eyebrow,.sidebar-context span,.subnav-group>span{text-transform:none!important;letter-spacing:normal!important}
 
 /* (2026-12-14) Workspace Gender: two-button control under its label, same component as the Body Dimension page */
-.wf-shared .rf-gender{display:flex;width:max-content}
+/* (2026-12-15, review Workspace 5) as tall and as wide as the inputs next to it */
+.wf-shared .rf-gender{display:flex;width:100%;height:36px;box-sizing:border-box}
+.wf-shared .rf-gender>button{flex:1 1 0;padding:0 12px;line-height:1}
 
 /* (2026-12-14, Candace 18 (3)) "Inputs changed" bar above the steps: stays in view under the header; the old results are dimmed */
 .wf-stale-all:not([hidden]){display:flex;align-items:center;gap:8px;position:sticky;top:56px;z-index:5;margin:0 0 16px;padding:12px 20px;background:var(--warn-bg);color:var(--warn-text);font-size:var(--fs-label);border-radius:12px;box-shadow:0 2px 8px rgba(16,24,40,.08)}
@@ -107,3 +111,17 @@ body.release39 .module-link.active::after{background:var(--brand)}
 /* (2026-12-15) Workspace 2: the size line under Calculate stays hidden (one place shows the size), except when the size was
    picked by hand and differs from step 2's suggestion: then it shows "step 2 suggests M · Reset to M" */
 #wf-step-3 .wf-size-hint:has(.wf-size.is-diff){display:block}
+
+/* ---------- 2026-12-15 review Workspace 6: Select frame is grouped by model year; frames without a size chart carry a grey tag ---------- */
+.ui-select-menu .ui-select-group{min-height:0;cursor:default}
+.ui-select-menu .ui-select-group:hover{background:none}
+.ui-select-menu li[data-i].rf-off{display:none}
+.ui-select-menu li .rf-opt-tag{margin-left:auto;height:20px;padding:0 8px;background:var(--surface-muted);color:var(--ink-muted);font-size:var(--fs-caption)}
+/* ---------- review Rules 3: five equal columns; only a draft has the sixth (Edit / Delete) ---------- */
+body .size-chart-master-detail>.size-chart-editor{min-width:0}/* the table scrolls inside its card, not the page */
+.size-chart-editor .editable-range-table{min-width:810px}
+.size-chart-editor .editable-range-table:has(th:nth-child(6)){min-width:880px}
+.size-chart-editor .editable-range-table:has(th:nth-child(6)) :is(th,td):first-child{width:110px}
+.size-chart-editor .editable-range-table:not(:has(th:nth-child(6))) :is(th,td){width:20%}
+/* phone: the chart header wraps inside its card instead of widening the page */
+@media(max-width:770px){.size-chart-editor>.card-head{flex-wrap:wrap}.size-chart-editor>.card-head>div{min-width:0;max-width:100%}.size-chart-editor .lookup-title-line,body .size-chart-editor .sub.rv-summary{flex-wrap:wrap!important;gap:6px 8px}.size-chart-editor .rv-health{max-width:100%}.size-chart-editor .rv-health-pop{left:0!important;right:auto!important;width:auto!important;min-width:0!important;max-width:calc(100vw - 96px)!important}}

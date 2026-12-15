@@ -36,6 +36,20 @@ watchSearch(document.body);
 /* the Equipment pages live in #dcf-host's shadow root, created by dcf-bridge.js after this file loads */
 (function hostWatch(){const h=document.getElementById('dcf-host');if(h&&h.shadowRoot){watchSearch(h.shadowRoot);/* moving the mouse between two things inside the shadow root fires no event out here, so tooltips listen in there too */h.shadowRoot.addEventListener('mouseover',tipOver)}else setTimeout(hostWatch,200)})();
 
+/* ---------- Workspace 6: the custom menu lists options only, so the frame menu gets its year headings, its grey "No size chart"
+   tags, and no "Select a frame" row. The menu redraws its list on every search, so this runs after each redraw ---------- */
+const frameMenu=()=>{const menu=document.querySelector('body>.ui-select-menu');if(!menu)return;const sel=document.querySelector(`.wf-shared .ui-select[aria-controls="${menu.id}"]`)?.parentElement.querySelector('select[name="frameId"]');if(!sel)return;
+  const ul=menu.querySelector('ul');if(!ul||ul.querySelector('.ui-select-group'))return;let last=null;
+  ul.querySelectorAll('li[data-i]').forEach(li=>{const o=sel.options[+li.dataset.i];if(!o)return;if(!o.value){li.classList.add('rf-off');return}
+    const g=o.parentElement.label;if(g&&g!==last){last=g;li.insertAdjacentHTML('beforebegin',`<li class="ui-select-group" role="presentation">${esc(g)}</li>`)}
+    if(o.dataset.nochart)li.querySelector('span').insertAdjacentHTML('afterend',`<span class="pill rf-opt-tag">${L('No size chart','未指派尺寸表','未指派尺寸表')}</span>`)});
+  /* headings moved the rows down: centre the chosen one again when the menu opens */
+  if(!menu.dataset.rf){menu.dataset.rf='1';const on=ul.querySelector('[aria-selected="true"]');if(on)ul.scrollTop=on.offsetTop-ul.offsetTop-(ul.clientHeight-on.offsetHeight)/2}};
+new MutationObserver(frameMenu).observe(document.body,{childList:true,subtree:true});
+
+/* step 2 is redrawn on its own (no page render), so its link to Size Chart Assignment is bound here */
+document.addEventListener('click',e=>{const b=e.target.closest?.('#wf-step-2 .go-link[data-nav]');if(b&&!b.onclick)navigate(b.dataset.nav)});
+
 /* ---------- Fitting Workspace ---------- */
 const runAll=()=>document.querySelector('[data-wf-run-all]');
 const calcLink=()=>`<button type="button" class="btn link rf-link rf-calc-link">${L('Calculate','計算','计算')}</button>`;
@@ -54,8 +68,6 @@ function polishWorkspace(){const main=document.querySelector('.wf-shared');if(!m
     const syncSeg=()=>seg.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===gsel.value;if(b.classList.contains('active')!==on){b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}});syncSeg()}
   /* Workspace 2: the bike card lists its sizes as text, not as chips that look clickable */
   main.querySelectorAll('.sizes:not(.rf-sizes-text)').forEach(s=>{const z=[...s.querySelectorAll('.size')].map(x=>x.textContent.trim());if(!z.length)return;s.className='sizes rf-sizes-text';s.textContent=L('Sizes: ','尺寸：','尺寸：')+z.join(' · ')});
-  /* the frame dropdown has no group headings in the custom menu: frames without a size chart say so in their own name */
-  const fsel=main.querySelector('select[name="frameId"]');if(fsel)fsel.querySelectorAll('optgroup').forEach((g,gi)=>{if(!gi)return;g.querySelectorAll('option:not([data-rf])').forEach(o=>{o.dataset.rf='1';o.textContent+=' · '+L('no size chart','未指派尺寸表','未指派尺寸表')})});
   /* Candace 18 (1): step 1 has the same empty state as steps 2 and 3 before Calculate */
   const s1=document.querySelector('#wf-step-1 .wf-sec-body');if(s1&&!s1.querySelector('.rf-step1-empty'))s1.insertAdjacentHTML('afterbegin',`<div class="rf-step1-empty"><div class="empty"><div class="empty-icon">${icon('body',20)}</div><h3>${L('Body dimensions not calculated yet','尚未計算身體尺寸','尚未计算身体尺寸')}</h3><p>${L('Complete the shared input, then select “Calculate.”','完成共用輸入後，選擇「計算」。','完成共享输入后，选择「计算」。')}</p></div></div>`);
   /* Candace 18 (2): "Calculate" in the empty-state text is a link that runs it */

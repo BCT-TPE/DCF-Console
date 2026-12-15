@@ -314,9 +314,9 @@
    "name": "Underline tab height",
    "sel": ".audit-tab",
    "expect": {
-    "height": 48
+    "height": 60
    },
-   "from": "README.md Tabs"
+   "from": "README.md Tabs; 60 because the row also holds Scan now (36 + 12 above and below, 2026-12-15)"
   },
   {
    "name": "Toolbar button",

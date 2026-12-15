@@ -32,6 +32,14 @@ git config core.hooksPath .githooks
   - Fitting Workspace：建議尺寸改成同寬小卡；未計算前三個步驟各只有一個空白狀態；結果過期時只有結果變淡，提示條貼齊頁首。
   - 全站：新增 skeleton.js 骨架 loading；欄位錯誤統一為白底紅框、13px 紅字，非數字寫 Numbers only.。
   - 修正：搜尋清單後再按 Edit 時 Geometry 變空白；Equipment 深色提示不出現；手機寬度看不到車架名稱。
+- 移除 Equipment 的 Export，並完成 review「可延後」10 項
+  - Equipment：Frames、Pedals、Saddles、Categories 的篩選列拿掉 Export，只留新增按鈕。
+  - Equipment：Hidden 的項目車名變灰、縮圖變淡；篩選列和預覽面板捲動後停在同一條線；分類清單和預覽用同一個圖示，Road 換成公路車；Add frame 沒勾尺寸時顯示虛線框提示，Bike type 加星號。
+  - Audit Center：分頁和 Scan now 那一列改 60px。
+  - Rules Library：Body Dimension 滑過改淺灰十字加藍框；Sizing Charts 欄寬平均，1280 以上不用左右捲，手機不再撐寬整頁。
+  - Fitting Workspace：Select frame 照年份分組，沒有尺寸表的車架加灰色標籤，第 2 步說明原因並連到 Size Chart Assignment；Gender 跟輸入框同高同寬。
+  - 修正：按 Calculate 之前改 Shared input 不再自動計算，也不會出現過期提示；換成沒有尺寸表的車架重算後，第 2 步不再留著上一台的建議尺寸。
+  - 全站：五頁大標題的位置和字距一致。
 
 ## 2026-12-14
 

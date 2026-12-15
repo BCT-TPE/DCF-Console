@@ -56,7 +56,7 @@
 
 ## 側邊面板
 
-- 清單的列打開面板，清單不動：縮圖、縮排、欄位位置、捲動位置都不變。只有 Export 變成圖示按鈕（滑過顯示深色提示），Add 保留文字。
+- 清單的列打開面板，清單不動：縮圖、縮排、欄位位置、捲動位置都不變。Add 保留文字。
 - 清單變窄（約 760px 以下，例如 1280 寬開著面板）時欄位都保留：勾選框、縮圖、名稱固定在左邊，Size chart 和 Algorithm 在右邊左右捲動，做法和兩個指派頁一樣。篩選列維持一行，搜尋框先縮短，有篩選時只留「Clear」。手機寬度才收掉縮圖。
 - 面板高度不夠 400px 時才捲動頁面。
 - 從詳細進編輯：返回、Cancel、Esc、Save 都回到詳細；X 整個關掉。
@@ -75,7 +75,7 @@
 這幾條來自 12/14 主管 review 的「建議寫進 DESIGN.md 的規則」，網站已照做。
 
 - **下拉選單**：全站用同一個自訂下拉（`dcf/ui-select.js`），不用瀏覽器原生選單。選項超過 8 個才有搜尋框，搜尋框文字跟介面語言（Search／搜尋）。
-- **兩個選項、有預設值**：用兩段式按鈕（`.seg39`），不用下拉。例如 Male／Female、Bicycle／E-bike。
+- **兩個選項、有預設值**：用兩段式按鈕（`.seg39`），不用下拉。例如 Male／Female、Bicycle／E-bike。放在表單裡時跟輸入框一樣高（36px）、一樣寬；放在篩選列（Body Dimension）維持 45px。
 - **必填檢查**：主要按鈕不停用。按下去時所有漏填欄位一起變紅，欄位下方寫原因，跳一個 Toast，捲到第一個漏填處。不用瀏覽器原生的提示框。
 - **名稱不可重複**：同一層的名稱不分大小寫和前後空白，比對英文部分。重複時欄位下方紅字「This name is already used.」。
 - **編輯雙語名稱**：像「Gravel 礫石車」這種中英並列的值，在英文介面的編輯框裡也整串顯示，不只顯示英文，避免存檔時把中文刪掉。
@@ -89,9 +89,16 @@
 - **一個畫面一個主按鈕**：提示條裡的動作用文字按鈕（`.stale-link`：跟提示條同色、粗體、底線），不用藍色實心按鈕。
 - **篩選只放一個地方**：表頭能篩的欄位（App visibility、Size chart、Algorithm），上方篩選列不再放一次。
 - **指派的來源**：跟著上層的車架寫「From Road」；自己設定的車架在名稱後面加灰色 `Custom` 標籤，並有「Reset to Road」。不寫「Use parent」。
-- **長表格**：捲動時表頭固定。車架面板的 Geometry 表滑過時，同列同欄 `#F4F6F9`，交叉那格 `#E7EEF9` 加品牌藍框和藍字。
+- **長表格**：捲動時表頭固定。車架面板的 Geometry 表和 Rules Library 的 Body Dimension 表滑過時，同列同欄 `#F4F6F9`，表頭 `#E9EDF3`，交叉那格 `#E7EEF9` 加品牌藍框和藍字。
 - **Geometry 欄位搜尋**（Add／Edit frame）：表格上方的搜尋框，捲動時固定在上面。英文、中文、程式名稱都能找。不藏其他列，捲到第一個符合的列並加淺藍底，顯示「1 of 2」，Enter 下一個、Shift+Enter 上一個、Esc 清掉。中文名稱寫在 `dcf-bridge.js` 的 `GEO_ZH`。
 - **建議尺寸**（Workspace 第 2 步）：同寬小卡，最多三張一排。順序是小標、尺寸（28px）、Height、Inseam、短標籤（綠色 In range、黃色 Slightly outside）。第一推薦用淺藍底加細藍框，不用像按鈕的色塊。
+- **頁面大標題**：五頁同一個樣式和位置。28px／500、字距一般，距離頁首 34px（1200px 以下 28px，770px 以下 20px），說明文字在標題下 8px。
+- **分頁和按鈕同一列**（Audit Center）：那一列 60px，按鈕 36px，上下各 12px，分頁底線貼著表頭。手機寬度按鈕換到下一行，分頁 48px。
+- **Hidden 的資料**（Frames、Pedals、Saddles）：名稱改灰色 `#56657A`、weight 500，縮圖透明度 45%。勾選框和狀態文字不變淡，整列一樣可以點、可以編輯。
+- **並排的固定區塊**：捲動後停在同一條線，頁首下方 16px（Frames 篩選列和車架面板都是 72px）。
+- **分類圖示**：清單（32px）和預覽面板（64px）用同一個圖示，寫在 `dcf-bridge.js` 的 `CAT_ICON`。
+- **要先做別的步驟才會出現的區塊**：放虛線框，寫出要先做什麼，例如「Select available sizes to enter geometry.」。
+- **Select frame 下拉**：照年份分組，新的在上面。「Select a frame」只當提示文字，不放進選項。沒有尺寸表的車架還是可以選，右邊加灰色小標籤 `No size chart`，第 2 步寫「This frame has no size chart.」並連到 Size Chart Assignment。
 - **流程步驟**：沒算之前，每個步驟整塊只放一個空白狀態，不放空的輸入框。完成的打勾是 24px 淺綠圓（`#E8F3EC`）加綠勾，要比步驟標題安靜。
 - **骨架 loading**（`skeleton.js`，全站）：要向後端拿資料才用，只在畫面上切換的不用。
   - 進頁、換分頁 900ms：只有資料是灰塊，標題、分頁、按鈕、篩選列、表頭先出現。
@@ -103,6 +110,7 @@
 - **空狀態**：標題 14/600，說明 13px 灰字，圖示 44px，比所在區塊的標題小。
 - **前往其他頁的連結**：一律用文字連結加右箭頭（`.go-link`：深色 13px 粗體、16px 箭頭、沒有框），文字寫出要去哪裡，例如「Edit size charts in Rules Library →」。不用按鈕。
 - **單位**：同一種量全站用同一個單位，數字旁邊寫單位，例如「Height 170–180 cm」。
+- **Workspace 第一次計算**：按 Calculate 之前，改 Shared input 不會自動計算。
 - **Workspace 結果過期**：有結果後再改 Shared input，不會自動重算。步驟上方出現黃色提示條「Inputs changed…」和 Recalculate，貼齊頁首下緣，捲到步驟時標題停在提示條下面。只有結果數值變淡，還能改的欄位（6 個身體尺寸、Frame size）維持原樣。步驟裡的欄位改了則立刻更新該步驟。
 - **API Response Schema**：最後一欄寫 `Built-in`（API 帶入，唯讀，附 (i) 說明）或 `Custom`（手動新增，可編輯的版本後面有 Edit）。
 - **資料只在一個地方改**：同一筆資料不要有兩個編輯入口。Equipment 的指派目前還有兩處，等 PM 決定（review Equipment 1）。
@@ -133,3 +141,4 @@
 - Frame List 的統計卡片（Total frames、Available size combinations）
 - 「NEW RECORD」小標
 - 可用尺寸的「以逗號分隔」文字欄位（改成按鈕）
+- Equipment 的 Export／匯出（2026-12-15）
