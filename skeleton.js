@@ -37,6 +37,8 @@ function blocks(region){const out=[],seen=new Map(),clip=n=>{const p=n.parentEle
     const words=n.matches('button')&&!n.querySelector('svg,img')&&getComputedStyle(n).borderTopStyle==='none'&&/, 0\)$|^transparent$/.test(getComputedStyle(n).backgroundColor);
     if(n.matches(SHAPE)&&!words&&!n.matches('.output-item,.ct-nav-api,.ct-nav-ver')){const r=n.getBoundingClientRect(),s=getComputedStyle(n);if(s.display!=='none'&&s.visibility!=='hidden'&&r.width>4&&r.height>4&&!n.matches('select[data-ui-select]'))
       add(r.left,r.top,r.width,r.height,Math.min(r.height/2,n.matches('.pill,.page-tab-count')?99:6),n);return}
+    /* the grey line under a name ("● Visible · FR-001 · S / M / L") is one bar, dot included */
+    if(n.matches('.frame-tree-copy>span')){const g=document.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();if(r.width>2)add(r.left,r.top+(r.height-12)/2,r.width,12,6,n);return}
     n.childNodes.forEach(walk)};
   walk(region);return out}
 function paint(job){const now=job.find();
@@ -51,7 +53,8 @@ let queued=false;const repaint=()=>{if(queued||!jobs.size)return;queued=true;req
 /* content drawn again while loading: hide it before the browser paints it, then measure again */
 const onMut=()=>{if(!jobs.size)return;jobs.forEach(j=>j.find().forEach(e=>{if(!e.classList.contains('sk-load')){e.classList.add('sk-load');j.on.add(e)}}));jobs.forEach(paint)};
 const OBS={childList:true,subtree:true,characterData:true};new MutationObserver(onMut).observe(document.getElementById('app'),OBS);
-let shadowSeen=null;const watch=()=>{const s=shadow();if(s&&s!==shadowSeen){shadowSeen=s;new MutationObserver(()=>{onMut();panelCheck()}).observe(s,OBS);bind(s)}};
+let shadowSeen=null;const watch=()=>{const s=shadow();if(s&&s!==shadowSeen){shadowSeen=s;/* styles too: the Equipment lists place their columns by hand right after drawing, and the blocks must follow before they show */
+  new MutationObserver(()=>{onMut();panelCheck()}).observe(s,{...OBS,attributes:true,attributeFilter:['style']});bind(s)}};
 function stop(key,done){const j=jobs.get(key);if(!j)return;jobs.delete(key);j.layer.remove();
   for(const e of j.on){if([...jobs.values()].some(x=>x.on.has(e)))continue;e.classList.remove('sk-load');if(done){e.classList.add('sk-in');setTimeout(()=>e.classList.remove('sk-in'),300)}}}
 function start(key,sel,ms){stop(key);if(key==='page')stop('table');const layer=document.createElement('div');layer.className='sk-layer';layer.setAttribute('aria-hidden','true');document.body.append(layer);

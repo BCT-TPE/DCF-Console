@@ -40,6 +40,12 @@ git config core.hooksPath .githooks
   - Fitting Workspace：Select frame 照年份分組，沒有尺寸表的車架加灰色標籤，第 2 步說明原因並連到 Size Chart Assignment；Gender 跟輸入框同高同寬。
   - 修正：按 Calculate 之前改 Shared input 不再自動計算，也不會出現過期提示；換成沒有尺寸表的車架重算後，第 2 步不再留著上一台的建議尺寸。
   - 全站：五頁大標題的位置和字距一致。
+- 修正 Workspace 第 2 步沒有結果、Frames 骨架跑版、側邊面板按鈕與高度
+  - Workspace：發布新版尺寸表時，上層（年份、品牌、Bicycle、分類）的指派一起換到新版，不再把 Suspended 的舊版寫回車架；已經指到舊版的資料載入時自動修正
+  - Workspace：沒有可用的尺寸表時，第 2 步顯示「This frame has no size chart.」和指派連結
+  - Equipment Frames：骨架 loading 跟著下拉選單的位置重新量，上層幾列不再擠到左邊；車架名稱下面的小字合成一條
+  - Equipment 側邊面板：Edit、Add field、Cancel、Save 和返回鍵統一成 36 高，跟全站一樣
+  - Equipment 側邊面板：手機和平板撐滿整個螢幕
 
 ## 2026-12-14
 

@@ -5,7 +5,7 @@
    "name": "Button",
    "sel": ".btn:not(.link):not(.small)",
    "expect": {
-    "height": 40,
+    "height": 36,
     "radius": 6,
     "size": 14,
     "weight": 500

@@ -49,6 +49,16 @@ const familyOf=c=>sizeCharts.filter(x=>fam(x)===fam(c)).sort((a,b)=>verCmp(b.ver
   if(keep)for(const x of f)if(x.status==='draft'&&verCmp(x.version,keep.version)<=0){x.status='suspended';changed=true}
   for(const x of f.filter(x=>x.status==='draft').slice(1)){x.status='suspended';changed=true}}
   if(changed)saveSizeCharts();if(moved)saveSizeChartAssignments()})();
+/* (2026-12-15) an assignment always points at the Published version. Publishing used to move the frames but not the parent rows
+   (Year, Brand, Bicycle, Category), so the next change in Equipment wrote the suspended chart back onto every frame under them
+   and Fitting Workspace step 2 had nothing to run. Runs on load (repairs saved data) and after every publish. */
+function followPublished(){const live=id=>{const c=sizeCharts.find(x=>x.id===id);return c?c.status==='published'?id:familyOf(c).find(x=>x.status==='published')?.id||'':''};
+  let moved=false;for(const [k,id] of Object.entries(sizeChartAssignments))if(id&&live(id)!==id){sizeChartAssignments[k]=live(id);moved=true}if(moved)saveSizeChartAssignments();
+  let g;try{g=JSON.parse(localStorage.getItem('frame-group-assign-v1'))}catch{}if(!g)return;let up=false;
+  for(const [k,id] of Object.entries(g.chart||{})){const to=live(id);if(to!==id){if(to)g.chart[k]=to;else delete g.chart[k];up=true}}
+  for(const [k,id] of Object.entries(g.algo||{}))if(!studio.algorithms.some(a=>a.id===id&&a.versions.some(v=>v.status==='published'))){delete g.algo[k];up=true}
+  if(up){localStorage.setItem('frame-group-assign-v1',JSON.stringify(g));dispatchEvent(new Event('group-assign-changed'))}}
+followPublished();
 const familyPick=f=>f.find(x=>x.status==='published')||f.find(x=>x.status==='draft')||f[0];
 const chartDraft=f=>f.find(x=>x.status==='draft');
 const chartNextVer=f=>verNext(f.filter(x=>x.status!=='draft').map(x=>x.version));
@@ -99,7 +109,7 @@ function chartPublish(){const chart=selectedSizeChart();if(!chart.rows.length){t
     :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
   studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>`,()=>{
     if(old){old.status='suspended';for(const k of users)sizeChartAssignments[k]=chart.id;if(n)saveSizeChartAssignments()}
-    chart.version=next;chart.status='published';saveSizeCharts();publishedToast(chart.name,next)});publishBtn(next)}
+    chart.version=next;chart.status='published';saveSizeCharts();followPublished();publishedToast(chart.name,next)});publishBtn(next)}
 function chartDelete(){const chart=selectedSizeChart();if(chart.status!=='draft')return;
   const users=Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===chart.id),to=familyOf(chart).find(x=>x!==chart&&x.status==='published');
   const nm=esc(chart.name);studioDialog(L(`Delete the draft of ${nm}?`,`刪除 ${nm} 的草稿？`,`删除 ${nm} 的草稿？`),`<p class="ct-confirm">${L('This draft and its changes will be removed. This cannot be undone.','這份草稿和它的修改都會被移除，無法復原。','这份草稿和它的修改都会被移除，无法复原。')}${framesNote(users.length,to?.version)}</p>`,()=>{

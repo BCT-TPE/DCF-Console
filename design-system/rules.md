@@ -84,6 +84,7 @@
 - **版本清單**：照版本號由新到舊排，Published 不固定排第一。點名稱直接打開它的 Published 版本（沒有就打開最新的），並展開版本清單。
 - **版本狀態**（2026-12-15 決定 1）：Rules Library 是 Draft → Published → Suspended，沒有 Testing。API 多一個測試階段：Draft → Testing → Published → Suspended（原本的 Active 改名 `Testing`，Draft 上的按鈕是 `Start testing`）。Testing 可以改、可以在 Fitting Workspace 測，標籤用黃色（跟 `.pill.amber` 同色）。Workspace 的版本選單用一樣的狀態名稱，Published 排第一個、預設選它，不另外取新名稱。
 - **被取代的版本**：Rules Library 和 API 一樣，發布新版後舊的 Published 變成 `Suspended`：灰色標籤、唯讀，只能 Duplicate。標籤名稱維持 `Suspended`，不改成 review 建議的 `Replaced`（2026-12-14 決定）。
+- **指派跟著新版走**：發布新版尺寸表時，車架和上層（年份、品牌、Bicycle、分類）的指派一起換到新版，不會留在 Suspended 的舊版。
 - **草稿版本號**：草稿一建立就顯示發布後會用的號碼，清單和標題都寫「v1.1」加 Draft 標籤，Rules Library 和 API 一樣。
 - **草稿的影響說明**（Sizing Charts 和 Algorithms 都有）：草稿寫「Replaces v1.0 on 5 frames when published」，相容性用這幾台車架檢查。沒有車架在用的草稿寫「Not used by any frame yet」，不顯示綠色「相容」。
 - **一個畫面一個主按鈕**：提示條裡的動作用文字按鈕（`.stale-link`：跟提示條同色、粗體、底線），不用藍色實心按鈕。

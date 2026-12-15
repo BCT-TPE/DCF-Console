@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='190';
+  const VERSION='193';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -315,7 +315,8 @@ function eqDeleteItem(kind,id,done){var it=(db[kind]||[]).find(function(x){retur
      A parent value applies to every frame below it; the nearest parent wins; a frame's own choice wins over any parent.
      The effective value is written onto each frame, so the fitting logic keeps reading the per-frame assignment. */
   const GA_KEY='frame-group-assign-v1',gaBlank=()=>({chart:{},algo:{},own:{chart:[],algo:[]}});
-  let GA;try{GA=Object.assign(gaBlank(),JSON.parse(localStorage.getItem(GA_KEY)||'{}'))}catch{GA=gaBlank()}
+  let GA;const gaLoad=()=>{try{GA=Object.assign(gaBlank(),JSON.parse(localStorage.getItem(GA_KEY)||'{}'))}catch{GA=gaBlank()}};gaLoad();
+  addEventListener('group-assign-changed',gaLoad);/* rules-versions.js moved the parent rows to a newly published chart */
   const gaSave=()=>localStorage.setItem(GA_KEY,JSON.stringify(GA));
   const gaFrames=()=>{try{return api&&api.items?api.items('frames'):[]}catch{return []}};
   const gaPath=f=>[String(f.modelYear),f.brandName,f.isEbike?'E-bike':'Bicycle',f.categoryId];

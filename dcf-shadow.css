@@ -32,6 +32,9 @@ th{font-weight:600}
 /* the page subtitle already says this */
 .page-head + .notice{display:none}
 .content .btn:not(.link),.content .btn.small{height:36px;min-height:36px}
+/* the side panel is outside .content: Edit, Add field, Cancel and Save are 36px too, and so is the back arrow */
+.drawer .btn:not(.link,.frame-panel-edit){height:36px;min-height:36px}
+.drawer-head .icon-btn.drawer-back{width:36px;min-width:36px;height:36px;min-height:36px}
 /* Equipment: title + description above the tabs, spaced like Rules Library (title 28px from the header, 8px to the description, 20px to the tabs) */
 .content>.page-head.eq-head{margin-top:0;margin-bottom:20px!important}
 .content>.page-head.eq-head p{margin-top:8px}
@@ -282,7 +285,9 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 #records article.card .category-cover:has(>svg){background:var(--surface,#fff) url(assets/category-placeholder.svg?v=3) center/contain no-repeat!important;background-origin:content-box!important;padding:20px;box-sizing:border-box}
 #records article.card .category-cover>svg{display:none}
 /* side panels (add / edit forms and previews): always the full height under the page header, whatever the content */
-.drawer{height:calc(100vh - max(var(--side-edit-top,88px),72px) - 24px)!important}
+@media (min-width:1201px){.drawer{height:calc(100vh - max(var(--side-edit-top,88px),72px) - 24px)!important}}
+/* tablet and phone: the panel covers the page, so it fills the whole screen */
+@media (max-width:1200px){.drawer{height:100vh!important;height:100dvh!important;max-height:none!important}}
 /* required fields: a size list with no size picked shows the same red as other fields */
 .size-field.eq-invalid .size-opt input:not(:checked)+span{border-color:var(--danger)}
 /* image: Replace image / Remove under the picture (left-aligned, Remove in red) */
