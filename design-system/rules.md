@@ -45,6 +45,7 @@
 - 只能輸入數字的欄位（時間、每隔多久、每月幾日）：打字母時不收，提示行馬上變紅字「只能輸入數字。」。
 - 時間用四格數字（HH:MM），打完一格自動跳下一格；可以貼上 `0300`。
 - 主要按鈕不停用。按下去才檢查，錯誤顯示在欄位下方，焦點移到第一個錯的欄位。
+- 欄位出錯的樣子（全站同一種）：白底、`danger` 紅框、3px 淡紅外框（`--shadow-focus-danger`），下方紅字 13px／500，離欄位 4px。空的寫「Enter a value.」或「This field is required.」，不是數字寫「Numbers only.」。
 - 彈窗的標題列和底部按鈕固定，中間內容捲動。Esc 關閉。
 
 ## App 顯示（Frame、Pedal、Saddle 清單）
@@ -55,10 +56,14 @@
 
 ## 側邊面板
 
-- 清單的列打開面板，清單不動：縮圖、縮排、欄位位置、捲動位置都不變。只有 Export、Add 變成圖示按鈕。
+- 清單的列打開面板，清單不動：縮圖、縮排、欄位位置、捲動位置都不變。只有 Export 變成圖示按鈕（滑過顯示深色提示），Add 保留文字。
+- 清單變窄（約 760px 以下，例如 1280 寬開著面板）時欄位都保留：勾選框、縮圖、名稱固定在左邊，Size chart 和 Algorithm 在右邊左右捲動，做法和兩個指派頁一樣。篩選列維持一行，搜尋框先縮短，有篩選時只留「Clear」。手機寬度才收掉縮圖。
 - 面板高度不夠 400px 時才捲動頁面。
 - 從詳細進編輯：返回、Cancel、Esc、Save 都回到詳細；X 整個關掉。
-- 有未儲存的 Bike Geometry 時，關面板、換車架、按 Edit frame、換頁都先跳「Discard unsaved changes?」。按 Discard 後繼續剛剛的動作。重新整理只能用瀏覽器原生提醒。
+- Add／Edit 面板（Frames、Pedals、Saddles、Categories）有改動時，關面板（X、Cancel、返回箭頭、點背景、Esc）、換車架、換分頁、換頁都先跳「Save changes to <name>?」（新增時是「Save this new frame?」），內文「Your changes will be lost if you leave without saving.」，按鈕 Leave 和藍色 Save，右上角 X 是留下來繼續改。Save 存好再繼續剛剛的動作，必填沒填就留在表單、欄位標紅；Leave 不存直接繼續。沒改動就直接關。重新整理只能用瀏覽器原生提醒。
+
+- 預覽面板（Frames、Pedals、Saddles、Categories）的標題列右邊是 `Edit`、`⋯`、分隔線、X，跟 Algorithms 一樣。紅字 Delete 收在 `⋯` 裡，不直接放在畫面上。Esc 先關選單，再關面板。
+- 車架 Geometry 的欄位順序永遠照標準的 21 個欄位（`GEO_STD`），自己加的欄位接在後面，面板和表單一樣。
 
 ## 提示
 
@@ -77,14 +82,28 @@
 - **Toast**：約 3 秒，一次只有一個，新的取代舊的，放在畫面下方中間，不蓋住表單。每個完成的動作都有自己的 Toast，例如「Road Standard v1.1 published」。
 - **確認框按鈕**：寫動作本身和對象，例如 `Publish v1.1`，不寫 `Confirm`。
 - **版本清單**：照版本號由新到舊排，Published 不固定排第一。點名稱直接打開它的 Published 版本（沒有就打開最新的），並展開版本清單。
-- **被取代的版本**：發布新版後舊的 Published 變成 `Suspended`：灰色標籤、唯讀，只能 Duplicate。標籤名稱維持 `Suspended`，不改成 review 建議的 `Replaced`（2026-12-14 決定）。
-- **草稿的影響說明**：草稿寫「Replaces v1.0 on 5 frames when published」，相容性用這幾台車架檢查。沒有車架在用的版本不顯示「相容」。
+- **版本狀態**（2026-12-15 決定 1）：Rules Library 是 Draft → Published → Suspended，沒有 Testing。API 多一個測試階段：Draft → Testing → Published → Suspended（原本的 Active 改名 `Testing`，Draft 上的按鈕是 `Start testing`）。Testing 可以改、可以在 Fitting Workspace 測，標籤用黃色（跟 `.pill.amber` 同色）。Workspace 的版本選單用一樣的狀態名稱，Published 排第一個、預設選它，不另外取新名稱。
+- **被取代的版本**：Rules Library 和 API 一樣，發布新版後舊的 Published 變成 `Suspended`：灰色標籤、唯讀，只能 Duplicate。標籤名稱維持 `Suspended`，不改成 review 建議的 `Replaced`（2026-12-14 決定）。
+- **草稿版本號**：草稿一建立就顯示發布後會用的號碼，清單和標題都寫「v1.1」加 Draft 標籤，Rules Library 和 API 一樣。
+- **草稿的影響說明**（Sizing Charts 和 Algorithms 都有）：草稿寫「Replaces v1.0 on 5 frames when published」，相容性用這幾台車架檢查。沒有車架在用的草稿寫「Not used by any frame yet」，不顯示綠色「相容」。
+- **一個畫面一個主按鈕**：提示條裡的動作用文字按鈕（`.stale-link`：跟提示條同色、粗體、底線），不用藍色實心按鈕。
+- **篩選只放一個地方**：表頭能篩的欄位（App visibility、Size chart、Algorithm），上方篩選列不再放一次。
+- **指派的來源**：跟著上層的車架寫「From Road」；自己設定的車架在名稱後面加灰色 `Custom` 標籤，並有「Reset to Road」。不寫「Use parent」。
+- **長表格**：捲動時表頭固定。車架面板的 Geometry 表滑過時，同列同欄 `#F4F6F9`，交叉那格 `#E7EEF9` 加品牌藍框和藍字。
+- **Geometry 欄位搜尋**（Add／Edit frame）：表格上方的搜尋框，捲動時固定在上面。英文、中文、程式名稱都能找。不藏其他列，捲到第一個符合的列並加淺藍底，顯示「1 of 2」，Enter 下一個、Shift+Enter 上一個、Esc 清掉。中文名稱寫在 `dcf-bridge.js` 的 `GEO_ZH`。
+- **建議尺寸**（Workspace 第 2 步）：同寬小卡，最多三張一排。順序是小標、尺寸（28px）、Height、Inseam、短標籤（綠色 In range、黃色 Slightly outside）。第一推薦用淺藍底加細藍框，不用像按鈕的色塊。
+- **流程步驟**：沒算之前，每個步驟整塊只放一個空白狀態，不放空的輸入框。完成的打勾是 24px 淺綠圓（`#E8F3EC`）加綠勾，要比步驟標題安靜。
+- **骨架 loading**（`skeleton.js`，全站）：要向後端拿資料才用，只在畫面上切換的不用。
+  - 進頁、換分頁 900ms：只有資料是灰塊，標題、分頁、按鈕、篩選列、表頭先出現。
+  - 篩選、排序 450ms：只換表格內容。搜尋等停止打字 0.3 秒後才換。
+  - 第一次打開某個車架的面板或 Edit frame、Workspace 按 Calculate、Rules Library 換尺寸表或演算法、API 換版本：資料區。
+  - 不用：打開載入過的面板、勾 App visibility、切換輸出項目。接上後端後，150ms 內就回來的也不顯示。
 - **全大寫**：不用。標題、小標、表頭都照原本的大小寫（Sentence case）。
 - **截斷文字**：滑過顯示深色提示（和 (i) 同一個樣式）。文字沒有被截斷，但版面太窄改用縮寫時（例如「● 2」），用 `data-rf-tip` 放完整文字。
 - **空狀態**：標題 14/600，說明 13px 灰字，圖示 44px，比所在區塊的標題小。
-- **前往其他頁的連結**：用白色次要按鈕或文字連結，不用藍色主按鈕。
+- **前往其他頁的連結**：一律用文字連結加右箭頭（`.go-link`：深色 13px 粗體、16px 箭頭、沒有框），文字寫出要去哪裡，例如「Edit size charts in Rules Library →」。不用按鈕。
 - **單位**：同一種量全站用同一個單位，數字旁邊寫單位，例如「Height 170–180 cm」。
-- **Workspace 結果過期**：有結果後再改 Shared input，不會自動重算。步驟上方出現黃色提示條「Inputs changed…」和 Recalculate，固定在頁首下方，舊結果變淡。步驟裡的欄位改了則立刻更新該步驟。
+- **Workspace 結果過期**：有結果後再改 Shared input，不會自動重算。步驟上方出現黃色提示條「Inputs changed…」和 Recalculate，貼齊頁首下緣，捲到步驟時標題停在提示條下面。只有結果數值變淡，還能改的欄位（6 個身體尺寸、Frame size）維持原樣。步驟裡的欄位改了則立刻更新該步驟。
 - **API Response Schema**：最後一欄寫 `Built-in`（API 帶入，唯讀，附 (i) 說明）或 `Custom`（手動新增，可編輯的版本後面有 Edit）。
 - **資料只在一個地方改**：同一筆資料不要有兩個編輯入口。Equipment 的指派目前還有兩處，等 PM 決定（review Equipment 1）。
 

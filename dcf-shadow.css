@@ -75,11 +75,6 @@ th{font-weight:600}
 #records table.eq-flat .frame-tree-copy{display:flex;flex-direction:column;gap:6px}
 #records table.eq-flat .product-title{font-size:var(--text-md);font-weight:600;color:var(--ink,#10182a);line-height:1.6}
 #records table.eq-flat .frame-tree-copy>span{font-size:var(--text-sm);color:var(--ink-body,#344258)}
-/* App visibility filter lives in the toolbar now: the header keeps a plain "App visibility" label (no filter icon, not clickable) */
-#records [data-frame-menu="vis"]{pointer-events:none;cursor:default}
-#records [data-frame-menu="vis"]>svg{display:none}
-/* Icon-only toolbar buttons (side edit panel open): no padding, so the + sits in the centre — the Add-button 12px left padding must not apply here */
-@media (min-width:1201px){.dcf-body.side-edit .toolbar-actions .btn,.dcf-body.side-edit .toolbar-actions .btn:has(>svg:first-child path[d="M12 5v14M5 12h14"]){padding:0!important}}
 /* Bike Geometry: hide notes meant for the team (demo mapping pill, pending-confirmation tip, "saved in this browser" note) */
 .card:has(#geometry-form)>.card-head .pill.amber,.card:has(#geometry-form) .geo-title .info-tip,.card:has(#geometry-form) .footer-note{display:none!important}
 /* Bike Geometry card: one spacing rhythm (32 between blocks, 16 title→sizes, 24 inside), no dividers,
@@ -325,9 +320,7 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 #records:not(.eqa-records) .frame-tree-leaf .frame-tree-copy{min-width:0;overflow:hidden}
 #records:not(.eqa-records) .frame-tree-leaf .frame-tree-copy>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #records:not(.eqa-records) .frame-tree-leaf>.eq-cols{min-width:calc(var(--eq-w,240px) * 2 + 48px)}
-#records.eq-tight:not(.eqa-records) .frame-tree-leaf{grid-template-columns:calc(16px + 84px) 0 minmax(0,1fr) auto!important}
 #records.eq-tight:not(.eqa-records) .frame-tree-leaf>.thumb{visibility:hidden;width:0;min-width:0;overflow:hidden}
-#records.eq-tight:not(.eqa-records) .frame-tree-leaf>.eq-cols{padding-left:8px!important;min-width:calc(var(--eq-w,240px) * 2 + 32px)}
 /* narrow list: a group row's "n visible" note never runs under the Size chart select */
 /* (2026-12-14) narrow list: "● 2" instead of "2 visible" (full text in the hover tooltip) */
 #records.eq-tight:not(.eqa-records) .frame-tree-group>summary>.vis-state[data-n]{font-size:0;gap:4px;white-space:nowrap}
@@ -342,7 +335,7 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 .eq-geo-table th,.eq-geo-table td{padding:6px 8px;border-bottom:1px solid var(--line-divider);text-align:left;vertical-align:middle;background:#fff}
 .eq-geo-table tbody tr:last-child>*{border-bottom:0}
 .eq-geo-table thead th{font-weight:600;color:var(--ink-muted);background:var(--surface-subtle,#f7f9fc);white-space:nowrap}
-.eq-geo-table .eq-geo-name{position:sticky;left:0;z-index:1;min-width:140px;border-right:1px solid var(--line-divider)}
+.eq-geo-table .eq-geo-name{position:sticky;left:0;z-index:1;min-width:190px;border-right:1px solid var(--line-divider)}
 .eq-geo-table thead .eq-geo-name{z-index:2}
 .eq-geo-table .eq-geo-unit{width:64px;min-width:64px}
 .eq-geo-table .eq-geo-size{min-width:72px;text-align:right}
@@ -384,8 +377,7 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 #records table.eq-flat.eq-nothumb tr{grid-template-columns:131px minmax(0,1fr)}
 #records table.eq-flat.eq-nothumb thead th.eq-name-th{grid-column:2/-1}
 
-/* (2026-12-15, PM) Delete next to Edit in the Frames / Pedals / Saddles preview panel: same text button, red; the confirm's Delete is a red primary */
-.frame-panel .frame-panel-edit.eq-del{color:var(--error)}
+/* delete confirm: the Delete button is a red primary */
 .eq-del-dlg{z-index:1200}
 .btn.primary.ct-danger{border-color:var(--danger,#b23932);background:var(--danger,#b23932);color:#fff}
 .btn.primary.ct-danger:hover{border-color:#962f29;background:#962f29}
@@ -400,3 +392,96 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 .ui-select-menu{z-index:1300}
 /* (2026-12-15) the result line "N frames match · Clear" sits inside the toolbar, after the filters */
 .toolbar>.list-result.eq-res-inbar{align-self:center;padding:0;border:0;white-space:nowrap}
+
+/* ---------- 2026-12-15, manager review: Equipment 3, 5, 6, 8, 10 and Candace 4 ---------- */
+/* side panel open: Export is a 36px icon button, Add keeps its text; the name shows in the site's dark tooltip (data-rf-tip) */
+@media (min-width:1201px){
+  .dcf-body.side-edit .toolbar-actions .btn::after{display:none}
+  .dcf-body.side-edit .toolbar-actions .btn[data-action="export"]{padding:0!important}
+  .dcf-body.side-edit .toolbar-actions .btn[data-action="add"]{width:auto;min-width:0;padding:0 16px 0 12px;gap:8px;font-size:var(--text-md);white-space:nowrap}
+}
+/* 1201–1300 with the panel open: the search box gives way, so the filters and Add stay on one line; the header filter keeps clear of "Frame" */
+@media (min-width:1201px){.dcf-body.side-edit .toolbar .search{min-width:120px}}
+/* preview panel header: Edit, ⋯, divider, close — same button and menu as the Algorithms header */
+.eq-head-acts{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto;padding-right:8px;margin-right:8px;border-right:1px solid var(--line-divider,#e1e6ef)}
+.drawer-head:has(.eq-head-acts){gap:0}
+.drawer-head:has(.eq-head-acts)>div:first-child{flex:1;margin-right:16px}
+.eq-more summary{width:36px;height:36px;border-color:var(--line-ring);border-radius:6px;color:var(--ink-body);font-weight:600}
+.eq-more[open] summary{border-color:var(--brand-line);background:var(--surface-active);color:var(--brand-text)}
+.eq-more .action-popover{border-color:var(--line);border-radius:8px;padding:8px;box-shadow:0 12px 32px rgba(23,50,80,.14)}
+.eq-more .action-popover button{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;font-weight:500;line-height:1.4}
+/* geometry table in the panel: the field column is fixed, the sizes share the rest equally, six sizes fit in 470px */
+.eq-geo-read{table-layout:fixed;width:100%;min-width:calc(182px + var(--eq-n,1)*45px)}
+.eq-geo-read .eq-geo-name{width:182px;min-width:0}
+.eq-geo-read .eq-geo-size{min-width:0;width:auto}
+.eq-geo-read th.eq-geo-name{padding:10px 8px 10px 12px}
+.eq-geo-read th.eq-geo-size,.eq-geo-read td.eq-geo-size{padding:10px 8px 10px 2px}
+.eq-geo-table-wrap.eq-geo-fit,.frame-panel .card.eq-geo-card{overflow:visible}
+.eq-geo-read thead{position:relative;z-index:4}
+.eq-geo-read thead th{position:sticky;top:var(--eq-geo-top,0);z-index:2}
+.eq-geo-read thead th.eq-geo-name{z-index:3}
+.eq-geo-fit .eq-geo-read thead th:first-child{border-top-left-radius:7px}
+.eq-geo-fit .eq-geo-read thead th:last-child{border-top-right-radius:7px}
+.eq-geo-read .eq-x-row,.eq-geo-read .eq-x-col,.eq-geo-read thead th.eq-x-col{background:#f4f6f9}
+.eq-geo-read thead th.eq-x-col{background:#e9edf3}
+.eq-geo-read td.eq-x{background:#e7eef9;box-shadow:inset 0 0 0 1px var(--brand);color:var(--brand)}
+/* edit form: the field names fit, the size columns give way */
+#edit-form .eq-geo-table .eq-geo-size{min-width:68px}
+#edit-form .eq-geo-table .eq-geo-unit{width:58px;min-width:58px}
+/* size chart / algorithm assignment: the frame has its own setting */
+.eqa-name{display:flex;align-items:center;gap:8px;min-width:0}
+.eqa-custom{flex:none;height:20px;padding:0 8px;background:var(--line-row,#eef1f5);color:var(--ink-body,#344258);vertical-align:middle}
+
+/* (2026-12-15, review Candace 15) skeleton loading (skeleton.js): the real data turns transparent, grey blocks are drawn on top */
+.sk-load{pointer-events:none}
+.sk-load,.sk-load *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-decoration-color:transparent!important}
+.sk-load :is(img,svg,input,textarea,button:not(.output-item,.ct-nav-api,.ct-nav-ver),select,.ui-select,.pill,.thumb,.frame-image,.page-tab-count,.vis-state){opacity:0!important}
+.sk-in{animation:sk-in .25s ease-out}
+@keyframes sk-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sk-in{animation:none}}
+
+/* ---------- 2026-12-15, manager review: Candace 2, 7, 9, 14 ---------- */
+/* Frames list, 1280 with the panel open: checkbox, photo and name stay, Size chart and Algorithm slide under them (like the assignment pages) */
+#records.eq-side:not(.eqa-records) .frame-tree-leaf{grid-template-columns:100px 84px var(--eq-nw,180px) minmax(0,1fr)!important;column-gap:16px!important;padding-right:0!important}
+#records.eq-side:not(.eqa-records) .frame-tree-leaf>.eq-cols{position:relative;align-self:stretch;margin:-16px 0 -16px -16px;min-width:0;padding-left:24px!important;justify-content:start;overflow:clip}
+#records.eq-side .eq-cols>.eq-col,#records.eq-side .eq-gcols>.eq-col,#records.eq-side>.frame-thead .eq-th:not([data-eq-col=name]){transform:translateX(calc(-1 * var(--eq-sx,0px)))}
+#records.eq-side .frame-tree-group>summary>.eq-gcols{clip-path:inset(0 0 0 var(--eq-x,420px))}
+#records.eq-side>.frame-thead .eq-th:not([data-eq-col=name]){clip-path:inset(-12px -240px -12px calc(var(--eq-x,420px) - var(--eq-l,0px) + var(--eq-sx,0px)))}
+/* the edge runs through every row: 1px line, plus a soft shadow once the columns are scrolled */
+#records.eq-side :is(.frame-tree-leaf>.eq-cols,.frame-tree-group>summary>.eq-gcols)::before,#records.eq-side>.frame-thead::after{content:'';position:absolute;top:0;bottom:0;left:0;width:14px;z-index:2;pointer-events:none;background:linear-gradient(var(--line-divider,#e1e6ef),var(--line-divider,#e1e6ef)) no-repeat 0 0/1px 100%}
+#records.eq-side .eq-gcols::before,#records.eq-side>.frame-thead::after{left:var(--eq-x,420px)!important}
+#records.eq-side.eq-slid :is(.frame-tree-leaf>.eq-cols,.frame-tree-group>summary>.eq-gcols)::before,#records.eq-side.eq-slid>.frame-thead::after{background:linear-gradient(var(--line-divider,#e1e6ef),var(--line-divider,#e1e6ef)) no-repeat 0 0/1px 100%,linear-gradient(90deg,rgba(16,24,42,.08),rgba(16,24,42,0))}
+.eq-hbar{position:sticky;bottom:0;z-index:4;margin-left:var(--eq-x,420px);overflow-x:auto;overflow-y:hidden;height:14px;background:var(--surface,#fff)}
+.eq-hbar>div{height:1px}
+/* link to another page: same as .go-link on the main site (design-system.css) */
+.go-link{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--text-sm);font-weight:600;line-height:20px;white-space:nowrap;cursor:pointer}
+.go-link svg{width:16px;height:16px;flex:none}
+.go-link:hover{text-decoration:underline;text-underline-offset:3px}
+/* Bike Geometry search: stays at the top of the form while the table scrolls */
+.eq-geo-find{position:sticky;top:-24px;z-index:5;margin:0 -24px;padding:8px 24px 12px;background:var(--surface,#fff)}
+.eq-geo-find[hidden],.eq-gf-side[hidden]{display:none}
+.eq-geo-find .search{position:relative;width:100%;max-width:none}
+#edit-form .eq-geo-find .search input{width:100%}
+#edit-form .eq-geo-find .search:has(.eq-gf-side:not([hidden])) input{padding-right:176px}
+.eq-gf-side{position:absolute;right:4px;top:0;bottom:0;display:flex;align-items:center;gap:0}
+.eq-gf-n{margin-right:4px;font-size:var(--text-sm);color:var(--ink-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq-gf-side .icon-btn{width:28px;height:28px}
+.eq-gf-side .icon-btn:disabled{opacity:.4;cursor:default}
+.eq-geo-table tr.eq-geo-hit>td{background:#e7eef9;box-shadow:inset 0 1px 0 var(--brand),inset 0 -1px 0 var(--brand)}
+/* field errors: white field, red border, 3px light red ring, message 4px below in 13px / 500 (same as the main site) */
+input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid,.time-boxes.invalid .tb,input[aria-invalid=true]{border-color:var(--danger)!important;background-color:var(--surface,#fff);box-shadow:0 0 0 3px rgba(178,57,50,.14)!important}
+.field .field-error.on,.interval-hint.on,.field-error.eq-geo-error,.drawer .field .field-error.on{font-size:var(--text-sm);font-weight:500;line-height:1.4}
+.eq-gf-side .icon-btn svg{position:static;transform:none}
+/* 1201–1300 with the panel open: a search or filter keeps the toolbar on one line. The rows' own counts show how many match, so only Clear stays */
+@media (min-width:1201px) and (max-width:1330px){
+  .dcf-body.side-edit .eq-stick>.toolbar{column-gap:8px;flex-wrap:nowrap}
+  .dcf-body.side-edit .eq-stick>.toolbar>.search{flex:1 1 0;min-width:72px}
+  .dcf-body.side-edit .eq-stick>.toolbar>.ui-select-wrap{flex:0 1 135px;min-width:112px}
+  .dcf-body.side-edit .eq-stick>.toolbar>.toolbar-actions{flex:none}
+  .dcf-body.side-edit .toolbar>.list-result.eq-res-inbar:not(:empty){font-size:0}
+  .dcf-body.side-edit .toolbar>.list-result.eq-res-inbar :is(button,a){margin:0;font-size:var(--text-sm)}
+}
+.drawer .field .field-error.on,.drawer .size-field.field .field-error.on{margin-top:-3px} /* the field's own 7px gap − 3px = 4px */
+/* phone: no photo, the name starts right after the checkbox; the two columns slide the same way */
+#records.eq-side.eq-tight:not(.eqa-records) .frame-tree-leaf{grid-template-columns:48px 0 var(--eq-nw,120px) minmax(0,1fr)!important;column-gap:16px!important}
+#records.eq-side.eq-tight>.frame-thead .eq-th[data-eq-col=name]{display:none}

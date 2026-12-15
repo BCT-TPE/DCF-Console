@@ -24,6 +24,14 @@ git config core.hooksPath .githooks
   - Bike Geometry 改用 PM Excel 的 21 個欄位，依車型（公路、Gravel、TT、MTB、平把）放入合理 demo 數值；空格顯示 N/A，移除表格上方說明。
   - 篩選結果「N frames match · Clear」移到工具列篩選器右側；預覽面板連結換行時左側對齊；下拉選單顯示在視窗上方。
   - 修正尺寸 Reset 被隱藏、API 發布視窗按鈕文字；雙語名稱在英文介面只顯示英文。
+- 依主管 review 調整 25 項：版本狀態、Equipment 清單與面板、Workspace 結果、全站骨架與欄位錯誤
+  - 版本狀態：API 的 Active 改名 Testing（黃色），Draft 上的按鈕是 Start testing；發布新版後舊的 Published 變成 Suspended。Rules Library 維持 Draft → Published → Suspended。草稿顯示發布後的版本號與影響的車架數。
+  - Equipment 清單：App visibility 只留表頭篩選；開面板時欄位都保留，窄寬度時 Size chart、Algorithm 左右捲動，篩選列維持一行，Add 保留文字。
+  - Equipment 面板：標題列為 Edit 與 ⋯（Delete 收在選單）；Geometry 表頭固定、滑過十字高亮、欄位順序固定，編輯表單可用中英文或程式名稱搜尋欄位。
+  - 指派頁：顯示 From Road、Custom 與 Reset to Road；跳到其他頁一律用文字連結加箭頭。
+  - Fitting Workspace：建議尺寸改成同寬小卡；未計算前三個步驟各只有一個空白狀態；結果過期時只有結果變淡，提示條貼齊頁首。
+  - 全站：新增 skeleton.js 骨架 loading；欄位錯誤統一為白底紅框、13px 紅字，非數字寫 Numbers only.。
+  - 修正：搜尋清單後再按 Edit 時 Geometry 變空白；Equipment 深色提示不出現；手機寬度看不到車架名稱。
 
 ## 2026-12-14
 

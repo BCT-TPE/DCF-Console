@@ -10,8 +10,8 @@
     "size": 14,
     "weight": 500
    },
-   "from": "README.md Button (toolbar buttons are 36, see Toolbar button); Edit frame in the frame detail panel is a text link (README 車架詳細面板, 2026-12-03), see Edit frame text link",
-   "not": ".toolbar .btn, #audit-scan, .frame-panel-edit"
+   "from": "README.md Button (toolbar buttons are 36, see Toolbar button); Edit and ⋯ in the preview panel header follow the Algorithms header, 36 (2026-12-15)",
+   "not": ".toolbar .btn, #audit-scan, .frame-panel-edit, .eq-head-acts .btn"
   },
   {
    "name": "Button, small",
@@ -177,10 +177,10 @@
    "from": "README.md Form field"
   },
   {
-   "name": "Hint / error line",
-   "sel": ".field-error, .interval-hint",
+   "name": "Error line",
+   "sel": ".field-error.on, .interval-hint.on, .wf-field-error",
    "expect": {
-    "size": 12,
+    "size": 13,
     "weight": 500
    },
    "from": "README.md Form field"
@@ -422,8 +422,8 @@
    "from": "README.md 側邊面板與表單: Bike Geometry 欄位 (2026-12-03)"
   },
   {
-   "name": "Edit frame text link",
-   "sel": ".frame-panel .frame-panel-edit",
+   "name": "View N frames text link",
+   "sel": ".frame-panel [data-cat-frames]",
    "expect": {
     "size": 14,
     "weight": 600

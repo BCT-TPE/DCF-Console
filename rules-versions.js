@@ -28,14 +28,17 @@ var rvOpen={};
 const publishBtn=v=>{const b=document.querySelector('#studio-dialog-form button[type=submit]');if(b)b.textContent=L(`Publish ${v}`,`發布 ${v}`,`发布 ${v}`)};
 /* Rules 5: every completed publish gets its own toast */
 const publishedToast=(nm,v)=>{if(typeof toast==='function')toast(L(`${nm} ${v} published`,`已發布 ${nm} ${v}`,`已发布 ${nm} ${v}`))};
+/* (2026-12-15, review Rules 2) a Draft shows the number it will be published as, like API: "v1.1" + Draft */
+const draftTag=(st,line,next)=>{if(st!=='Draft'||!line)return;const tag=line.querySelector('.ct-ver-tag');if(tag)tag.textContent=next();else line.querySelector('.ct-status')?.insertAdjacentHTML('beforebegin',`<span class="pill ct-ver-tag">${esc(next())}</span>`)};
+/* (2026-12-15, review Rules 1) one line about the frames a Draft affects, for Sizing Charts and Algorithms */
+const draftNote=(old,n)=>!old?L('Not used by any frame yet','目前沒有車架使用','目前没有车架使用'):n?L(`Replaces ${old} on ${n} frame${n>1?'s':''} when published`,`發布後取代 ${old}，${n} 台車架會改用`,`发布后取代 ${old}，${n} 台车架会改用`):L(`Replaces ${old} when published`,`發布後取代 ${old}`,`发布后取代 ${old}`);
 const pubFirst=(list,isPub)=>[...list.filter(isPub),...list.filter(x=>!isPub(x))];
 const publishNote=v=>L(`${v} becomes available to use. After that it can no longer be edited.`,`${v} 發布後即可使用，之後就無法再編輯。`,`${v} 发布后即可使用，之后就无法再编辑。`);
 const rvGroup=(key,name,count,cur,rows)=>{if(rvOpen[key]===undefined&&cur)rvOpen[key]=true;const open=!!rvOpen[key];return `<div class="ct-nav-group${open?' open':''}"><button type="button" class="ct-nav-api${cur?' current':''}" data-rv-toggle="${esc(key)}" aria-expanded="${open}"><span class="ct-chev" aria-hidden="true">${icon('chevron',16)}</span><span class="ct-nav-name">${esc(name)}</span><span class="ct-nav-count">${count}</span></button>${open?`<div class="ct-nav-vers">${rows}</div>`:''}</div>`};
 
 /* ---------- Sizing Charts: each version is one chart record; records of one chart share a family ---------- */
 const fam=c=>c.family||c.id;
-/* same rules as Algorithms (2026-12-10): at most one Published + one Draft per chart. The Draft has no number until it is
-   published; the Published version it replaces becomes Suspended (read-only history). Renaming the Draft only renames the Draft. */
+/* same rules as Algorithms (2026-12-10): at most one Published + one Draft per chart. The Draft shows the number it will get (2026-12-15); the Published version it replaces becomes Suspended (read-only history). Renaming the Draft only renames the Draft. */
 const chartStatus=c=>c.status==='draft'?'Draft':c.status==='suspended'?'Suspended':'Published';
 if(sizeCharts.some(c=>c.status==='retired')){for(const c of sizeCharts)if(c.status==='retired')c.status='suspended';saveSizeCharts()}
 const familyOf=c=>sizeCharts.filter(x=>fam(x)===fam(c)).sort((a,b)=>verCmp(b.version,a.version));
@@ -59,8 +62,8 @@ sizeRecommendationChartsPage=function(){
   const t=document.createElement('template');t.innerHTML=html;const c=t.content,f=familyOf(chart),st=chartStatus(chart);
   const list=c.querySelector('.size-chart-list');
   if(list){const fs=families();list.querySelector('.size-chart-list-head strong').textContent=fs.length;list.querySelectorAll('.size-chart-list-item').forEach(n=>n.remove());
-    list.insertAdjacentHTML('beforeend',`<nav class="ct-nav rv-nav" aria-label="${L('Size charts','尺寸表','尺寸表')}">`+fs.map(g=>{const pick=familyPick(g),cur=fam(pick)===fam(chart);return rvGroup('chart:'+fam(pick),pick.name,g.length,cur,[...g].sort((x,y)=>(stOrder[x.status]??3)-(stOrder[y.status]??3)).map(v=>v.status==='draft'?`<button type="button" class="ct-nav-ver rv-draft-row${v.id===chart.id?' active':''}" data-size-chart-select="${esc(v.id)}"><span>${L('Draft','草稿','草稿')}</span></button>`:verRow(`data-size-chart-select="${esc(v.id)}"`,v.version,chartStatus(v),v.id===chart.id)).join(''))}).join('')+'</nav>')}
-  const code=c.querySelector('.size-chart-editor>.card-head code');if(code)code.textContent=fam(chart);const pill=c.querySelector('.size-chart-editor .lookup-title-line .ct-status');if(pill)pill.outerHTML=ctStatusPill(st);if(st==='Draft')c.querySelector('.size-chart-editor .lookup-title-line .ct-ver-tag')?.remove();
+    list.insertAdjacentHTML('beforeend',`<nav class="ct-nav rv-nav" aria-label="${L('Size charts','尺寸表','尺寸表')}">`+fs.map(g=>{const pick=familyPick(g),cur=fam(pick)===fam(chart);return rvGroup('chart:'+fam(pick),pick.name,g.length,cur,[...g].sort((x,y)=>(stOrder[x.status]??3)-(stOrder[y.status]??3)).map(v=>verRow(`data-size-chart-select="${esc(v.id)}"`,v.status==='draft'?chartNextVer(g):v.version,chartStatus(v),v.id===chart.id)).join(''))}).join('')+'</nav>')}
+  const code=c.querySelector('.size-chart-editor>.card-head code');if(code)code.textContent=fam(chart);const pill=c.querySelector('.size-chart-editor .lookup-title-line .ct-status');if(pill)pill.outerHTML=ctStatusPill(st);draftTag(st,c.querySelector('.size-chart-editor .lookup-title-line'),()=>chartNextVer(f));
   const draft=chartDraft(f);
   const acts=c.querySelector('.size-chart-editor>.card-head .action-row');
   /* only one Draft: from Published/Suspended, Duplicate makes it, or Edit draft opens the one that exists */
@@ -74,10 +77,12 @@ sizeRecommendationChartsPage=function(){
   /* Rules 2: a Draft that will replace a Published version talks about those frames, and checks against them */
   if(st==='Draft'){const old=f.find(x=>x!==chart&&x.status==='published');if(old){const fr=db.frames.filter(fm=>sizeChartAssignments[fm.id]===old.id),n=fr.length;
     const sum=c.querySelector('.size-chart-editor .rv-summary')||c.querySelector('.size-chart-editor>.card-head .sub');
-    if(sum){const tn=[...sum.childNodes].find(x=>x.nodeType===3&&/\d/.test(x.textContent));const rest=' · '+chart.rows.length+' '+L('sizes','個尺寸','个尺寸');const txt=(n?L(`Replaces ${old.version} on ${n} frame${n>1?'s':''} when published`,`發布後取代 ${old.version}，${n} 台車架會改用`,`发布后取代 ${old.version}，${n} 台车架会改用`):L(`Replaces ${old.version} when published`,`發布後取代 ${old.version}`,`发布后取代 ${old.version}`))+rest;if(tn)tn.textContent=txt+' ';else sum.insertAdjacentText('afterbegin',txt+' ')}
+    if(sum){const tn=[...sum.childNodes].find(x=>x.nodeType===3&&/\d/.test(x.textContent));const rest=' · '+chart.rows.length+' '+L('sizes','個尺寸','个尺寸');const txt=draftNote(old.version,n)+rest;if(tn)tn.textContent=txt+' ';else sum.insertAdjacentText('afterbegin',txt+' ')}
     const iss=fr.map(frame=>({frame,...sizeChartCompatibility(chart,frame)})).filter(x=>x.missing.length||x.extra.length);
     const pill=c.querySelector('.size-chart-editor .rv-health .pill');if(pill){pill.classList.toggle('amber',!!iss.length);pill.classList.toggle('green',!iss.length);const t0=[...pill.childNodes].find(x=>x.nodeType===3);const msg=iss.length?L(`${iss.length} of these frames have size mismatches`,`其中 ${iss.length} 台車架尺寸不相容`,`其中 ${iss.length} 台车架尺寸不兼容`):n?L('Compatible with these frames','與這些車架相容','与这些车架兼容'):'';if(!msg)c.querySelector('.size-chart-editor .rv-health')?.remove();else if(t0)t0.textContent=msg}
     const pop=c.querySelector('.size-chart-editor .rv-health-pop');if(pop)pop.innerHTML=iss.map(x=>`<p><strong>${esc(x.frame.name)}</strong>: ${x.missing.length?L('missing','缺少','缺少')+' '+x.missing.map(esc).join(' / '):''}${x.missing.length&&x.extra.length?' · ':''}${x.extra.length?L('chart-only','尺寸表多出','尺寸表多出')+' '+x.extra.map(esc).join(' / '):''}</p>`).join('')}}
+  /* a Draft with nothing to replace is not used yet: no "Compatible" pill */
+  if(st==='Draft'&&!f.some(x=>x!==chart&&x.status==='published')){c.querySelector('.size-chart-editor .rv-health')?.remove();const sum=c.querySelector('.size-chart-editor .rv-summary')||c.querySelector('.size-chart-editor>.card-head .sub');if(sum)sum.textContent=draftNote('',0)+' · '+chart.rows.length+' '+L('sizes','個尺寸','个尺寸')}
   /* a Published or Suspended version no frame uses has nothing to be compatible with: no green pill */
   if(st!=='Draft'&&!db.frames.some(fm=>sizeChartAssignments[fm.id]===chart.id))c.querySelector('.size-chart-editor .rv-health')?.remove();
   /* Rules 7: read-only versions have no actions column (it only showed "—") */
@@ -108,7 +113,7 @@ document.addEventListener('click',e=>{if(page!=='sizeCharts')return;const b=e.ta
   if(run){e.preventDefault();e.stopImmediatePropagation();run()}},true);
 
 /* ---------- Algorithms (2026-12-10): at most one Published + one Draft per algorithm ----------
-   Published is always the newest number. The Draft has no number: it gets the next one when it is published,
+   Published is always the newest number. The Draft shows the next number, which it gets when it is published,
    and the version it replaces becomes Suspended (read-only, kept as history). The name is part of the Draft
    and only goes live on Publish. */
 const algoStatus=v=>v.status==='draft'?'Draft':v.status==='suspended'?'Suspended':'Published';
@@ -127,14 +132,16 @@ algoLabels();
   for(const v of drafts.slice(1)){v.status='suspended';changed=true}}if(changed)saveStudio()})();
 (function(){let changed=false;for(const a of studio.algorithms){const map=renumber(a.versions,v=>v.label,(v,l)=>v.label=l);if(map){changed=true;for(const x of studio.assignments||[])if(x.algorithmId===a.id&&map[x.versionLabel])x.versionLabel=map[x.versionLabel]}}if(changed)saveStudio()})();
 
-algorithmListRail=function(){const rows=studio.algorithms.filter(a=>a.type==='config');return `<aside class="algorithm-list-rail"><div class="algorithm-list-head"><span class="eyebrow">${L('Algorithms','演算法','算法')}</span><strong>${rows.length}</strong></div><nav class="ct-nav rv-nav" aria-label="${L('Algorithms','演算法','算法')}">${rows.map(a=>{const cur=a.id===S.id;return rvGroup('algo:'+a.id,a.name,a.versions.length,cur,a.versions.map((v,i)=>({v,i})).sort((x,y)=>verCmp(y.v.label,x.v.label)).sort((x,y)=>({published:0,draft:1,suspended:2}[x.v.status]??3)-({published:0,draft:1,suspended:2}[y.v.status]??3)).map(({v,i})=>v.status==='draft'?`<button type="button" class="ct-nav-ver rv-draft-row${cur&&i===S.version?' active':''}" data-rv-algo-ver="${esc(a.id)}|${i}"><span>${L('Draft','草稿','草稿')}</span></button>`:verRow(`data-rv-algo-ver="${esc(a.id)}|${i}"`,v.label,algoStatus(v),cur&&i===S.version)).join(''))}).join('')}</nav></aside>`};
+algorithmListRail=function(){const rows=studio.algorithms.filter(a=>a.type==='config');return `<aside class="algorithm-list-rail"><div class="algorithm-list-head"><span class="eyebrow">${L('Algorithms','演算法','算法')}</span><strong>${rows.length}</strong></div><nav class="ct-nav rv-nav" aria-label="${L('Algorithms','演算法','算法')}">${rows.map(a=>{const cur=a.id===S.id;return rvGroup('algo:'+a.id,a.name,a.versions.length,cur,a.versions.map((v,i)=>({v,i})).sort((x,y)=>verCmp(y.v.label,x.v.label)).sort((x,y)=>({published:0,draft:1,suspended:2}[x.v.status]??3)-({published:0,draft:1,suspended:2}[y.v.status]??3)).map(({v,i})=>verRow(`data-rv-algo-ver="${esc(a.id)}|${i}"`,v.status==='draft'?algoNextLabel(a):v.label,algoStatus(v),cur&&i===S.version)).join(''))}).join('')}</nav></aside>`};
 
 var rvAlgoBase=algorithmPage;
 algorithmPage=function(){if(S.tab==='versions')S.tab='editor';const html=rvAlgoBase(),a=currentAlgo();if(!a||!S.id)return html;const v=currentVersion(),st=algoStatus(v);
   const t=document.createElement('template');t.innerHTML=html;const c=t.content;
   c.querySelector('.algorithm-hero .ct-summary')?.remove();
   const title=c.querySelector('.algorithm-hero .api-title');title?.querySelector('.pill:not(.ct-ver-tag)')?.remove();title?.insertAdjacentHTML('beforeend',ctStatusPill(st));
-  const h=title?.querySelector('h2');if(h)h.textContent=algoName(a,v);if(st==='Draft')title?.querySelector('.ct-ver-tag')?.remove();
+  const h=title?.querySelector('h2');if(h)h.textContent=algoName(a,v);draftTag(st,title,()=>algoNextLabel(a));
+  /* a Draft says what publishing it changes, like Sizing Charts */
+  if(st==='Draft'){const old=a.versions.find(x=>x!==v&&x.status==='published'),n=old?new Set(studio.assignments.filter(x=>x.algorithmId===a.id&&x.versionLabel===old.label).map(x=>x.frameId)).size:0;c.querySelector('.algorithm-hero>div:first-child')?.insertAdjacentHTML('beforeend',`<div class="sub rv-summary">${draftNote(old&&old.label,n)}</div>`)}
   const draft=algoDraft(a),draftIdx=draft?a.versions.indexOf(draft):-1;
   c.querySelector('[data-studio-tab="versions"]')?.remove();
   const box=c.querySelector('.algorithm-hero-actions');

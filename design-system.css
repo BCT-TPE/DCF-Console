@@ -10,7 +10,7 @@
   --success:var(--ok-text);--success-bg:var(--ok-bg);--error:var(--danger);
   --radius:var(--radius-lg);--shadow:var(--shadow-card);--focus:var(--brand);
   /* type scale 12/13/14/16/20/28/48 only */
-  --fs-caption:12px;--fs-small:12px;--fs-label:13px;--fs-body:14px;--fs-title:16px;
+  --shadow-focus-danger:0 0 0 3px rgba(178,57,50,.14);--fs-caption:12px;--fs-small:12px;--fs-label:13px;--fs-body:14px;--fs-title:16px;
   --fs-h3:16px;--fs-h2:20px;--fs-stat:20px;--fs-h1:28px;--fs-display:48px;
   /* (2026-12-14, review Rules 11) text sizes below use these tokens; the only px sizes left are glyphs inside fixed-size
      circles and badges (× delete, notification count, avatar initials, ? help), which follow their box, not the type scale */
@@ -97,7 +97,8 @@ textarea{padding:8px 12px}
 /* 狀態標籤 */
 .ct-status-draft{background:var(--line-row);color:var(--ink-body)}
 .ct-status-published{background:var(--surface-active);color:var(--brand-text)}
-.ct-status-active{background:var(--ok-bg);color:var(--ok-text)}
+/* API Testing (stored as Active): the site's amber, so it does not read as live */
+.ct-status-active{background:var(--warn-bg);color:var(--warn-text)}
 .ct-status-retired{background:var(--surface-muted);color:var(--ink-muted)}
 /* 程式碼、表頭、版本清單 */
 .content code,.content code.block-code{color:var(--brand-text)}
@@ -351,8 +352,10 @@ body .wf-body-mirror .wf-mirror-note{margin:0}
 /* Fitting Workspace (2026-12-08): left-column fields two per row; input checks */
 body .wf-cfg-split .dimension-grid,body .wf-body-mirror{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 body .wf-body-mirror .wf-mirror-note{grid-column:1/-1}
-body .wf-field-error{margin:4px 0 0;font-size:var(--fs-small);line-height:1.5;color:var(--danger)}
-body .content [aria-invalid=true]{border-color:var(--danger)!important;background-color:var(--danger-bg)!important}
+body .wf-field-error{margin:4px 0 0;font-size:var(--fs-label);font-weight:500;line-height:1.4;color:var(--danger)}
+/* (2026-12-15, review Candace 14) an invalid field: white, red border, 3px light red ring, message 4px below in 13px / 500 */
+body .content [aria-invalid=true]{border-color:var(--danger)!important;background-color:var(--surface)!important;box-shadow:var(--shadow-focus-danger)!important}
+body .field>.wf-field-error{margin-top:-4px} /* the field's own 8px gap − 4px */
 body .wf-alert{margin:20px 0 0;background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-line);border-radius:var(--radius-md)}
 /* Frame Configuration left column (2026-12-08): no mirror note or identifier captions; component settings continue
    the coordinate grid without a title or divider */
@@ -368,12 +371,8 @@ body #wf-step-1 label.field>small{display:none}
 body #wf-step-2 .algorithm-run,body #wf-step-2 .result-note{display:none!important}
 /* (2026-12-08) Workspace: step 1 four fields per row; step 2 suggestions side by side, suggested size highlighted */
 body #wf-step-1 .wf-sec-body .dimension-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-body #wf-suggest-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 body #wf-suggest-results>:not(.rank){grid-column:1/-1}
-body #wf-suggest-results>.rank{border-bottom:0}
-body #wf-suggest-results>.rank+.rank{border-left:1px solid rgb(233,237,244)}
-body #wf-suggest-results>.rank:not(.rank-second) .rank-size{background:var(--brand);border-color:var(--brand);color:#fff}
-@media (max-width:1000px){body #wf-step-1 .wf-sec-body .dimension-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}body #wf-suggest-results{grid-template-columns:1fr}body #wf-suggest-results>.rank+.rank{border-left:0;border-top:1px solid rgb(233,237,244)}}
+@media (max-width:1000px){body #wf-step-1 .wf-sec-body .dimension-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* (2026-12-08) Shared input: equal padding on both sides of each section; unit suffix vertically centred */
 body .wf-shared .shared-grid>section:first-child{padding:0 24px 0 0}
 body .wf-shared .shared-grid>section:last-child{padding:0 0 0 24px}
@@ -400,7 +399,7 @@ body .unit-input>span{top:0!important;bottom:0!important;display:flex;align-item
 .bdt-editing .body-data39 td{padding:6px 8px}
 .bdt-input{width:72px;min-width:56px;height:32px;padding:0 8px;border:1px solid rgb(225,230,239);border-radius:6px;font:inherit;font-size:var(--fs-label);text-align:right;background:#fff}
 .bdt-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,94,184,.15)}
-.bdt-input[aria-invalid=true]{border-color:rgb(220,38,38);background:rgb(254,242,242)}
+.bdt-input[aria-invalid=true]{border-color:var(--danger);background:var(--surface);box-shadow:var(--shadow-focus-danger)}
 .bdt-del{width:28px;height:28px;font-size:18px;line-height:1;color:rgb(86,101,122)}
 .bdt-del:hover{color:rgb(185,28,28)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -734,3 +733,42 @@ body .algo-dialog>.card-head{padding-top:16px;padding-bottom:16px}
 /* Every ⋯ / profile menu item uses the same type as the site's buttons: 14px / 500, 44px tall */
 body .action-menu .action-popover button,body .pm-item{font-size:var(--fs-body,14px);font-weight:500;line-height:1.4;min-height:44px;padding-top:0;padding-bottom:0;display:flex;align-items:center}
 body .profile-popover .profile-langs .pm-item.active{font-weight:600}
+
+/* (2026-12-15, review Candace 15) skeleton loading (skeleton.js): the real data turns transparent, grey blocks are drawn on top */
+.sk-load{pointer-events:none}
+.sk-load,.sk-load *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-decoration-color:transparent!important}
+.sk-load :is(img,svg,input,textarea,button:not(.output-item,.ct-nav-api,.ct-nav-ver),select,.ui-select,.pill,.thumb,.frame-image,.page-tab-count,.vis-state){opacity:0!important}
+.sk-in{animation:sk-in .25s ease-out}
+@keyframes sk-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sk-in{animation:none}}
+.sk-layer{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.sk-layer i{position:absolute;background:linear-gradient(90deg,#e9edf3 25%,#f7f9fc 50%,#e9edf3 75%);background-size:200% 100%;animation:sk-move 1.2s linear infinite}
+@keyframes sk-move{from{background-position:-200% 0}to{background-position:200% 0}}
+@media (prefers-reduced-motion:reduce){.sk-layer i{animation:none;background:#e9edf3}}
+
+/* ---------- 2026-12-15, manager review: Candace 9, 11, 12 ---------- */
+/* link to another page: no box, 13px bold ink, 16px arrow (Workspace "Check … API", Equipment assignment pages, API Execution Source) */
+.go-link{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs-label);font-weight:600;line-height:20px;white-space:nowrap;cursor:pointer}
+.go-link svg{width:16px;height:16px;flex:none}
+.go-link:hover{text-decoration:underline;text-underline-offset:3px}
+/* Suggested Frame Size: equal cards side by side (two or three); the first pick has the light blue fill and a thin blue border */
+body #wf-suggest-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body #wf-suggest-results:has(>.rank){gap:12px;padding:16px}
+body #wf-suggest-results:has(>.rank~.rank~.rank){grid-template-columns:repeat(3,minmax(0,1fr))}
+body #wf-suggest-results>.wf-size-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex-wrap:nowrap;padding:16px 20px;border:1px solid var(--line-card);border-radius:var(--radius-lg)}
+body #wf-suggest-results>.notice+.wf-size-card,body #wf-suggest-results>.algorithm-run+.wf-size-card{border-color:var(--brand);background:var(--surface-selected)}
+.wf-size-card .wf-size-label{font-size:var(--fs-label);font-weight:500;line-height:20px;color:var(--ink-muted)}
+.wf-size-card .wf-size-range{font-size:var(--fs-label);line-height:20px;color:var(--ink-body)}
+body .wf-size-card .rank-size{display:block;width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--ink);font-size:var(--fs-h1);font-weight:600;line-height:36px}
+body #wf-suggest-results>.algorithm-run+.wf-size-card :is(.rank-size,.wf-size-label){color:var(--brand)}
+.wf-size-card .pill{margin-top:4px}
+@media (max-width:700px){body #wf-suggest-results,body #wf-suggest-results:has(>.rank~.rank~.rank){grid-template-columns:minmax(0,1fr)}}
+/* finished step: 24px light green circle with a green tick, quieter than the step title */
+.wf-sec-title>.wf-dot{width:24px;height:24px;font-size:var(--fs-label)}
+.wf-sec-title>.wf-dot svg{width:14px;height:14px}
+.wf-sec.is-done .wf-sec-title>.wf-dot{background:#e8f3ec;border-color:#e8f3ec;color:var(--ok-text)}
+#wf-step-3 .result-hero h2{font-size:var(--fs-title)}
+.badge-label{letter-spacing:0}
+/* step 3 before the first Calculate: one empty state for the whole step, like steps 1 and 2 */
+#wf-step-3.is-idle #workspace-results>:is(.wf-cfg-top,.card-body){display:none}
+body #wf-step-3.is-idle #workspace-results.wf-cfg-split{grid-template-columns:minmax(0,1fr)}

@@ -15,9 +15,10 @@ const L=localized;
 /* ---------- Rules 8: any text cut off with "…" shows its full text in the dark tooltip ---------- */
 const tip=document.createElement('div');tip.className='rf-tip';tip.setAttribute('role','tooltip');document.body.append(tip);let tipFor=null;
 const cut=el=>{for(let n=el,i=0;n&&n!==document.body&&i<4;n=n.parentElement,i++){if(n.matches('input,textarea,select,.ui-select-menu *'))return null;const c=getComputedStyle(n);if(c.textOverflow==='ellipsis'&&n.scrollWidth>n.clientWidth+1)return n}return null};
-document.addEventListener('mouseover',e=>{const tg=e.composedPath()[0],own=tg instanceof Element?tg.closest('[data-rf-tip]'):null,n=own||(tg instanceof Element?cut(tg):null);if(n===tipFor)return;tipFor=n;if(!n){tip.classList.remove('on');return}
+const tipOver=e=>{const tg=e.composedPath()[0],own=tg instanceof Element?tg.closest('[data-rf-tip]'):null,n=own||(tg instanceof Element?cut(tg):null);if(n===tipFor)return;tipFor=n;if(!n){tip.classList.remove('on');return}
   tip.textContent=own?own.dataset.rfTip:n.textContent.trim();tip.style.left='0px';tip.style.top='0px';tip.classList.add('on');const r=n.getBoundingClientRect(),t=tip.getBoundingClientRect();
-  let x=r.left+r.width/2-t.width/2;x=Math.max(8,Math.min(innerWidth-t.width-8,x));let y=r.top-t.height-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'});
+  let x=r.left+r.width/2-t.width/2;x=Math.max(8,Math.min(innerWidth-t.width-8,x));let y=r.top-t.height-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'};
+document.addEventListener('mouseover',tipOver);
 addEventListener('scroll',()=>{tip.classList.remove('on');tipFor=null},true);
 
 /* ---------- Candace 12: Body Dimension table crosshair (row + column light blue, the cell itself white on blue) ---------- */
@@ -33,7 +34,7 @@ const fixSearch=r=>r.querySelectorAll('.ui-select-search input').forEach(i=>{con
 const watchSearch=r=>{new MutationObserver(()=>fixSearch(r)).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder','aria-label']});fixSearch(r)};
 watchSearch(document.body);
 /* the Equipment pages live in #dcf-host's shadow root, created by dcf-bridge.js after this file loads */
-(function hostWatch(){const h=document.getElementById('dcf-host');if(h&&h.shadowRoot)watchSearch(h.shadowRoot);else setTimeout(hostWatch,200)})();
+(function hostWatch(){const h=document.getElementById('dcf-host');if(h&&h.shadowRoot){watchSearch(h.shadowRoot);/* moving the mouse between two things inside the shadow root fires no event out here, so tooltips listen in there too */h.shadowRoot.addEventListener('mouseover',tipOver)}else setTimeout(hostWatch,200)})();
 
 /* ---------- Fitting Workspace ---------- */
 const runAll=()=>document.querySelector('[data-wf-run-all]');
