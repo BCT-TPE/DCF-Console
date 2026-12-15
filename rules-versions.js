@@ -99,7 +99,7 @@ function chartDelete(){const chart=selectedSizeChart();if(chart.status!=='draft'
   const users=Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===chart.id),to=familyOf(chart).find(x=>x!==chart&&x.status==='published');
   const nm=esc(chart.name);studioDialog(L(`Delete the draft of ${nm}?`,`刪除 ${nm} 的草稿？`,`删除 ${nm} 的草稿？`),`<p class="ct-confirm">${L('This draft and its changes will be removed. This cannot be undone.','這份草稿和它的修改都會被移除，無法復原。','这份草稿和它的修改都会被移除，无法复原。')}${framesNote(users.length,to?.version)}</p>`,()=>{
     if(users.length){for(const k of users){if(to)sizeChartAssignments[k]=to.id;else delete sizeChartAssignments[k]}saveSizeChartAssignments()}
-    const k=sizeCharts.indexOf(chart);if(k>-1)sizeCharts.splice(k,1);const rest=sizeCharts.filter(x=>fam(x)===fam(chart));const next=rest.length?familyPick(rest.sort((a,b)=>verCmp(b.version,a.version))):sizeCharts[0];selectedSizeChartId=next?.id;saveSizeCharts()})}
+    const k=sizeCharts.indexOf(chart);if(k>-1)sizeCharts.splice(k,1);const rest=sizeCharts.filter(x=>fam(x)===fam(chart));const next=rest.length?familyPick(rest.sort((a,b)=>verCmp(b.version,a.version))):sizeCharts[0];selectedSizeChartId=next?.id;saveSizeCharts()});ctDangerBtn()}
 function chartRename(){const chart=selectedSizeChart();if(chart.status!=='draft')return;
   studioDialog(L('Edit chart','編輯尺寸表','编辑尺寸表'),field('name',L('Chart name','尺寸表名稱','尺寸表名称'),chart.name,{required:true,wide:true}),d=>{const name=d.name.trim();if(!name)throw Error(L('Enter a chart name.','請輸入尺寸表名稱。','请输入尺寸表名称。'));chart.name=name;saveSizeCharts()})}
 document.addEventListener('click',e=>{const open=document.querySelector('.rv-health[open]');if(open&&!open.contains(e.target))open.open=false},true);
@@ -151,7 +151,7 @@ deleteDraftVersion=function(index){const a=currentAlgo(),v=a?.versions[index];if
   /* only Draft versions can be deleted; the Published one is locked */
   const nm=esc(algoName(a,v));studioDialog(L(`Delete the draft of ${nm}?`,`刪除 ${nm} 的草稿？`,`删除 ${nm} 的草稿？`),`<p class="ct-confirm">${L('This draft and its changes will be removed. This cannot be undone.','這份草稿和它的修改都會被移除，無法復原。','这份草稿和它的修改都会被移除，无法复原。')}</p>`,()=>{
     a.versions.splice(index,1);if(!a.versions.length){studio.algorithms=studio.algorithms.filter(x=>x!==a);studio.assignments=studio.assignments.filter(x=>x.algorithmId!==a.id);S.id=null;S.version=0}
-    else{const pub=a.versions.findIndex(x=>x.status==='published');S.version=pub>-1?pub:a.versions.length-1}S.tab='editor';S.trial=null})};
+    else{const pub=a.versions.findIndex(x=>x.status==='published');S.version=pub>-1?pub:a.versions.length-1}S.tab='editor';S.trial=null});ctDangerBtn()};
 
 /* the same checks Publish runs; returns the first error, or '' when the draft can be published */
 function publishProblem(){const a=currentAlgo(),c=currentConfig();if(!a||!c)return 'none';

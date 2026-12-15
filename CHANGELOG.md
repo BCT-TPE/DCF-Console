@@ -13,6 +13,18 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-15
+
+### Commits
+
+- Equipment 刪除、重複名稱檢查、Bike Geometry 欄位與 demo 數值，全站刪除視窗一致
+  - Frames／Pedals／Saddles／Categories 預覽面板加紅字 Delete 與確認視窗。刪車架一併移除 Geometry、Size chart 與 Algorithm 指派；刪有車架的分類時必選要移到哪個分類，車架保留原本指派。
+  - 全站刪除視窗統一：標題「Delete <name>?」、說明以 This cannot be undone. 結尾、紅色 Delete、toast「<name> deleted」，英文介面不再出現中文。
+  - 重複檢查：車架為品牌＋名稱＋年份；Pedals、Saddles 為品牌＋型號（不分年份）。
+  - Bike Geometry 改用 PM Excel 的 21 個欄位，依車型（公路、Gravel、TT、MTB、平把）放入合理 demo 數值；空格顯示 N/A，移除表格上方說明。
+  - 篩選結果「N frames match · Clear」移到工具列篩選器右側；預覽面板連結換行時左側對齊；下拉選單顯示在視窗上方。
+  - 修正尺寸 Reset 被隱藏、API 發布視窗按鈕文字；雙語名稱在英文介面只顯示英文。
+
 ## 2026-12-14
 
 ### Commits

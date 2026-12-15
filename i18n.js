@@ -210,6 +210,10 @@ const language=()=>localStorage.getItem(storageKey)||'en';
 function english(value){let out=value.replace(/尺寸 ([A-Z0-9/]+) 設定/g,'Size $1 setup').replace(/顯示 (\d+) 筆，共 (\d+) 筆資料/g,'Showing $1 of $2 records')
   .replace(/^(編輯|新增|搜尋)(踏板|坐墊|車架|自行車分類|分類)(清單)?$/,(m,v,n,l)=>({編輯:'Edit ',新增:'Add ',搜尋:'Search '}[v])+({踏板:'pedal',坐墊:'saddle',車架:'frame',自行車分類:'category',分類:'category'}[n])+(l?' list':''))
   .replace(/^儲存資料$/,'Save').replace(/^儲存變更$/,'Save changes');for(const [a,b] of pairs)out=out.split(a).join(b);return out.replace(/(\d+) 個/g,'$1 ').replace(/(\d+) 台/g,'$1 ').replace(/(\d+) 筆/g,'$1 ').replaceAll('／',' / ').replaceAll('：',': ').replaceAll('；','; ').replaceAll('，',', ').replaceAll('。','. ')}
+/* (2026-12-15) data typed in two languages ("Gravel Bike 礫石車", "TT / Tri 計時車") shows its English half in the English UI,
+   also for names the pairs above don't know (a renamed or new category) */
+const BILINGUAL=/^(\s*[^\u3400-\u9fff]*[A-Za-z][^\u3400-\u9fff]*?)\s+[\u3400-\u9fff][\u3400-\u9fff\s／/·・]*$/;
+const englishBase=english;english=function(value){const out=englishBase(value);return BILINGUAL.test(out)?out.replace(BILINGUAL,'$1'):out};
 function simplified(value){let out=value;for(const [a,b] of cnPairs)out=out.split(a).join(b);for(const [a,b] of [['獨','独'],['給','给'],['獲','获'],['歸','归'],['維','维'],['護','护'],['網','网'],['線','线'],['遠','远'],['異','异'],['較','较'],['優','优'],['級','级'],['響','响'],['項','项'],['種','种'],['張','张'],['機','机']])out=out.split(a).join(b);return out}
 function convert(value){return language()==='en'?english(value):language()==='zh-CN'?simplified(value):value}
 function textNode(node){if(!node.nodeValue||!node.nodeValue.trim())return;const original=node.__sourceText??node.nodeValue;node.__sourceText=original;node.nodeValue=convert(original)}
@@ -228,12 +232,12 @@ function convertFormValues(root){if(language()==='zh-TW')return;
   root.querySelectorAll('form input[type=text]:not([data-i18n-raw]),form input:not([type]):not([data-i18n-raw]),form textarea:not([data-i18n-raw])').forEach(el=>{
     if(CODE_FIELDS.test(el.name||'')||el.id==='expression-editor'||el.closest('.code-editor'))return;
     const raw=el.value,shown=convert(raw);if(!raw||shown===raw)return;
-    /* (2026-12-14) a bilingual value such as "Gravel 礫石車" already contains its English: show it whole, so editing it
-       can't silently drop the Chinese half (it used to show "Gravel" and save only what was typed) */
-    if(shown.trim()&&raw.includes(shown.trim())&&/[\u4e00-\u9fff]/.test(raw.replace(shown.trim(),'')))return;
+    /* (2026-12-15) a bilingual value such as "Gravel 礫石車" shows only its English half (no Chinese in the English UI);
+       on save, what was typed replaces just that half, so the Chinese half is kept ("Gravel bike 礫石車") */
+    if(shown.trim()&&raw.includes(shown.trim())&&/[\u4e00-\u9fff]/.test(raw.replace(shown.trim(),'')))el.dataset.i18nPart='1';
     el.dataset.i18nRaw=raw;el.dataset.i18nShown=shown;el.value=shown})}
-function restoreFormValues(form){form.querySelectorAll('[data-i18n-raw]').forEach(el=>{if(el.value===el.dataset.i18nShown)el.value=el.dataset.i18nRaw})}
-function reshowFormValues(form){form.querySelectorAll('[data-i18n-raw]').forEach(el=>{if(el.value===el.dataset.i18nRaw)el.value=el.dataset.i18nShown})}
+function restoreFormValues(form){form.querySelectorAll('[data-i18n-raw]').forEach(el=>{const sh=el.dataset.i18nShown;if(el.value===sh)el.value=el.dataset.i18nRaw;else if(el.dataset.i18nPart&&el.value.trim()){el.dataset.i18nTyped=el.value;el.value=el.dataset.i18nRaw.replace(sh.trim(),el.value.trim())}})}
+function reshowFormValues(form){form.querySelectorAll('[data-i18n-raw]').forEach(el=>{if(el.value===el.dataset.i18nRaw)el.value=el.dataset.i18nShown;else if(el.dataset.i18nTyped!=null){el.value=el.dataset.i18nTyped;delete el.dataset.i18nTyped}})}
 function hookRoot(root){new MutationObserver(()=>convertFormValues(root)).observe(root,{childList:true,subtree:true});
   root.addEventListener('submit',e=>{const f=e.target;if(!(f instanceof HTMLFormElement))return;restoreFormValues(f);setTimeout(()=>{if(f.isConnected)reshowFormValues(f)})},true);convertFormValues(root)}
 hookRoot(document);

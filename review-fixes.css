@@ -95,3 +95,7 @@ body .empty p{font-size:var(--fs-label);color:var(--ink-muted)}
 
 /* (2026-12-14, Decision 2) every tab underline is brand blue; the top nav used #0064bd from release-v39.css */
 body.release39 .module-link.active::after{background:var(--brand)}
+
+/* (2026-12-15) Workspace 2: the size line under Calculate stays hidden (one place shows the size), except when the size was
+   picked by hand and differs from step 2's suggestion: then it shows "step 2 suggests M · Reset to M" */
+#wf-step-3 .wf-size-hint:has(.wf-size.is-diff){display:block}

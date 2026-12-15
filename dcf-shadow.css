@@ -337,7 +337,7 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 #edit-form .upload-meta #remove-image{order:-1}
 
 /* (2026-12-14, review Candace 3) Bike Geometry table: rows = fields, columns = sizes; field column stays put when it scrolls sideways */
-.eq-geo-table-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line-divider);border-radius:8px}
+.eq-geo-table-wrap{overflow-x:auto;border:1px solid var(--line-divider);border-radius:8px}
 .eq-geo-table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--text-sm)}
 .eq-geo-table th,.eq-geo-table td{padding:6px 8px;border-bottom:1px solid var(--line-divider);text-align:left;vertical-align:middle;background:#fff}
 .eq-geo-table tbody tr:last-child>*{border-bottom:0}
@@ -372,7 +372,8 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 #records table.eq-cat-list tr{grid-template-columns:84px minmax(0,1fr)}
 #records table.eq-cat-list thead th.eq-name-th{grid-column:1/-1}
 #records table.eq-cat-list .eq-cat-thumb:has(>svg){display:grid;place-items:center;background:var(--surface-muted,#f3f5f9);color:var(--ink-muted)}
-.item-panel .frame-panel-edit+[data-cat-frames]{margin-left:16px}
+/* (2026-12-15) the gap sits on the right of each link, so a link that wraps to a new line starts flush left */
+.frame-panel .frame-panel-edit:has(+.frame-panel-edit){margin-right:16px}
 /* (2026-12-14) list thumbnails (Frames, Pedals, Saddles, Categories): the photo sat edge to edge and overflowed the 52px box
    (height:100% fell back to the image's own height). It now fits inside with 4px / 8px of space. */
 #records .thumb{position:relative}
@@ -382,3 +383,20 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 /* (2026-12-14, PM) Pedals / Saddles have no photos in the back end: no thumbnail column, no picture in the preview panel */
 #records table.eq-flat.eq-nothumb tr{grid-template-columns:131px minmax(0,1fr)}
 #records table.eq-flat.eq-nothumb thead th.eq-name-th{grid-column:2/-1}
+
+/* (2026-12-15, PM) Delete next to Edit in the Frames / Pedals / Saddles preview panel: same text button, red; the confirm's Delete is a red primary */
+.frame-panel .frame-panel-edit.eq-del{color:var(--error)}
+.eq-del-dlg{z-index:1200}
+.btn.primary.ct-danger{border-color:var(--danger,#b23932);background:var(--danger,#b23932);color:#fff}
+.btn.primary.ct-danger:hover{border-color:#962f29;background:#962f29}
+/* the delete dialog measures like the site's studioDialog (API "Delete …?"): 16px title, 16px/24px head, 24px body, 36px buttons 12px apart */
+.eq-del-dlg .algo-dialog .card-head{padding:16px 24px}
+.eq-del-dlg .algo-dialog .card-head h2{font-size:16px}
+.eq-del-dlg .algo-dialog .card-body{padding:24px}
+.eq-del-dlg .algo-dialog>.card-body>.action-row:last-child{position:static;gap:12px;margin:24px 0 0!important;padding:0;border-top:0;background:none}
+.eq-del-dlg .algo-dialog .action-row .btn{height:36px;min-height:36px}
+.eq-del-dlg .algo-dialog .ct-confirm{grid-column:1/-1;margin:0}
+/* (2026-12-15) dropdown menus open above the delete dialog (1200), e.g. "Move 3 frames to" */
+.ui-select-menu{z-index:1300}
+/* (2026-12-15) the result line "N frames match · Clear" sits inside the toolbar, after the filters */
+.toolbar>.list-result.eq-res-inbar{align-self:center;padding:0;border:0;white-space:nowrap}

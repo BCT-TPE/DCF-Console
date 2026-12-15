@@ -24,7 +24,7 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
 - 提示寫成一句可以照做的話，例如 `可輸入 1–23，從上次掃描開始計算`。錯誤說哪裡錯、怎麼改，例如 `請輸入 00:00–23:59。`、`只能輸入數字。`。
 - 欄位說明放在欄位下方的灰色提示行，不放在標籤的括號裡。
 - 數字用 `font-variant-numeric: tabular-nums`。時間一律 24 小時制。
-- 英文模式：所有字串都要翻譯（`i18n.js` 的 pairs 或 `localized(en, tw)`），不留中文。不用分號；需要連接兩句時用句點。新加或搬動的文字一律用 `localized(en, tw)`，逐字翻譯會黏字。
+- 英文模式：所有字串都要翻譯（`i18n.js` 的 pairs 或 `localized(en, tw)`），不留中文。雙語資料（`Gravel 礫石車`、使用者新增或改名的也一樣）在英文模式只顯示英文那一半，表單裡也是；存檔時只換掉英文那一半，中文保留（2026-12-15）。不用分號；需要連接兩句時用句點。新加或搬動的文字一律用 `localized(en, tw)`，逐字翻譯會黏字。
 - 大小寫：只有句首大寫（`Close issue`、`Add frame`），不用全大寫，也不要每個字開頭大寫。
 
 ## 顏色
@@ -146,9 +146,15 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
 - **尺寸按鈕**：XS、S、M、ML、L、XL 一排六個（手機一排三個），高 40、圓角 8；選中 `surface-active` 底加 `brand` 外框和 `brand-text` 字。可以複選，沒選時欄位下方紅字「請至少選一個尺寸。」。
 - **勾選框**：16px、圓角 4px（`radius-xs`）、1.5px 細線勾號。不要用瀏覽器原生的。
 - **圖片上傳框**：虛線框高 200px，中間加號、「Choose image」和格式說明，整個框可以點。點了框內轉圈 loading，再顯示圖片（白底、等比縮放）。下方只有一個「Replace image」連結。Save 不停用。
-- **Bike Geometry 表格**（2026-12-14，依 12/14 review Candace 3，取代 12/03「分尺寸編輯、不做總表」的決定）：一張表，每列一個欄位（Field、Unit），每欄一個在上方勾選的尺寸，表頭寫尺寸和「已填/欄位數」，例如 `M 7/7`。欄位那一欄固定在左邊，尺寸多時表格在框裡左右捲。空格存成「Not set」。取消勾選再勾回來，填過的值還在；已存過的尺寸被取消時，表格下方提示存檔後會移除。車架面板是同一張表的唯讀版，空格顯示灰字「Not set」。
+- **Bike Geometry 表格**（2026-12-14，依 12/14 review Candace 3，取代 12/03「分尺寸編輯、不做總表」的決定）：一張表，每列一個欄位（Field、Unit），每欄一個在上方勾選的尺寸，表頭寫尺寸和「已填/欄位數」，例如 `M 7/7`。欄位那一欄固定在左邊，尺寸多時表格在框裡左右捲。空格存成「N/A」。取消勾選再勾回來，填過的值還在；已存過的尺寸被取消時，表格下方提示存檔後會移除。車架面板是同一張表的唯讀版，空格顯示灰字「N/A」。
 - **離開確認**：有未儲存的 Bike Geometry 時，關面板、換車架、按 Edit frame、換頁都跳全站的確認框「Discard unsaved changes?」，按鈕 Cancel／Discard，預設停在 Cancel。重新整理或關分頁只能用瀏覽器原生提醒（技術限制）。
 - **說明文字收進 (i)**：區塊標題後面放 (i)，滑過或聚焦才顯示深色提示，不放整塊藍底說明。面板裡的提示往下開，才不會被面板的捲動區裁掉。
 - **確認框**：標題 16/600，按鈕是 `Cancel` 加動作本身（`Close issue`、`Show all`）。
+- **刪除**（2026-12-15，PM：直接刪，多一個確認視窗）：全站同一種視窗，就是 API「Delete Body Dimension v1.2?」那個（`studioDialog`，寬 580、標題列 16px 24px、標題 16/600、內文 14px、按鈕 36px 間距 12px）。
+  - 標題 `Delete <名稱>?`；內文一句說會移除什麼，結尾固定 `This cannot be undone.`；按鈕 `Cancel` 加紅色實心 `Delete`（`.btn.primary.ct-danger`），不用 Confirm、不用「Delete field」這類變體。
+  - 刪完跳 toast `<名稱> deleted`。
+  - 目前有：API 版本與欄位、Sizing Chart 草稿與尺寸列、Algorithm 草稿與輸出、Body Dimension 上傳資料、Frames／Pedals／Saddles／Categories（在預覽面板動作列最後的紅字 Delete；刪車架會一起移除 Bike Geometry 和指派）。
+  - **Categories**（2026-12-15）：底下沒有車架就直接確認刪除。有車架時，視窗多一個必選的「Move N frames to」下拉（其他分類），沒選就按 Delete 會跳全站的必填錯誤；車架移過去後保留原本的 Size Chart 和 Algorithm，這個分類列上的「Assign all」一起清掉。toast `Gravel deleted · 3 frames moved to Road`。沒有其他分類可移時，說明要先新增分類，Delete 停用。
+  - DCF 頁面（shadow DOM）不能用 `studioDialog`（會蓋掉側邊面板），用同樣的標記另外畫一層，量起來要和 API 的一樣。
 
 設計系統的線上版本（artifact）：https://claude.ai/artifact/TpQHbijapx9Pc4dQZvRokG 。2026-12-04 已和這個資料夾同步，多了 FrameList、SidePanel、BikeGeometry、FrameForm 四個元件頁。之後改了這裡，要再發布一次。
