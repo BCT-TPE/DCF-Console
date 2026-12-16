@@ -457,7 +457,9 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 /* (2026-12-15, review Candace 15) skeleton loading (skeleton.js): the real data turns transparent, grey blocks are drawn on top */
 .sk-load{pointer-events:none}
 .sk-load,.sk-load *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-decoration-color:transparent!important}
-.sk-load :is(img,svg,input,textarea,button:not(.output-item,.ct-nav-api,.ct-nav-ver),select,.ui-select,.pill,.thumb,.frame-image,.page-tab-count,.vis-state){opacity:0!important}
+.sk-load :is(img,svg,input,textarea,button:not(.output-item,.ct-nav-api,.ct-nav-ver),select,.ui-select,.pill,.thumb,.frame-image,.page-tab-count,.vis-state,.audit-dot,.audit-size,.audit-thumb,.syntax-ok,.ct-nav-count,.action-menu>summary){opacity:0!important}
+/* (2026-12-16) the chosen row looks like the others until its data is there: grey blocks do not show on light blue */
+.sk-load .ct-nav-ver,.output-item.sk-load{background-color:transparent!important}
 .sk-in{animation:sk-in .25s ease-out}
 @keyframes sk-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sk-in{animation:none}}

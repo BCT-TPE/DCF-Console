@@ -36,6 +36,11 @@ git config core.hooksPath .githooks
   - 尺寸表沒有涵蓋到的身高或 Inseam，寫在表格下方和發布視窗
   - 在年份、品牌、車種、分類換 Size chart 或 Algorithm 前，先說明影響幾台，完成後可以 Undo
   - 規則寫進 rules.md；Geometry 的合理範圍是先估的，待 DCF 確認
+- 修正 Size Charts 載入骨架跑版，並全站檢查骨架
+  - 收起來的清單（例如尺寸不符的車架清單）不再畫灰塊，不會蓋到表頭和表格
+  - 載入時藏起 Audit 的嚴重度圓點、尺寸標籤，以及 Algorithms 的標籤、按鈕和選取列底色
+  - Workspace 的輸入框連同單位合成一塊；尺寸表空檔提醒也有骨架
+  - 快速連續換分頁時，骨架不會提早消失
 
 ## 2026-12-15
 

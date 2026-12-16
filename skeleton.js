@@ -9,7 +9,7 @@
    themselves as often as they like, nothing jumps, and the layer works for the Equipment / Audit shadow root too. */
 (function(){
 const PAGE=900,TABLE=450,WAIT=300,GIVE_UP=6000;
-const SHAPE='img,svg,input,textarea,button,select,.ui-select,.pill,.thumb,.frame-image,.page-tab-count';
+const SHAPE='.rv-gap,.unit-input,.audit-thumb,.audit-size,.syntax-ok,.ct-nav-count,.action-menu>summary,img,svg,input,textarea,button,select,.ui-select,.pill,.thumb,.frame-image,.page-tab-count';
 const shadow=()=>document.getElementById('dcf-host')?.shadowRoot||null;
 const hash=()=>location.hash.slice(1).split('/')[0];
 const isDcf=()=>{const h=document.getElementById('dcf-host');return !!h&&!h.hidden};
@@ -17,10 +17,10 @@ const pick=(sel)=>[...((isDcf()?shadow():document)?.querySelectorAll(sel)||[])].
 
 /* data areas */
 const ENTRY='.audit-summary>button>strong,.audit-table tbody,#records .frame-catalog-tree,#records tbody,'+
-  '.body-data39 tbody,.rv-nav,.size-chart-editor>.card-head>div:first-child,.range-table tbody,.algorithm-hero>div:first-child,.output-item,.output-editor,'+
+  '.body-data39 tbody,.rv-nav,.size-chart-editor>.card-head>div:first-child,.range-table tbody,.rv-gap,.algorithm-hero>div:first-child,.output-item,.output-editor,'+
   '.ct-ver-nav,.ct-hero-text,.contract-table tbody,#selected-bike';
 const LIST='.audit-table tbody,#records .frame-catalog-tree,#records tbody,.body-data39 tbody';
-const RULE='.size-chart-editor>.card-head>div:first-child,.range-table tbody,.algorithm-hero>div:first-child,.output-item,.output-editor,.ct-hero-text,.contract-table tbody';
+const RULE='.size-chart-editor>.card-head>div:first-child,.range-table tbody,.rv-gap,.algorithm-hero>div:first-child,.output-item,.output-editor,.ct-hero-text,.contract-table tbody';
 const RESULT='#wf-step-1 .dimension-grid .unit-input,#wf-step-2 .rank,#wf-step-3 .wf-body-mirror .unit-input,#wf-step-3 .wf-cfg-out>*';
 const PANEL='.drawer .frame-summary,.drawer .eq-geo-read tbody',EDIT='.drawer .upload-tile,.drawer #edit-form .form-grid :is(input:not([type=checkbox]),.ui-select),.drawer .eq-geo-table tbody';
 
@@ -31,12 +31,15 @@ function blocks(region){const out=[],seen=new Map(),clip=n=>{const p=n.parentEle
   const add=(x,y,w,h,r,n)=>{const c=clip(n);let l=x,t=y,R=x+w,B=y+h;if(c){l=Math.max(l,c.l);t=Math.max(t,c.t);R=Math.min(R,c.r);B=Math.min(B,c.b)}
     if(R-l<3||B-t<3||B<-200||t>innerHeight+400)return;out.push([l,t,R-l,B-t,r])};
   const walk=n=>{if(n.nodeType===3){if(!n.nodeValue.trim())return;const g=document.createRange();g.selectNodeContents(n);
-      for(const r of g.getClientRects())if(r.width>2){const h=Math.max(8,Math.min(14,Math.round(r.height*.6)));add(r.left,r.top+(r.height-h)/2,r.width,h,h/2,n)}return}
+      /* text cut off with … reports its line twice */let was=null;
+      for(const r of g.getClientRects())if(r.width>2){if(was&&Math.abs(was.top-r.top)<2&&Math.abs(was.left-r.left)<2)continue;was=r;const h=Math.max(8,Math.min(14,Math.round(r.height*.6)));add(r.left,r.top+(r.height-h)/2,r.width,h,h/2,n)}return}
     if(n.nodeType!==1||n.hidden)return;
+    /* (2026-12-16) content that is not on screen, like the frame list inside a closed <details>, still has a size: no blocks for it */
+    if(n.checkVisibility&&!n.checkVisibility({visibilityProperty:true})&&getComputedStyle(n).display!=='contents')return;
     /* a button that is only words (a frame name, "Reset to Road") is text */
     const words=n.matches('button')&&!n.querySelector('svg,img')&&getComputedStyle(n).borderTopStyle==='none'&&/, 0\)$|^transparent$/.test(getComputedStyle(n).backgroundColor);
     if(n.matches(SHAPE)&&!words&&!n.matches('.output-item,.ct-nav-api,.ct-nav-ver')){const r=n.getBoundingClientRect(),s=getComputedStyle(n);if(s.display!=='none'&&s.visibility!=='hidden'&&r.width>4&&r.height>4&&!n.matches('select[data-ui-select]'))
-      add(r.left,r.top,r.width,r.height,Math.min(r.height/2,n.matches('.pill,.page-tab-count')?99:6),n);return}
+      add(r.left,r.top,r.width,r.height,Math.min(r.height/2,n.matches('.pill,.page-tab-count,.ct-nav-count,.syntax-ok')?99:6),n);return}
     /* the grey line under a name ("● Visible · FR-001 · S / M / L") is one bar, dot included */
     if(n.matches('.frame-tree-copy>span')){const g=document.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();if(r.width>2)add(r.left,r.top+(r.height-12)/2,r.width,12,6,n);return}
     n.childNodes.forEach(walk)};
@@ -44,7 +47,7 @@ function blocks(region){const out=[],seen=new Map(),clip=n=>{const p=n.parentEle
 function paint(job){const now=job.find();
   for(const e of job.on)if(!now.includes(e)){e.classList.remove('sk-load');job.on.delete(e)}
   if(!now.length)return;
-  if(!job.until){job.until=performance.now()+job.ms;setTimeout(()=>stop(job.key,true),job.ms)}
+  if(!job.until){job.until=performance.now()+job.ms;setTimeout(()=>{if(jobs.get(job.key)===job)stop(job.key,true)},job.ms)}
   for(const e of now){e.classList.add('sk-load');job.on.add(e)}
   const sx=scrollX,sy=scrollY;job.layer.style.zIndex=now[0].closest('.drawer')?60:10;
   const html=now.flatMap(blocks).map(([x,y,w,h,r])=>`<i style="left:${(x+sx).toFixed(1)}px;top:${(y+sy).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;border-radius:${r}px"></i>`).join('');
