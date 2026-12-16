@@ -22,3 +22,6 @@
 .notice.notice p{margin:0}
 /* error lines in dialogs: same text as under a field */
 .error-text{color:var(--danger);font-size:13px;font-weight:500;line-height:1.4}
+/* under the size chart table, and in its Publish dialog */
+.size-chart-body>.rv-gap{margin:16px 20px}
+.algo-dialog .rv-gap{grid-column:1/-1}

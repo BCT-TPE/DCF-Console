@@ -66,6 +66,12 @@ const stOrder={published:0,draft:1,suspended:2};
 const families=()=>{const seen=new Map();for(const c of sizeCharts){const k=fam(c);if(!seen.has(k))seen.set(k,familyOf(c))}return [...seen.values()]};
 {let changed=false;for(const g of families())if(renumber(g,c=>c.version,(c,v)=>c.version=v))changed=true;if(changed)saveSizeCharts()}
 
+/* (2026-12-16, review Ease of use 3) whole centimetres between the first and the last range that no size covers; overlaps are normal */
+const chartGaps=(rows,k)=>{const rs=rows.map(x=>(String(x[k]).match(/\d+(?:\.\d+)?/g)||[]).map(Number)).filter(x=>x.length===2).sort((a,b)=>a[0]-b[0]),out=[];let end=null;
+  for(const [lo,hi] of rs){if(end!==null&&lo-end>1){const a=Math.floor(end)+1,b=Math.ceil(lo)-1;out.push(a===b?String(a):a+'–'+b)}end=end===null?hi:Math.max(end,hi)}return out};
+const gapNote=chart=>{const h=chartGaps(chart.rows,1),i=chartGaps(chart.rows,2),en=x=>x.join(', '),zh=x=>x.join('、');if(!h.length&&!i.length)return '';
+  return `<div class="notice warning rv-gap" role="status">${icon('info',17)}<div>${[h.length?L(`No size covers a height of ${en(h)} cm.`,`身高 ${zh(h)} cm 沒有對應的尺寸。`,`身高 ${zh(h)} cm 没有对应的尺寸。`):'',i.length?L(`No size covers an inseam of ${en(i)} cm.`,`Inseam ${zh(i)} cm 沒有對應的尺寸。`,`Inseam ${zh(i)} cm 没有对应的尺寸。`):''].filter(Boolean).join(L(' ','',''))}</div></div>`};
+
 var rvChartBase=sizeRecommendationChartsPage;
 sizeRecommendationChartsPage=function(){
   const html=rvChartBase(),chart=selectedSizeChart();if(!chart)return html;
@@ -98,6 +104,7 @@ sizeRecommendationChartsPage=function(){
   /* Rules 7: read-only versions have no actions column (it only showed "—") */
   if(st!=='Draft')c.querySelectorAll('.size-chart-editor .range-table tr').forEach(tr=>{const last=tr.lastElementChild;if(last&&(last.tagName==='TH'?!last.textContent.trim():/^—?$/.test(last.textContent.trim())))last.remove()});
   const body=c.querySelector('.size-chart-body');
+  if(body){const g=gapNote(chart);if(g)body.querySelector('.table-wrap')?.insertAdjacentHTML('afterend',g)}
   if(body){body.querySelector(':scope>.ct-lock')?.remove();if(st!=='Draft')body.insertAdjacentHTML('afterbegin',`<div class="ct-lock">${icon('info',16)}<span>${st==='Published'?L('This version is live for users and read-only.','這個版本正在前台使用，無法編輯。','这个版本正在前台使用，无法编辑。'):L('This version is suspended and read-only.','這個版本已暫停使用，無法編輯。','这个版本已暂停使用，无法编辑。')} ${draft?L('Edit the draft to make changes.','請到草稿修改。','请到草稿修改。'):L('Duplicate it to make changes.','請複製成草稿後修改。','请复制成草稿后修改。')}</span></div>`)}
   return t.innerHTML};
 
@@ -107,7 +114,7 @@ function chartPublish(){const chart=selectedSizeChart();if(!chart.rows.length){t
   const f=familyOf(chart),old=f.find(x=>x!==chart&&x.status==='published'),next=chartNextVer(f),users=old?Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===old.id):[],n=users.length,nm=esc(chart.name);
   const note=old?L(`The draft will be published as ${next} and replace ${old.version}. ${old.version} will be suspended${n?` and the ${n} frame${n>1?'s':''} using it will switch to ${next}`:''}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old.version}。${old.version} 會暫停使用${n?`，使用中的 ${n} 台車架會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`,`草稿会发布为 ${next} 并取代 ${old.version}。${old.version} 会暂停使用${n?`，使用中的 ${n} 台车架会改用 ${next}`:''}。发布后 ${next} 就无法再编辑。`)
     :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
-  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>`,()=>{
+  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${gapNote(chart)}`,()=>{
     if(old){old.status='suspended';for(const k of users)sizeChartAssignments[k]=chart.id;if(n)saveSizeChartAssignments()}
     chart.version=next;chart.status='published';saveSizeCharts();followPublished();publishedToast(chart.name,next)});publishBtn(next)}
 function chartDelete(){const chart=selectedSizeChart();if(chart.status!=='draft')return;

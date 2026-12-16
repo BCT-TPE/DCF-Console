@@ -82,6 +82,9 @@
 - **Toast**（2026-12-16，照 Service Management）：全站共用 `toast.js`、`toast.css`。放在畫面上方中間，頁首下面 12px，圓角 12、14px／500。完成是白底灰框加綠色勾勾；被擋下或需要處理是黃底黃框加警告圖示。約 4 秒，有連結 8 秒，滑鼠移上去會暫停。一次只有一個，新的取代舊的。只寫結果，結尾一律有句號（程式自動補），例如「Road Standard v1.1 published.」。每個完成的動作都有自己的 Toast。
 - **Toast 接下一步**（2026-12-16，Candace 1）：還有下一步要做時，句子後面接一個藍色文字連結，例如「Test Frame added. Assign a size chart」「Road Standard assigned to Test Frame. Test in Workspace」。有連結的停 8 秒，滑過不會消失。一個 Toast 最多一個連結。
 - **還沒指派的車架**：Frames 清單的 Size chart、Algorithm 下拉一樣寫「Not assigned」，框用 warning 樣式：跟欄位出錯同一種（白底、有色框、3px 淡色外框），顏色換成 `--warn`。打開或聚焦時是一般的藍框。年份、品牌、分類那幾層維持一般灰框。車架詳細面板在尺寸下面用黃色標籤寫缺什麼：「Size chart not assigned」「Algorithm not assigned」，指派後就消失。
+- **Geometry 數字檢查**（2026-12-16，好用度 3）：離開那一格時檢查，原因寫在那一列正下方。超出合理範圍標紅，不能存，例如「XS: enter a value from 60 to 90°.」。Stack、Reach、Seat Tube Length、Crank Length、Stem Length 比前一個尺寸小時標黃，可以存，例如「M is smaller than S.」。每個欄位的範圍寫在 `dcf-bridge.js` 的 `GEO_LIM`，是先估的寬鬆值，待 DCF 確認。
+- **尺寸表空檔**（2026-12-16，好用度 3）：沒有尺寸涵蓋的身高或 Inseam，用黃色提示列寫在表格下方和發布視窗，例如「No size covers a height of 171–174 cm.」。範圍重疊是正常的，不提醒。
+- **一次改很多台**（2026-12-16，好用度 3）：在年份、品牌、Bicycle／E-bike、分類那幾層換 Size chart 或 Algorithm 時，先問「Assign Road Standard to 13 frames in 2026?」，寫出幾台目前用別的、幾台有自己的不會變。按 Assign 後的 Toast 附「Undo」。Frames 清單和兩個指派頁一樣。
 - **新增的車架跟著上層**：年份、品牌、Bicycle、分類已經有指派時，新車架存檔就套用。
 - **確認框按鈕**：寫動作本身和對象，例如 `Publish v1.1`，不寫 `Confirm`。
 - **版本清單**：照版本號由新到舊排，Published 不固定排第一。點名稱直接打開它的 Published 版本（沒有就打開最新的），並展開版本清單。

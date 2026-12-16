@@ -531,3 +531,10 @@ input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid
 .content{padding-top:34px!important}
 @media(max-width:1200px){.content{padding-top:28px!important}}
 @media(max-width:770px){.content{padding-top:20px!important}}
+
+/* (2026-12-16, review Ease of use 3) what is wrong with a geometry value, right under its row */
+.eq-geo-table tr:has(+.eq-geo-msg)>td{border-bottom:0}
+.eq-geo-table .eq-geo-msg td{padding:0 12px 8px;white-space:normal}
+.eq-geo-msg div{position:sticky;left:12px;display:flex;flex-wrap:wrap;gap:0 8px;width:fit-content;font-size:var(--text-sm);font-weight:500;line-height:1.4}
+.eq-geo-msg .field-error{margin:0}
+.eq-geo-msg .eq-geo-low{color:var(--warn-text)}

@@ -31,6 +31,11 @@ git config core.hooksPath .githooks
   - 提示列全站同一個形狀，只用灰、黃、紅區分，動作接在句子後面
   - 搜尋或篩選沒有結果時，各清單同一個樣子，都有 Clear filters
   - 文案：Size Charts、Body Dimension、All statuses、Frame 標籤、句號規則寫進 rules.md
+- 加上三個防呆：Geometry 數字檢查、尺寸表空檔提醒、一次改很多台先確認
+  - Geometry 數字超出合理範圍標紅，不能存；Stack、Reach 等比前一個尺寸小時標黃，可以存
+  - 尺寸表沒有涵蓋到的身高或 Inseam，寫在表格下方和發布視窗
+  - 在年份、品牌、車種、分類換 Size chart 或 Algorithm 前，先說明影響幾台，完成後可以 Undo
+  - 規則寫進 rules.md；Geometry 的合理範圍是先估的，待 DCF 確認
 
 ## 2026-12-15
 
