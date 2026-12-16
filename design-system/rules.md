@@ -89,7 +89,7 @@
 - **被取代的版本**：Rules Library 和 API 一樣，發布新版後舊的 Published 變成 `Suspended`：灰色標籤、唯讀，只能 Duplicate。標籤名稱維持 `Suspended`，不改成 review 建議的 `Replaced`（2026-12-14 決定）。
 - **指派跟著新版走**：發布新版尺寸表時，車架和上層（年份、品牌、Bicycle、分類）的指派一起換到新版，不會留在 Suspended 的舊版。
 - **草稿版本號**：草稿一建立就顯示發布後會用的號碼，清單和標題都寫「v1.1」加 Draft 標籤，Rules Library 和 API 一樣。
-- **草稿的影響說明**（Sizing Charts 和 Algorithms 都有）：草稿寫「Replaces v1.0 on 5 frames when published」，相容性用這幾台車架檢查。沒有車架在用的草稿寫「Not used by any frame yet」，不顯示綠色「相容」。
+- **草稿的影響說明**（Size Charts 和 Algorithms 都有）：草稿寫「Replaces v1.0 on 5 frames when published」，相容性用這幾台車架檢查。沒有車架在用的草稿寫「Not used by any frame yet」，不顯示綠色「相容」。
 - **一個畫面一個主按鈕**：提示條裡的動作用文字按鈕（`.stale-link`：跟提示條同色、粗體、底線），不用藍色實心按鈕。
 - **篩選只放一個地方**：表頭能篩的欄位（App visibility、Size chart、Algorithm），上方篩選列不再放一次。
 - **指派的來源**：跟著上層的車架寫「From Road」；自己設定的車架在名稱後面加灰色 `Custom` 標籤，並有「Reset to Road」。不寫「Use parent」。
@@ -104,7 +104,7 @@
 - **並排的固定區塊**：捲動後停在同一條線，頁首下方 16px（Frames 篩選列和車架面板都是 72px）。
 - **分類圖示**：清單（32px）和預覽面板（64px）用同一個圖示，寫在 `dcf-bridge.js` 的 `CAT_ICON`。
 - **要先做別的步驟才會出現的區塊**：放虛線框，寫出要先做什麼，例如「Select available sizes to enter geometry.」。
-- **Select frame 下拉**：照年份分組，新的在上面。「Select a frame」只當提示文字，不放進選項。沒有尺寸表的車架還是可以選，右邊加灰色小標籤 `No size chart`，第 2 步寫「This frame has no size chart.」並連到 Size Chart Assignment。
+- **Frame 下拉**（Workspace，標籤寫「Frame」）：照年份分組，新的在上面。「Select a frame」只當提示文字，不放進選項。沒有尺寸表的車架還是可以選，右邊加灰色小標籤 `No size chart`，第 2 步寫「This frame has no size chart」並連到 Size Chart Assignment。
 - **流程步驟**：沒算之前，每個步驟整塊只放一個空白狀態，不放空的輸入框。完成的打勾是 24px 淺綠圓（`#E8F3EC`）加綠勾，要比步驟標題安靜。
 - **骨架 loading**（`skeleton.js`，全站）：要向後端拿資料才用，只在畫面上切換的不用。
   - 進頁、換分頁 900ms：只有資料是灰塊，標題、分頁、按鈕、篩選列、表頭先出現。
@@ -113,7 +113,13 @@
   - 不用：打開載入過的面板、勾 App visibility、切換輸出項目。接上後端後，150ms 內就回來的也不顯示。
 - **全大寫**：不用。標題、小標、表頭都照原本的大小寫（Sentence case）。
 - **截斷文字**：滑過顯示深色提示（和 (i) 同一個樣式）。文字沒有被截斷，但版面太窄改用縮寫時（例如「● 2」），用 `data-rf-tip` 放完整文字。
-- **空狀態**：標題 14/600，說明 13px 灰字，圖示 44px，比所在區塊的標題小。
+- **空狀態**：標題 14/600，說明 13px 灰字，圖示 44px，比所在區塊的標題小。圖示框圓角 8，上下留白 40px，全站一樣。
+- **搜尋或篩選沒有結果**（2026-12-16，好用度 4）：所有清單同一個樣子：放大鏡圖示、「No frames match」（換成該頁的名稱：pedals、saddles、categories、issues）、「Change the search or filters.」、文字連結「Clear filters」。
+- **提示列**（2026-12-16，好用度 4）：`.notice` 只有一個樣子，寫在 `toast.css`：圖示 18px、13px／500、圓角 12、內距 12／16、沒有框線。灰色是說明，黃色（`.warning`、`.stale-notice`）是需要注意，紅色（`.wf-alert`、`.bdt-issues`、`.trial-error`）是被擋下，只換底色和文字顏色。要做的事接在同一句後面，用有底線的文字連結，例如「Inputs changed. The results below are from the previous values. Recalculate」。
+- **錯誤文字**（2026-12-16，好用度 4）：欄位下方和對話框裡都是 13px／500、`--danger`，沒有底色，結尾有句號。
+- **句號**（2026-12-16，文案 5）：Toast、提示列、欄位錯誤、說明句結尾加句號。標題、標籤、按鈕、連結、小標籤（chip）、步驟狀態（例如「2 of 3 steps complete」）不加。
+- **名稱固定**（2026-12-16，文案 1、2）：尺寸表只叫 Size chart，不寫 Sizing chart。功能、API、分頁的名稱寫 Body Dimension（單數、大寫）；句子裡指那些尺寸時寫 body dimensions（小寫）。
+- **欄位標籤用名詞**（2026-12-16，文案 3、4）：標籤寫「Frame」，動作留給空選項「Select a frame」。篩選的第一個選項用複數：All years、All categories、All statuses。
 - **前往其他頁的連結**：一律用文字連結加右箭頭（`.go-link`：深色 13px 粗體、16px 箭頭、沒有框），文字寫出要去哪裡，例如「Edit size charts in Rules Library →」。不用按鈕。
 - **單位**：同一種量全站用同一個單位，數字旁邊寫單位，例如「Height 170–180 cm」。
 - **Workspace 第一次計算**：按 Calculate 之前，改 Shared input 不會自動計算。

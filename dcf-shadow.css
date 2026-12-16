@@ -368,6 +368,13 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 /* (2026-12-14, Candace 16 site-wide) empty states: 14px title, 13px grey text, same as the main site */
 .empty h3,.empty-state h3{font-size:var(--text-md)!important;font-weight:600!important;line-height:1.4!important;margin:0 0 4px!important}
 .empty p,.empty-state p{font-size:var(--text-sm)!important;color:var(--ink-muted)!important}
+/* (2026-12-16, review Ease of use 4) same size and icon as the main site; the Audit table uses it too */
+.empty{padding:40px 24px}
+.empty .empty-icon{width:44px;height:44px;margin-bottom:14px;border-radius:var(--radius-md)}
+.empty .empty-icon svg{width:20px;height:20px}
+.empty p:empty{display:none}
+.frame-no-match>p{margin:-28px 0 40px}
+.audit-table td.audit-empty{padding:0;white-space:normal}
 /* (2026-12-14, Decision 2) tab underline is brand blue site-wide (Equipment tabs were ink) */
 .page-tab.active{border-bottom-color:var(--brand)!important;color:var(--ink)!important}
 /* (2026-12-14, review Candace 8) Categories as a list: same rows as Pedals / Saddles, 64px high, 40px type icon */

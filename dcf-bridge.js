@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='203';
+  const VERSION='207';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -58,7 +58,10 @@
   function load(){
     if(ready)return ready;
     ready=Promise.all(FILES.map(f=>fetch(`dcf/${f}?v=${VERSION}`).then(r=>r.text()))).then(parts=>{
-      const code=parts.join('\n;\n')+`
+      /* (2026-12-16) algorithm.js on our side already hands out the demo algorithms once; the DCF copy would do it again on every load */
+      const seed='if(!items.length){ids.forEach(',src=parts.join('\n;\n');if(!src.includes(seed))console.warn('demo algorithm seed not found');
+      const none="${filtered?'沒有符合篩選的問題':auditTab==='open'?'沒有待處理的問題':'沒有已關閉的問題'}";if(!src.includes(none))console.warn('audit empty row not found');
+      const code=src.replace(seed,'if(!items.length){continue;ids.forEach(').replace(none,()=>'${eqAuditNone(filtered)}').replace("'Enter a valid http or https image URL','請輸入有效的 http / https 圖片網址'","'Enter a valid http or https image URL.','請輸入有效的 http / https 圖片網址。'")+`
 var eqHook=null;
 ;/* (2026-12-11) both assignment pages draw a Frames-style list from the bridge (eqHook.board) */
 ;(function(){var baseBoard=assignmentMatrixBoard;assignmentMatrixBoard=function(algorithms){if(!eqHook||!eqHook.board)return baseBoard(algorithms);try{return eqHook.board('algo',{frames:db.frames,categories:db.categories,icon:icon,bikeSvg:bikeSvg,algorithms:algorithms})}catch(e){console.warn(e);return baseBoard(algorithms)}}})();
@@ -112,7 +115,26 @@ try{const OLD='stack,reach,seat tube angle,head tube angle,top tube length,head 
       for(const z of ['M','L']){if(f.bikeGeometry.some(g=>g.size===z))continue;const v=near(t,z);if(!v)continue;const o=v.slice();if(!o[3])o[3]=70;if(!o[2])o[2]=350;if(o[1]>=600)o[1]=L4(400,560,Z.indexOf(z));
         f.bikeGeometry.push({size:z,fields:GEO_FIELDS.map(([name,unit],j)=>({name,value:String(o[j]),unit}))})}}
     db.geoDemoSeed4=1;save()}
+  /* (2026-12-16) the demo issues match the data: a cell an open issue calls missing is empty, a value it calls out of range is there.
+     Only cells still holding the demo number change. */
+  if(!db.geoDemoSeed5){
+    const cell=(id,z,n)=>{const g=(db.frames.find(f=>f.id===id)?.bikeGeometry||[]).find(x=>x.size===z);return g&&{g,v:g.fields.find(v=>v.name===n)}};
+    for(const [id,z,n,was,now] of [['FR-001','XS','Stack','517',''],['FR-001','XS','Reach','376',''],['FR-002','XL','Head Tube Angle','73',''],['FR-004','S','Stack','507',''],['FR-002','XL','Seat Tube Angle','72.5','74.9'],['FR-003','M','Reach','384','374']]){
+      const c=cell(id,z,n);if(!c||!c.v||String(c.v.value)!==was)continue;if(now)c.v.value=now;else c.g.fields=c.g.fields.filter(v=>v!==c.v)}
+    db.geoDemoSeed5=1;save()}
 }catch(e){console.warn("geo seed",e)}
+;/* (2026-12-16, review Ease of use 4) nothing found: one wording and one look on every list */
+function eqNoMatch(kind,attr){var n={frames:['frames','車架'],pedals:['pedals','踏板'],saddles:['saddles','坐墊'],categories:['categories','分類'],issues:['issues','問題']}[kind]||['records','資料'];
+  return '<div class="frame-no-match">'+empty(localized('No '+n[0]+' match','沒有符合的'+n[1]),kind==='issues'?localized('Change the filters.','調整篩選條件。'):localized('Change the search or filters.','調整搜尋或篩選條件。'),'search')+'<p><button type="button" class="frame-clear" '+attr+'>'+localized('Clear filters','清除篩選')+'</button></p></div>'}
+frameNoMatch=function(){return eqNoMatch(page,'data-frame-clear')};
+(function(){var _e=empty;empty=function(t,d,i){return t==='沒有符合的資料'&&query?eqNoMatch(page,'data-frame-clear'):_e(t,d,i)}})();
+function eqAuditNone(filtered){return filtered?eqNoMatch('issues','data-eq-audit-clear'):empty(auditTab==='open'?localized('No open issues','沒有待處理的問題'):localized('No closed issues','沒有已關閉的問題'),'','check')}
+/* (2026-12-16) a demo scan only says "has no value" about cells that are really empty */
+(function(){var base=auditScanFindings,key=function(n){return String(n).toLowerCase().replace(/[^a-z]/g,'').replace(/mm$/,'')};
+  var real=function(x){var m=x.message.match(/欄位 ([A-Za-z]+) 沒有值/);if(!m)return true;if(key(m[1])==='wheelbase')return false;var o=auditObject(x),g=o.frame&&(o.frame.bikeGeometry||[]).find(function(g){return g.size===o.size});return !(g&&g.fields.some(function(v){return key(v.name)===key(m[1])&&String(v.value).trim()!==''}))};
+  auditScanFindings=function(){var out=[];for(var i=0;i<40&&!out.length;i++)out=base().filter(real);return out}})();
+/* (2026-12-16) a new frame, pedal or saddle starts Hidden and is saved that way (it had no value, so a reload showed it as Visible) */
+(function(){var _s=save;save=function(){['frames','pedals','saddles'].forEach(function(k){db[k].forEach(function(x){if(x.appVisibility!=='visible'&&x.appVisibility!=='hidden')x.appVisibility='hidden'})});return _s.apply(this,arguments)}})();
 ;/* default bike picture (no image uploaded): a calm line drawing in the UI greys */
 bikeSvg=function(color,large){return '<svg width="'+(large?290:84)+'" height="'+(large?140:48)+'" viewBox="0 0 300 150" fill="none" aria-hidden="true"><g stroke="#c5cdd8" stroke-width="3"><circle cx="72" cy="98" r="40"/><circle cx="228" cy="98" r="40"/></g><g stroke="#e1e6ed" stroke-width="1.5"><circle cx="72" cy="98" r="31"/><circle cx="228" cy="98" r="31"/></g><g stroke="#7a8799" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M72 98 112 48h82l-48 50H72z"/><path d="m112 48 34 50"/><path d="M194 48l34 50"/><path d="m106 34 6 14"/><path d="m188 30 6 18"/></g><g stroke="#4c596b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M94 32h26"/><path d="M180 30h20c10 0 10 14 2 16"/></g><circle cx="146" cy="98" r="7" fill="#fff" stroke="#4c596b" stroke-width="3"/><circle cx="72" cy="98" r="3.5" fill="#7a8799"/><circle cx="228" cy="98" r="3.5" fill="#7a8799"/></svg>'};
 ;/* Pedals / Saddles: clicking a row opens a read-only preview panel (like a frame); its Edit link opens the edit panel,
@@ -213,6 +235,7 @@ return {
   issue(id){const x=auditIssues.find(y=>y.id===id);if(!x)return null;const o=auditObject(x);if(!o.frame)return null;const m=x.category==='Geometry'&&o.size&&x.message.match(/\\b[a-z]+(?:[A-Z][a-z]+)+\\b/);
     return {frame:o.frame.id,size:o.size,field:m?m[0].replace(/Mm$|Deg$/,''):'',critical:x.severity==='critical'}},
   seenIssue(id){const x=auditIssues.find(y=>y.id===id);if(x&&x.isNew){x.isNew=false;saveAudit()}},
+  noMatch(kind,attr){return eqNoMatch(kind,attr)},
   editFrame(id){openFrame(id);const b=document.querySelector('#frame-panel-body .frame-panel-edit');if(b)b.click()},
   items(p){return JSON.parse(JSON.stringify(db[p]||[]))},
   toast(t){toast(t)},
@@ -385,14 +408,14 @@ return {
     const opt=(v,t,cur)=>`<option value="${eqEsc(v)}" ${v===cur?'selected':''}>${eqEsc(t)}</option>`;
     const filters=`<select id="eqa-year" class="eqa-filter" aria-label="${eqEsc(eqText('Filter by year','篩選年份'))}">${opt('',eqText('All years','所有年份'),eqaYear)}${[...new Set(fr.map(f=>String(f.modelYear)))].sort().reverse().map(y=>opt(y,y,eqaYear)).join('')}</select>`
       +`<select id="eqa-cat" class="eqa-filter" aria-label="${eqEsc(eqText('Filter by category','篩選分類'))}">${opt('',eqText('All categories','所有分類'),eqaCat)}${o.categories.filter(c=>fr.some(f=>f.categoryId===c.id)).map(c=>opt(c.id,c.name,eqaCat)).join('')}</select>`
-      +`<select id="eqa-stat" class="eqa-filter" aria-label="${eqEsc(eqText('Filter by assignment','篩選指派狀態'))}">${opt('',eqText('All status','所有狀態'),eqaStat)}${opt('on',eqText('Assigned','已指派'),eqaStat)}${opt('off',eqText('Not assigned','尚未指派'),eqaStat)}</select>`;
+      +`<select id="eqa-stat" class="eqa-filter" aria-label="${eqEsc(eqText('Filter by assignment','篩選指派狀態'))}">${opt('',eqText('All statuses','所有狀態'),eqaStat)}${opt('on',eqText('Assigned','已指派'),eqaStat)}${opt('off',eqText('Not assigned','尚未指派'),eqaStat)}</select>`;
     return `<section class="card assignment-board eqa"><div class="toolbar"><div class="search">${o.icon('search',18)}<input id="eqa-search" type="search" value="${eqEsc(eqaQ)}" placeholder="${eqEsc(eqText('Search frame name, brand, or ID…','搜尋車架名稱、品牌或 ID…'))}" aria-label="${eqEsc(eqText('Search frames','搜尋車架'))}"></div>${filters}</div><div id="records" class="eqa-records" style="--eqa-n:${Math.max(1,cols.length)}"><div class="eqa-head"><span class="eqa-th-name">${eqEsc(eqText('Frame','車架'))}</span><span class="eqa-cols"><span class="eqa-track">${heads}</span></span></div><div class="frame-catalog-tree">${tree}</div><div class="eqa-hbar" aria-hidden="true"><div></div></div></div></section>`};
   /* search (and the Algorithm page's "Show incomplete only"): hide frames that do not match, then empty groups */
   const eqaFilter=()=>{const rec=root.querySelector('.eqa-records');if(!rec)return;const q=eqaQ.trim().toLowerCase();let n=0,all=0;
     rec.querySelectorAll('.frame-tree-leaf').forEach(l=>{all++;let ok=(!q||l.dataset.find.includes(q))&&(!eqaYear||l.dataset.year===eqaYear)&&(!eqaCat||l.dataset.cat===eqaCat);if(ok&&eqaStat){const on=!!l.querySelector('.eqa-cell input:checked');ok=eqaStat==='on'?on:!on}if(l.hidden!==!ok)l.hidden=!ok;if(ok)n++});
     [...rec.querySelectorAll('details.frame-tree-group')].reverse().forEach(d=>{const show=!!d.querySelector('.frame-tree-leaf:not([hidden])');if(d.hidden!==!show)d.hidden=!show});
     const ft=rec.querySelector('.eqa-foot'),t=eqText(`Showing ${n} of ${all} frames`,`顯示 ${n} 筆，共 ${all} 筆資料`);if(ft&&ft.textContent!==t)ft.textContent=t;
-    let em=rec.querySelector('.eqa-empty');if(!n&&!em){rec.querySelector('.frame-catalog-tree').insertAdjacentHTML('afterend',`<div class="empty eqa-empty"><h3>${eqEsc(eqText('No matching frames','沒有符合的車架'))}</h3><p>${eqEsc(eqText('Try another name, brand, ID, or filter.','換個名稱、品牌、ID 或篩選條件再試試。'))}</p></div>`)}else if(n&&em)em.remove()};
+    let em=rec.querySelector('.eqa-empty');if(!n&&!em){rec.querySelector('.frame-catalog-tree').insertAdjacentHTML('afterend',`<div class="eqa-empty">${api.noMatch('frames','data-eqa-clear')}</div>`)}else if(n&&em)em.remove()};
   new MutationObserver(eqaFilter).observe(root,{childList:true,subtree:true});
   /* the summary numbers sit quietly beside the search (not as big cards above); "Show incomplete only" moves to the toolbar's right */
   const eqaStats=()=>{let mc0=null;const tb=root.querySelector('.eqa .toolbar'),ov=root.querySelector('.assignment-overview');if(!tb||!ov)return;
@@ -423,6 +446,9 @@ return {
   root.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('eqa-hbar'))eqaSx(e.target.closest('.eqa-records'),e.target)},true);
   root.addEventListener('wheel',e=>{const rec=e.target.closest&&e.target.closest('.eqa-records'),bar=rec&&rec.querySelector('.eqa-hbar');if(!bar||bar.hidden)return;
     const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.shiftKey?e.deltaY:0;if(!dx)return;e.preventDefault();bar.scrollLeft+=dx},{passive:false});
+  root.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-eqa-clear],[data-eq-audit-clear]');if(!t)return;
+    if(t.hasAttribute('data-eq-audit-clear')){root.querySelector('[data-audit-clear]')?.click();return}
+    eqaQ=eqaYear=eqaCat=eqaStat='';api.rerender()});
   root.addEventListener('input',e=>{if(e.target.id==='eqa-search'){eqaQ=e.target.value;eqaFilter()}});
   root.addEventListener('change',e=>{const id=e.target.id;if(id==='eqa-year')eqaYear=e.target.value;else if(id==='eqa-cat')eqaCat=e.target.value;else if(id==='eqa-stat')eqaStat=e.target.value;else return;eqaFilter()});
   /* selects and radios inside a group row must not open / close the group */

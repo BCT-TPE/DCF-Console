@@ -92,8 +92,7 @@ body .empty p{font-size:var(--fs-label);color:var(--ink-muted)}
 .wf-shared .rf-gender>button{flex:1 1 0;padding:0 12px;line-height:1}
 
 /* (2026-12-14, Candace 18 (3)) "Inputs changed" bar above the steps: stays in view under the header; the old results are dimmed */
-.wf-stale-all:not([hidden]){display:flex;align-items:center;gap:8px;position:sticky;top:56px;z-index:5;margin:0 0 16px;padding:12px 20px;background:var(--warn-bg);color:var(--warn-text);font-size:var(--fs-label);border-radius:12px;box-shadow:0 2px 8px rgba(16,24,40,.08)}
-.wf-stale-all>span{flex:1;min-width:0}
+.wf-stale-all:not([hidden]){position:sticky;top:56px;z-index:5;margin:0 0 16px;box-shadow:0 2px 8px rgba(16,24,40,.08)}
 /* (2026-12-15, review Workspace 3) only the results fade: the six body inputs and the Frame size select can still be changed, so they stay as they are */
 .wf-is-stale>.wf-sec :is(.rank,.wf-cfg-out){opacity:.45;transition:opacity .15s}
 .wf-is-stale .wf-cfg-out .stale-notice~*{opacity:1!important}
@@ -101,7 +100,7 @@ body .empty p{font-size:var(--fs-label);color:var(--ink-muted)}
 /* scrolling to a step stops its title below the bar */
 .wf-is-stale>.wf-sec{scroll-margin-top:calc(var(--wf-stale-h,112px) + 16px)}
 /* (2026-12-15, review Workspace 2) the action inside a notice is a text button in the notice's own colour: the page keeps one primary button */
-.stale-link{flex:none;margin-left:auto;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.stale-link{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .stale-link:hover{text-decoration-thickness:2px}
 .wf-is-stale>.wf-sec .stale-notice{display:none!important}
 

@@ -1,5 +1,5 @@
 /* Rules Library versions follow the API flow (2026-12-09).
-   Sizing Charts and Algorithms list their versions in the left card, create a new version
+   Size Charts and Algorithms list their versions in the left card, create a new version
    with Duplicate (auto-numbered), confirm before Publish, save edits right away, and show
    the same read-only notice as API. Rules have no Active state: Draft → Published, and several versions can be published at once. */
 (function(){
@@ -30,13 +30,13 @@ const publishBtn=v=>{const b=document.querySelector('#studio-dialog-form button[
 const publishedToast=(nm,v)=>{if(typeof toast==='function')toast(L(`${nm} ${v} published`,`已發布 ${nm} ${v}`,`已发布 ${nm} ${v}`))};
 /* (2026-12-15, review Rules 2) a Draft shows the number it will be published as, like API: "v1.1" + Draft */
 const draftTag=(st,line,next)=>{if(st!=='Draft'||!line)return;const tag=line.querySelector('.ct-ver-tag');if(tag)tag.textContent=next();else line.querySelector('.ct-status')?.insertAdjacentHTML('beforebegin',`<span class="pill ct-ver-tag">${esc(next())}</span>`)};
-/* (2026-12-15, review Rules 1) one line about the frames a Draft affects, for Sizing Charts and Algorithms */
+/* (2026-12-15, review Rules 1) one line about the frames a Draft affects, for Size Charts and Algorithms */
 const draftNote=(old,n)=>!old?L('Not used by any frame yet','目前沒有車架使用','目前没有车架使用'):n?L(`Replaces ${old} on ${n} frame${n>1?'s':''} when published`,`發布後取代 ${old}，${n} 台車架會改用`,`发布后取代 ${old}，${n} 台车架会改用`):L(`Replaces ${old} when published`,`發布後取代 ${old}`,`发布后取代 ${old}`);
 const pubFirst=(list,isPub)=>[...list.filter(isPub),...list.filter(x=>!isPub(x))];
 const publishNote=v=>L(`${v} becomes available to use. After that it can no longer be edited.`,`${v} 發布後即可使用，之後就無法再編輯。`,`${v} 发布后即可使用，之后就无法再编辑。`);
 const rvGroup=(key,name,count,cur,rows)=>{if(rvOpen[key]===undefined&&cur)rvOpen[key]=true;const open=!!rvOpen[key];return `<div class="ct-nav-group${open?' open':''}"><button type="button" class="ct-nav-api${cur?' current':''}" data-rv-toggle="${esc(key)}" aria-expanded="${open}"><span class="ct-chev" aria-hidden="true">${icon('chevron',16)}</span><span class="ct-nav-name">${esc(name)}</span><span class="ct-nav-count">${count}</span></button>${open?`<div class="ct-nav-vers">${rows}</div>`:''}</div>`};
 
-/* ---------- Sizing Charts: each version is one chart record; records of one chart share a family ---------- */
+/* ---------- Size Charts: each version is one chart record; records of one chart share a family ---------- */
 const fam=c=>c.family||c.id;
 /* same rules as Algorithms (2026-12-10): at most one Published + one Draft per chart. The Draft shows the number it will get (2026-12-15); the Published version it replaces becomes Suspended (read-only history). Renaming the Draft only renames the Draft. */
 const chartStatus=c=>c.status==='draft'?'Draft':c.status==='suspended'?'Suspended':'Published';
@@ -150,7 +150,7 @@ algorithmPage=function(){if(S.tab==='versions')S.tab='editor';const html=rvAlgoB
   c.querySelector('.algorithm-hero .ct-summary')?.remove();
   const title=c.querySelector('.algorithm-hero .api-title');title?.querySelector('.pill:not(.ct-ver-tag)')?.remove();title?.insertAdjacentHTML('beforeend',ctStatusPill(st));
   const h=title?.querySelector('h2');if(h)h.textContent=algoName(a,v);draftTag(st,title,()=>algoNextLabel(a));
-  /* a Draft says what publishing it changes, like Sizing Charts */
+  /* a Draft says what publishing it changes, like Size Charts */
   if(st==='Draft'){const old=a.versions.find(x=>x!==v&&x.status==='published'),n=old?new Set(studio.assignments.filter(x=>x.algorithmId===a.id&&x.versionLabel===old.label).map(x=>x.frameId)).size:0;c.querySelector('.algorithm-hero>div:first-child')?.insertAdjacentHTML('beforeend',`<div class="sub rv-summary">${draftNote(old&&old.label,n)}</div>`)}
   const draft=algoDraft(a),draftIdx=draft?a.versions.indexOf(draft):-1;
   c.querySelector('[data-studio-tab="versions"]')?.remove();

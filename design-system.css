@@ -152,8 +152,6 @@ body:not(.dcf-on) .app-frame{background-position:0 56px}
 /* 1. 拿掉標題上方的全大寫小標（只有 Rules Library 三頁用 header() 會出現） */
 .page-head .badge-label{display:none}
 /* 2. 說明框：token 顏色，圓角 8 */
-.page-head~.notice{border-radius:var(--radius-md);background:var(--surface-active);color:var(--brand-text)}
-.page-head~.notice *{color:inherit}
 /* 3. 狀態標籤和 API 頁同一套：Draft 灰、Published 藍；Awaiting data 淡灰 */
 :is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line,.body-choice39) .pill{background:var(--surface-muted);color:var(--ink-muted)}
 :is(.size-chart-list-meta,.algorithm-list-meta,.algorithm-hero,.lookup-title-line,.body-choice39) .pill.amber{background:var(--line-row);color:var(--ink-body)}
@@ -356,7 +354,7 @@ body .wf-field-error{margin:4px 0 0;font-size:var(--fs-label);font-weight:500;li
 /* (2026-12-15, review Candace 14) an invalid field: white, red border, 3px light red ring, message 4px below in 13px / 500 */
 body .content [aria-invalid=true]{border-color:var(--danger)!important;background-color:var(--surface)!important;box-shadow:var(--shadow-focus-danger)!important}
 body .field>.wf-field-error{margin-top:-4px} /* the field's own 8px gap − 4px */
-body .wf-alert{margin:20px 0 0;background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-line);border-radius:var(--radius-md)}
+body .wf-alert{margin:20px 0 0}
 /* Frame Configuration left column (2026-12-08): no mirror note or identifier captions; component settings continue
    the coordinate grid without a title or divider */
 body .wf-body-mirror .wf-mirror-note,body .wf-body-mirror label.field>small{display:none}
@@ -392,7 +390,7 @@ body .unit-input>span{top:0!important;bottom:0!important;display:flex;align-item
 .bdt-upload{cursor:pointer}
 .bdt-upload:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 .btn.link.bdt-remove{padding:0;min-height:0;height:auto;font-size:inherit;font-weight:500;background:none;border:0}
-.bdt-issues{margin:0 24px 16px;align-items:flex-start;background:rgb(254,242,242);border-color:rgb(254,202,202);color:rgb(153,27,27)}
+.bdt-issues{margin:16px 24px}
 .bdt-issues>div{flex:1}
 .bdt-issues ul{margin:6px 0 0;padding-left:18px}
 .bdt-issues .icon-btn{margin-left:auto;color:inherit}

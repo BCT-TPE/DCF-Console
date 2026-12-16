@@ -171,7 +171,7 @@ const pairs=[
 ['依年份 / 品牌 / 產品 / 分類','By year / brand / product / category'],['筆資料','records'],['款車架','frames'],['台車架','frames'],
 ['匯出結果','Export results'],['匯出','Export'],['新增車架','Add frame'],['新增分類','Add category'],['新增踏板','Add pedal'],['新增坐墊','Add saddle'],
 ['示範模式','Demo mode'],['示範結果','Demo result'],['示範排序','Demo ranking'],['基本身體資料','Basic body data'],['車架與身體資料','Frame & body data'],['座標與配件設定','Coordinates & components'],
-['選擇車架','Select frame'],['身高','Height'],['鞋碼單位','Shoe size system'],['鞋碼','Shoe size'],['身體尺寸','Body dimensions'],['手動輸入優先','Manual values take priority'],
+['選擇車架','Frame'],['身高','Height'],['鞋碼單位','Shoe size system'],['鞋碼','Shoe size'],['身體尺寸','Body Dimension'],['手動輸入優先','Manual values take priority'],
 ['未填寫的欄位由正式服務估算。','Blank fields will be estimated by the production service.'],['配件設定','Component settings'],['選填','Optional'],['曲柄長度','Crank length'],['坐墊導軌高度','Saddle rail height'],['車把寬度','Handlebar width'],
 ['大腿長','Femur length'],['腿長','Leg length'],['軀幹長','Torso length'],['手臂長','Arm length'],['前臂長','Forearm length'],['肩部尺寸','Shoulder width'],['足長','Foot length'],
 ['預覽身體尺寸','Preview body dimensions'],['預覽建議尺寸','Preview recommended sizes'],['預覽車架設定','Preview frame configuration'],['準備好，開始你的 fitting','Ready to start fitting'],

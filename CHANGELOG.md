@@ -24,6 +24,13 @@ git config core.hooksPath .githooks
   - Equipment Edit frame：Geometry 數字框不再切掉最後一位，數字更長時欄位自動變寬
   - Audit Center：點車架的 Geometry 問題直接開 Edit frame，捲到那一格並標出來；導覽換到 Equipment，存檔後可以回 Audit Center
   - 修正：用網址或上一頁切換頁面時，右上角的通知鈴鐺不見
+- 統一提示列、空狀態和文案，修正重新整理後設定跑掉
+  - 新增的車架、踏板、坐墊存成 Hidden，重新整理後不會變成 Visible
+  - Algorithm 改成 Not assigned 後，重新整理不會跳回 Standard Setup
+  - Audit 示範問題和車架資料對上，掃描只回報真正空白的格子
+  - 提示列全站同一個形狀，只用灰、黃、紅區分，動作接在句子後面
+  - 搜尋或篩選沒有結果時，各清單同一個樣子，都有 Clear filters
+  - 文案：Size Charts、Body Dimension、All statuses、Frame 標籤、句號規則寫進 rules.md
 
 ## 2026-12-15
 

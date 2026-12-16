@@ -154,7 +154,7 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
 - **刪除**（2026-12-15，PM：直接刪，多一個確認視窗）：全站同一種視窗，就是 API「Delete Body Dimension v1.2?」那個（`studioDialog`，寬 580、標題列 16px 24px、標題 16/600、內文 14px、按鈕 36px 間距 12px）。
   - 標題 `Delete <名稱>?`；內文一句說會移除什麼，結尾固定 `This cannot be undone.`；按鈕 `Cancel` 加紅色實心 `Delete`（`.btn.primary.ct-danger`），不用 Confirm、不用「Delete field」這類變體。
   - 刪完跳 toast `<名稱> deleted`。
-  - 目前有：API 版本與欄位、Sizing Chart 草稿與尺寸列、Algorithm 草稿與輸出、Body Dimension 上傳資料、Frames／Pedals／Saddles／Categories（在預覽面板標題列的 ⋯ 選單裡，2026-12-15；刪車架會一起移除 Bike Geometry 和指派）。
+  - 目前有：API 版本與欄位、Size Chart 草稿與尺寸列、Algorithm 草稿與輸出、Body Dimension 上傳資料、Frames／Pedals／Saddles／Categories（在預覽面板標題列的 ⋯ 選單裡，2026-12-15；刪車架會一起移除 Bike Geometry 和指派）。
   - **Categories**（2026-12-15）：底下沒有車架就直接確認刪除。有車架時，視窗多一個必選的「Move N frames to」下拉（其他分類），沒選就按 Delete 會跳全站的必填錯誤；車架移過去後保留原本的 Size Chart 和 Algorithm，這個分類列上的「Assign all」一起清掉。toast `Gravel deleted · 3 frames moved to Road`。沒有其他分類可移時，說明要先新增分類，Delete 停用。
   - DCF 頁面（shadow DOM）不能用 `studioDialog`（會蓋掉側邊面板），用同樣的標記另外畫一層，量起來要和 API 的一樣。
 

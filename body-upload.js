@@ -21,9 +21,9 @@ function bdtParseCSV(text){const rows=[];let row=[],cell='',q=false;text=text.re
 
 /* checks a table; returns {rows, problems:[{row,col,msg}]}; row/col are 0-based data positions */
 function bdtCheck(raw){const problems=[],rows=[],seen=new Map();
-  raw.forEach((r,ri)=>{const vals=BDT_HEADERS.map((h,ci)=>{const t=String(r[ci]??'').trim();if(t==='')return null;const n=Number(t);if(!Number.isFinite(n)){problems.push({row:ri,col:ci,msg:releaseText(`${h} is not a number`,`${h} 不是數字`)});return t}if(n<0)problems.push({row:ri,col:ci,msg:releaseText(`${h} can’t be negative`,`${h} 不能是負數`)});return n});
-    const h=vals[0];if(h===null)problems.push({row:ri,col:0,msg:releaseText('Height is required','Height 為必填')});
-    else if(typeof h==='number'){if(seen.has(h))problems.push({row:ri,col:0,msg:releaseText(`Height ${h} appears more than once`,`Height ${h} 重複`)});else seen.set(h,ri)}
+  raw.forEach((r,ri)=>{const vals=BDT_HEADERS.map((h,ci)=>{const t=String(r[ci]??'').trim();if(t==='')return null;const n=Number(t);if(!Number.isFinite(n)){problems.push({row:ri,col:ci,msg:releaseText(`${h} is not a number.`,`${h} 不是數字。`)});return t}if(n<0)problems.push({row:ri,col:ci,msg:releaseText(`${h} can’t be negative.`,`${h} 不能是負數。`)});return n});
+    const h=vals[0];if(h===null)problems.push({row:ri,col:0,msg:releaseText('Height is required.','Height 為必填。')});
+    else if(typeof h==='number'){if(seen.has(h))problems.push({row:ri,col:0,msg:releaseText(`Height ${h} appears more than once.`,`Height ${h} 重複。`)});else seen.set(h,ri)}
     rows.push(vals)});
   return {rows,problems}}
 
