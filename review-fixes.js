@@ -47,8 +47,8 @@ const frameMenu=()=>{const menu=document.querySelector('body>.ui-select-menu');i
   if(!menu.dataset.rf){menu.dataset.rf='1';const on=ul.querySelector('[aria-selected="true"]');if(on)ul.scrollTop=on.offsetTop-ul.offsetTop-(ul.clientHeight-on.offsetHeight)/2}};
 new MutationObserver(frameMenu).observe(document.body,{childList:true,subtree:true});
 
-/* step 2 is redrawn on its own (no page render), so its link to Size Chart Assignment is bound here */
-document.addEventListener('click',e=>{const b=e.target.closest?.('#wf-step-2 .go-link[data-nav]');if(b&&!b.onclick)navigate(b.dataset.nav)});
+/* step 2 is redrawn on its own (no page render), so its "Assign a size chart" link is bound here */
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-assign-chart]');if(b)window.DcfAssignChart?.(b.dataset.assignChart)});
 
 /* ---------- Fitting Workspace ---------- */
 const runAll=()=>document.querySelector('[data-wf-run-all]');

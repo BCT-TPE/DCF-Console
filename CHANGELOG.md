@@ -41,6 +41,15 @@ git config core.hooksPath .githooks
   - 載入時藏起 Audit 的嚴重度圓點、尺寸標籤，以及 Algorithms 的標籤、按鈕和選取列底色
   - Workspace 的輸入框連同單位合成一塊；尺寸表空檔提醒也有骨架
   - 快速連續換分頁時，骨架不會提早消失
+- 會議 review 項目與 Design system 收斂成一份
+  - 會議：Equipment 改名 Bike Catalog，指派只在 Frames 清單做，導覽重新排序，有 Critical 時每頁顯示紅色提示
+  - Audit Center：每次存檔自動重新檢查，解決的問題自動離開清單；Geometry 缺值合併成一列，欄寬固定
+  - 側邊面板：資料改成標籤加值的清單，⋯ 沒有框線，Bike Geometry 標題加缺值標籤
+  - 文案：英文句子拆開不用分號，統一用 frame
+  - Design system：token 只在 design-system/tokens.css 定義，6 個主網站 CSS 併成一個 style.css，舊別名和 --fs-* 刪掉
+  - 新增 design-system/project：tokens.json 和 19 個元件的說明與預覽頁；新增 tools/check-design-system.py
+  - 照規範修正：輸入框和下拉的字統一 13px／500，Geometry 格子圓角 8px，必填星號字重 600，視窗按鈕 36px
+  - 版本清單照版本號由新到舊，Published 不固定排第一
 
 ## 2026-12-15
 

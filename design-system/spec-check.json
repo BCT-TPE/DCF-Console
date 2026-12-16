@@ -1,5 +1,5 @@
 {
- "about": "DCF console component spec (2026-11-27), written from the Audit Center page. audit-polish.cjs measures every visible element against these rules. Sizes and the reasons behind them are in README.md. Frame list detail panel and Bike Geometry rules added 2026-12-04.",
+ "about": "DCF Console component spec for the whole site (updated 2026-12-16). Each rule is a selector and the size it must measure. The reasons are in README.md and project/components/.",
  "rules": [
   {
    "name": "Button",
@@ -11,7 +11,7 @@
     "weight": 500
    },
    "from": "README.md Button (toolbar buttons are 36, see Toolbar button); Edit and ⋯ in the preview panel header follow the Algorithms header, 36 (2026-12-15)",
-   "not": ".toolbar .btn, #audit-scan, .frame-panel-edit, .eq-head-acts .btn"
+   "not": ".toolbar .btn, #audit-scan, .frame-panel-edit"
   },
   {
    "name": "Button, small",
@@ -32,7 +32,11 @@
     "size": 14,
     "weight": 600
    },
-   "from": "README.md Header"
+   "from": "README.md Header",
+   "at": [
+    771,
+    9999
+   ]
   },
   {
    "name": "Page title",
@@ -68,17 +72,6 @@
     0,
     770
    ]
-  },
-  {
-   "name": "Count pill",
-   "sel": ".audit-tab i",
-   "expect": {
-    "height": 20,
-    "radius": "pill",
-    "size": 12,
-    "weight": 600
-   },
-   "from": "README.md Tabs"
   },
   {
    "name": "Card",
@@ -151,7 +144,8 @@
    "expect": {
     "height": 36,
     "radius": 8,
-    "size": 13
+    "size": 13,
+    "weight": 500
    },
    "from": "README.md Form field"
   },
@@ -161,7 +155,8 @@
    "expect": {
     "height": 36,
     "radius": 8,
-    "size": 13
+    "size": 13,
+    "weight": 500
    },
    "from": "README.md Form field"
   },
@@ -221,7 +216,7 @@
   },
   {
    "name": "Dialog title",
-   "sel": ".algo-dialog h2",
+   "sel": ".audit-schedule-dialog h2",
    "expect": {
     "size": 20,
     "weight": 600
@@ -230,7 +225,7 @@
   },
   {
    "name": "Confirm title",
-   "sel": ".sm-confirm h2, .sm-confirm h3",
+   "sel": ".algo-dialog:not(.audit-schedule-dialog) h2, .sm-confirm h2, .sm-confirm h3",
    "expect": {
     "size": 16,
     "weight": 600
@@ -285,7 +280,7 @@
   },
   {
    "name": "Panel section title",
-   "sel": ".drawer .form-section h3, .frame-panel .frame-summary h2, .frame-panel .card-head h2",
+   "sel": ".frame-panel .frame-summary h2, .frame-panel .card-head h2",
    "expect": {
     "size": 16,
     "weight": 600
@@ -297,26 +292,19 @@
    "sel": ".toolbar .search input",
    "expect": {
     "height": 36,
-    "size": 13
+    "size": 13,
+    "weight": 500
    },
    "from": "README.md Form field (13px is a DCF exception)"
   },
   {
    "name": "Underline tab",
-   "sel": ".audit-tab, .page-tab",
+   "sel": ".page-tab, .page-tabs39 button",
    "expect": {
     "size": 14,
     "weight": 600
    },
    "from": "README.md Tabs (14/600 since 2026-12-01)"
-  },
-  {
-   "name": "Underline tab height",
-   "sel": ".audit-tab",
-   "expect": {
-    "height": 60
-   },
-   "from": "README.md Tabs; 60 because the row also holds Scan now (36 + 12 above and below, 2026-12-15)"
   },
   {
    "name": "Toolbar button",
@@ -333,7 +321,8 @@
     "size": 14,
     "weight": 600
    },
-   "from": "README.md 清單頁"
+   "from": "README.md 清單頁",
+   "not": ".frame-tree-leaf:has(.vis-box:not(:checked)) .frame-link"
   },
   {
    "name": "Tree group name",
@@ -343,15 +332,6 @@
     "weight": 600
    },
    "from": "README.md 清單頁"
-  },
-  {
-   "name": "Type tag",
-   "sel": "#records .frame-tree-leaf > .pill",
-   "expect": {
-    "size": 12,
-    "weight": 600
-   },
-   "from": "README.md 清單頁 (車型標籤)"
   },
   {
    "name": "Visibility checkbox",
@@ -382,46 +362,6 @@
    "from": "README.md Table"
   },
   {
-   "name": "Size button",
-   "sel": ".size-opt span",
-   "expect": {
-    "height": 40,
-    "radius": 8,
-    "size": 14,
-    "weight": 500
-   },
-   "from": "README.md 側邊面板與表單 (尺寸按鈕)"
-  },
-  {
-   "name": "Geometry size button",
-   "sel": ".geo-size",
-   "expect": {
-    "height": 40,
-    "radius": 8,
-    "size": 14,
-    "weight": 500
-   },
-   "from": "README.md 側邊面板與表單: Bike Geometry 欄位 (2026-12-03)"
-  },
-  {
-   "name": "Geometry field count",
-   "sel": ".geo-count",
-   "expect": {
-    "size": 12,
-    "weight": 600
-   },
-   "from": "README.md 側邊面板與表單: Bike Geometry 欄位 (2026-12-03)"
-  },
-  {
-   "name": "Geometry column header",
-   "sel": ".geometry-head",
-   "expect": {
-    "size": 13,
-    "weight": 600
-   },
-   "from": "README.md 側邊面板與表單: Bike Geometry 欄位 (2026-12-03)"
-  },
-  {
    "name": "View N frames text link",
    "sel": ".frame-panel [data-cat-frames]",
    "expect": {
@@ -429,6 +369,56 @@
     "weight": 600
    },
    "from": "README.md 側邊面板與表單: 車架詳細面板 (2026-12-03)"
+  },
+  {
+   "name": "Size checkbox",
+   "sel": ".size-opt input",
+   "expect": {
+    "width": 16,
+    "height": 16,
+    "radius": 4
+   },
+   "from": "project/components/SizePicker"
+  },
+  {
+   "name": "Geometry cell",
+   "sel": ".eq-geo-table input",
+   "expect": {
+    "height": 36,
+    "radius": 8,
+    "size": 13,
+    "weight": 500
+   },
+   "from": "project/components/BikeGeometry"
+  },
+  {
+   "name": "Required star",
+   "sel": ".required-mark",
+   "expect": {
+    "size": 13,
+    "weight": 600
+   },
+   "from": "README.md 字"
+  },
+  {
+   "name": "Notice",
+   "sel": ".notice",
+   "expect": {
+    "radius": 12,
+    "size": 13,
+    "weight": 500
+   },
+   "from": "project/components/Notice"
+  },
+  {
+   "name": "Toast",
+   "sel": "#toast",
+   "expect": {
+    "radius": 12,
+    "size": 14,
+    "weight": 500
+   },
+   "from": "project/components/Toast"
   }
  ],
  "neverDisabled": [

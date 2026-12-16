@@ -80,8 +80,8 @@ function panelCheck(){const s=shadow(),d=s?.querySelector('.drawer');if(!d){pane
   const j=jobs.get('panel'),t0=performance.now(),follow=()=>{if(jobs.get('panel')!==j)return;paint(j);if(performance.now()-t0<350)requestAnimationFrame(follow)};requestAnimationFrame(follow)}
 
 /* ---------- filter, search, sort, another version ---------- */
-const SEARCH='#search,#eqa-search';let pass=false,timer=0;
-const FILTER='#year-filter,#cat-filter,.eqa-filter,[data-frame-opt],[data-audit-sev],[data-audit-cat]';
+const SEARCH='#search';let pass=false,timer=0;
+const FILTER='#year-filter,#cat-filter,[data-frame-opt],[data-audit-sev],[data-audit-cat]';
 const table=()=>start('table',LIST,TABLE);
 function bind(t){
   /* the list waits until typing stops, so the old rows stay until the new ones load */
@@ -89,7 +89,7 @@ function bind(t){
     timer=setTimeout(()=>{if(!i.isConnected)return;pass=true;try{i.dispatchEvent(new Event('input',{bubbles:true}))}finally{pass=false}table()},WAIT)},true);
   t.addEventListener('change',e=>{if(e.target.matches?.(FILTER))table()},true);
   t.addEventListener('click',e=>{const c=e.target.closest?.bind(e.target);if(!c)return;
-    if(c('[data-audit-sort],[data-sort],.audit-tab:not(.on),[data-frame-clear],[data-audit-clear],.list-result button,.frame-no-match button,[data-body39]:not(.active)'))table()},true)}
+    if(c('[data-audit-sort],[data-sort],[data-frame-clear],[data-audit-clear],.list-result button,.frame-no-match button,[data-body39]:not(.active)'))table()},true)}
 bind(document);
 /* Rules Library and API: another chart, algorithm or version */
 window.addEventListener('click',e=>{const b=e.target.closest?.('[data-size-chart-select],[data-rv-algo-ver],[data-rv-toggle],.ct-ver-nav .ct-nav-ver,.ct-api-tabs .tab');if(!b||b.matches('.active'))return;

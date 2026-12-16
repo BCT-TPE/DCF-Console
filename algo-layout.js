@@ -3,11 +3,10 @@
    - Outputs list shows name + key only; unit / requirement live in the detail
    - the formula box sizes to its content; syntax help is a "?" tip; "✓ Valid" sits in the box corner
    - "This formula uses" lists only the selected output's references (all inputs are in Simulation)
-   - Parameters & functions opens from a button, only while editing a Draft
+   - Parameters & functions is always on the right while editing a Draft (2026-12-16 meeting 6: no button to open it)
    - Edit definition / Delete move into a "⋯" menu */
 (function(){
 const L=localized;
-var alInsertOpen=false;
 
 dependencyPanel=function(){const c=currentConfig(),o=c?.outputs[S.output];let refs=[];try{refs=[...new Set(references(parseExpression(o?.expression||'')))]}catch{}
   /* one line of names under the formula; the identifier shows on hover */
@@ -36,20 +35,17 @@ studioEditor=function(){const html=alEditorBase(),ro=readOnly();const t=document
   if(field){const lab=field.querySelector('.field-label');if(lab){lab.classList.add('al-field-head');lab.innerHTML=`<span>${L('Formula','公式','公式')}</span><span id="expression-status"></span>`};
     const area=field.querySelector('#expression-editor');area.setAttribute('rows','1');
     const wrap=document.createElement('div');wrap.className='al-formula';area.replaceWith(wrap);wrap.append(area);
-    const fb=card.querySelector('#expression-feedback');if(fb)wrap.append(fb);
-    if(!ro)field.insertAdjacentHTML('afterend',`<button type="button" class="btn al-insert-toggle" data-al-insert aria-expanded="${alInsertOpen}">${icon('plus',16)}${L('Insert parameter or function','插入參數或函數','插入参数或函数')}</button>`)}
+    const fb=card.querySelector('#expression-feedback');if(fb)wrap.append(fb);}
   card.querySelector('.editor-hint')?.remove();
   const req=card.querySelector('#required-inputs');if(field&&req)field.insertAdjacentElement('afterend',req);
   const wb=card.querySelector('.output-workbench'),rail=card.querySelector('aside.insert-rail');
-  if(rail){if(ro)rail.remove();else{rail.hidden=!alInsertOpen;wb.classList.toggle('al-insert-open',alInsertOpen);const res=rail.querySelector('[data-insert-tab="results"]');if(res)res.textContent=L('Others','其他','其他');
-    /* header with the site's close icon button, search with the site's search icon */
-    const h=rail.querySelector(':scope>h3');if(h&&!rail.querySelector('.al-rail-top')){const top=document.createElement('div');top.className='al-rail-top';h.replaceWith(top);top.append(h);top.insertAdjacentHTML('beforeend',`<button type="button" class="icon-btn" data-al-insert-close aria-label="${L('Close','關閉','关闭')}">${icon('close')}</button>`)}
+  if(rail){if(ro)rail.remove();else{wb.classList.add('al-insert-open');const res=rail.querySelector('[data-insert-tab="results"]');if(res)res.textContent=L('Others','其他','其他');
     const sr=rail.querySelector('.search');if(sr&&!sr.querySelector('svg'))sr.insertAdjacentHTML('afterbegin',icon('search',18))}}
   return t.innerHTML};
 
 /* workbench fills the screen below it; never shorter than five insert rows */
 const fit=()=>{const wb=document.querySelector('.output-workbench');if(!wb)return;
-  const rail=wb.querySelector('aside.insert-rail:not([hidden])'),list=rail?.querySelector('#insert-items');
+  const rail=wb.querySelector('aside.insert-rail'),list=rail?.querySelector('#insert-items');
   let min=486;if(rail&&list){const row=list.querySelector('.insert-item')?.offsetHeight||60;min=rail.offsetHeight-list.offsetHeight+row*5}
   const r=wb.getBoundingClientRect(),top=r.top+scrollY;let below=0;
   /* space the page keeps under the workbench: later siblings, margins and the bottom padding/border of every ancestor */
@@ -60,9 +56,7 @@ addEventListener('resize',()=>fit());
 /* any re-render (version switch, tab change) gets a new workbench: size it on the next frame */
 let alFitQueued=false,alLastWb=null;new MutationObserver(()=>{const wb=document.querySelector('.output-workbench');if(!wb||wb===alLastWb&&wb.style.height||alFitQueued)return;alFitQueued=true;requestAnimationFrame(()=>{alFitQueued=false;alLastWb=document.querySelector('.output-workbench');fit()})}).observe(document.body,{childList:true,subtree:true});document.fonts?.ready.then(()=>fit());
 document.addEventListener('input',e=>{if(e.target.id==='expression-editor')fit(e.target)});
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-al-insert-close]')){e.preventDefault();document.querySelector('[data-al-insert]')?.click();return}
-  const b=e.target.closest?.('[data-al-insert]');if(b){e.preventDefault();alInsertOpen=!alInsertOpen;const wb=document.querySelector('.output-workbench'),rail=document.querySelector('aside.insert-rail');if(rail)rail.hidden=!alInsertOpen;wb?.classList.toggle('al-insert-open',alInsertOpen);fit();b.setAttribute('aria-expanded',alInsertOpen);if(alInsertOpen)rail?.querySelector('#insert-search')?.focus();return}
-  if(e.target.closest?.('.al-menu .action-popover button'))e.target.closest('details').open=false;
+document.addEventListener('click',e=>{if(e.target.closest?.('.al-menu .action-popover button'))e.target.closest('details').open=false;
   const open=document.querySelector('.al-menu[open]');if(open&&!e.target.closest('.al-menu'))open.open=false});
 var alBindBase=bindAlgorithm;
 bindAlgorithm=function(){alBindBase.apply(this,arguments);requestAnimationFrame(()=>requestAnimationFrame(()=>fit()));const a=document.getElementById('expression-editor');fit(a);

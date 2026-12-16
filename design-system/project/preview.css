@@ -1,0 +1,6 @@
+/* Only the frame around a component on its preview page. Nothing here is part of a component. */
+.ds-preview{padding:32px 36px;background:var(--page)}
+.ds-title{margin:0 0 24px;font-size:var(--text-2xl);font-weight:500}
+.ds-item{margin:0 0 32px}
+.ds-label{margin:0 0 8px;color:var(--ink-muted);font-size:var(--text-sm);font-weight:600}
+.ds-full{max-width:1368px;overflow-x:auto}

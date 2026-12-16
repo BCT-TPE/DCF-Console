@@ -22,8 +22,7 @@ const createdToast=v=>{if(typeof toast==='function')toast(L(`${v} created · Dra
 const verRow=(attr,label,status,active)=>`<button type="button" class="ct-nav-ver${active?' active':''}" ${attr}><span>${esc(label)}</span>${ctStatusPill(status)}</button>`;
 /* collapsible list like the earlier API nav: name + chevron + count; status only on version rows */
 var rvOpen={};
-/* like API: the live Published version first, then newest first */
-/* every published version first (keeping the list's newest-first order), then drafts */
+/* version lists go by version number, newest first; Published is not pinned to the top. A Draft shows the next number, so it comes first */
 /* Rules 3: the confirm button names the action ("Publish v1.1"), not "Confirm" */
 const publishBtn=v=>{const b=document.querySelector('#studio-dialog-form button[type=submit]');if(b)b.textContent=L(`Publish ${v}`,`發布 ${v}`,`发布 ${v}`)};
 /* Rules 5: every completed publish gets its own toast */
@@ -32,7 +31,7 @@ const publishedToast=(nm,v)=>{if(typeof toast==='function')toast(L(`${nm} ${v} p
 const draftTag=(st,line,next)=>{if(st!=='Draft'||!line)return;const tag=line.querySelector('.ct-ver-tag');if(tag)tag.textContent=next();else line.querySelector('.ct-status')?.insertAdjacentHTML('beforebegin',`<span class="pill ct-ver-tag">${esc(next())}</span>`)};
 /* (2026-12-15, review Rules 1) one line about the frames a Draft affects, for Size Charts and Algorithms */
 const draftNote=(old,n)=>!old?L('Not used by any frame yet','目前沒有車架使用','目前没有车架使用'):n?L(`Replaces ${old} on ${n} frame${n>1?'s':''} when published`,`發布後取代 ${old}，${n} 台車架會改用`,`发布后取代 ${old}，${n} 台车架会改用`):L(`Replaces ${old} when published`,`發布後取代 ${old}`,`发布后取代 ${old}`);
-const pubFirst=(list,isPub)=>[...list.filter(isPub),...list.filter(x=>!isPub(x))];
+const newestFirst=(list,status,ver)=>[...list].sort((a,b)=>(status(b)==='draft')-(status(a)==='draft')||verCmp(ver(b),ver(a)));
 const publishNote=v=>L(`${v} becomes available to use. After that it can no longer be edited.`,`${v} 發布後即可使用，之後就無法再編輯。`,`${v} 发布后即可使用，之后就无法再编辑。`);
 const rvGroup=(key,name,count,cur,rows)=>{if(rvOpen[key]===undefined&&cur)rvOpen[key]=true;const open=!!rvOpen[key];return `<div class="ct-nav-group${open?' open':''}"><button type="button" class="ct-nav-api${cur?' current':''}" data-rv-toggle="${esc(key)}" aria-expanded="${open}"><span class="ct-chev" aria-hidden="true">${icon('chevron',16)}</span><span class="ct-nav-name">${esc(name)}</span><span class="ct-nav-count">${count}</span></button>${open?`<div class="ct-nav-vers">${rows}</div>`:''}</div>`};
 
@@ -62,7 +61,6 @@ followPublished();
 const familyPick=f=>f.find(x=>x.status==='published')||f.find(x=>x.status==='draft')||f[0];
 const chartDraft=f=>f.find(x=>x.status==='draft');
 const chartNextVer=f=>verNext(f.filter(x=>x.status!=='draft').map(x=>x.version));
-const stOrder={published:0,draft:1,suspended:2};
 const families=()=>{const seen=new Map();for(const c of sizeCharts){const k=fam(c);if(!seen.has(k))seen.set(k,familyOf(c))}return [...seen.values()]};
 {let changed=false;for(const g of families())if(renumber(g,c=>c.version,(c,v)=>c.version=v))changed=true;if(changed)saveSizeCharts()}
 
@@ -78,7 +76,7 @@ sizeRecommendationChartsPage=function(){
   const t=document.createElement('template');t.innerHTML=html;const c=t.content,f=familyOf(chart),st=chartStatus(chart);
   const list=c.querySelector('.size-chart-list');
   if(list){const fs=families();list.querySelector('.size-chart-list-head strong').textContent=fs.length;list.querySelectorAll('.size-chart-list-item').forEach(n=>n.remove());
-    list.insertAdjacentHTML('beforeend',`<nav class="ct-nav rv-nav" aria-label="${L('Size charts','尺寸表','尺寸表')}">`+fs.map(g=>{const pick=familyPick(g),cur=fam(pick)===fam(chart);return rvGroup('chart:'+fam(pick),pick.name,g.length,cur,[...g].sort((x,y)=>(stOrder[x.status]??3)-(stOrder[y.status]??3)).map(v=>verRow(`data-size-chart-select="${esc(v.id)}"`,v.status==='draft'?chartNextVer(g):v.version,chartStatus(v),v.id===chart.id)).join(''))}).join('')+'</nav>')}
+    list.insertAdjacentHTML('beforeend',`<nav class="ct-nav rv-nav" aria-label="${L('Size charts','尺寸表','尺寸表')}">`+fs.map(g=>{const pick=familyPick(g),cur=fam(pick)===fam(chart);return rvGroup('chart:'+fam(pick),pick.name,g.length,cur,newestFirst(g,v=>v.status,v=>v.version).map(v=>verRow(`data-size-chart-select="${esc(v.id)}"`,v.status==='draft'?chartNextVer(g):v.version,chartStatus(v),v.id===chart.id)).join(''))}).join('')+'</nav>')}
   const code=c.querySelector('.size-chart-editor>.card-head code');if(code)code.textContent=fam(chart);const pill=c.querySelector('.size-chart-editor .lookup-title-line .ct-status');if(pill)pill.outerHTML=ctStatusPill(st);draftTag(st,c.querySelector('.size-chart-editor .lookup-title-line'),()=>chartNextVer(f));
   const draft=chartDraft(f);
   const acts=c.querySelector('.size-chart-editor>.card-head .action-row');
@@ -149,7 +147,7 @@ algoLabels();
   for(const v of drafts.slice(1)){v.status='suspended';changed=true}}if(changed)saveStudio()})();
 (function(){let changed=false;for(const a of studio.algorithms){const map=renumber(a.versions,v=>v.label,(v,l)=>v.label=l);if(map){changed=true;for(const x of studio.assignments||[])if(x.algorithmId===a.id&&map[x.versionLabel])x.versionLabel=map[x.versionLabel]}}if(changed)saveStudio()})();
 
-algorithmListRail=function(){const rows=studio.algorithms.filter(a=>a.type==='config');return `<aside class="algorithm-list-rail"><div class="algorithm-list-head"><span class="eyebrow">${L('Algorithms','演算法','算法')}</span><strong>${rows.length}</strong></div><nav class="ct-nav rv-nav" aria-label="${L('Algorithms','演算法','算法')}">${rows.map(a=>{const cur=a.id===S.id;return rvGroup('algo:'+a.id,a.name,a.versions.length,cur,a.versions.map((v,i)=>({v,i})).sort((x,y)=>verCmp(y.v.label,x.v.label)).sort((x,y)=>({published:0,draft:1,suspended:2}[x.v.status]??3)-({published:0,draft:1,suspended:2}[y.v.status]??3)).map(({v,i})=>verRow(`data-rv-algo-ver="${esc(a.id)}|${i}"`,v.status==='draft'?algoNextLabel(a):v.label,algoStatus(v),cur&&i===S.version)).join(''))}).join('')}</nav></aside>`};
+algorithmListRail=function(){const rows=studio.algorithms.filter(a=>a.type==='config');return `<aside class="algorithm-list-rail"><div class="algorithm-list-head"><span class="eyebrow">${L('Algorithms','演算法','算法')}</span><strong>${rows.length}</strong></div><nav class="ct-nav rv-nav" aria-label="${L('Algorithms','演算法','算法')}">${rows.map(a=>{const cur=a.id===S.id;return rvGroup('algo:'+a.id,a.name,a.versions.length,cur,newestFirst(a.versions.map((v,i)=>({v,i})),x=>x.v.status,x=>x.v.label).map(({v,i})=>verRow(`data-rv-algo-ver="${esc(a.id)}|${i}"`,v.status==='draft'?algoNextLabel(a):v.label,algoStatus(v),cur&&i===S.version)).join(''))}).join('')}</nav></aside>`};
 
 var rvAlgoBase=algorithmPage;
 algorithmPage=function(){if(S.tab==='versions')S.tab='editor';const html=rvAlgoBase(),a=currentAlgo();if(!a||!S.id)return html;const v=currentVersion(),st=algoStatus(v);

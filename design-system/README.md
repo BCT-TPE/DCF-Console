@@ -1,14 +1,50 @@
-DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設計系統以 Service Management 的 tokens 為基礎，元件規格從 Audit Center 和 Frame List 兩頁整理出來。做新畫面時照這份寫，不要從畫面上複製寫死的數值。
+DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。這份設計系統管全站五頁：Audit Center、Bike Catalog、Fitting Workspace、Rules Library、API。做新畫面時照這份寫，不要從畫面上複製寫死的數值。
 
-- 最後更新：2026-12-04（交接打包）
-- 範圍：只有 **Audit Center** 和 **Frame List**（含車架詳細、新增、編輯面板）照這份整理過。Pedal、Saddle 只跟著改了 App 顯示和欄寬；其他頁面（Rules Library、Fitting Test、API）還是 PM 網站原本的樣式，`style.css` 裡有不在 token 裡的舊值，見 `review.md`。
+- 最後更新：2026-12-16（收斂成一份）
+- 兩份文件的分工：**這份寫長相**（顏色、字、間距、元件的尺寸和版面），**`rules.md` 寫行為**（什麼時候出現、按了會怎樣、文字怎麼寫）。同一件事只寫在一邊；兩邊都碰到時，尺寸以這份為準，行為以 `rules.md` 為準。
 - 這個資料夾的檔案：
-  - `README.md`：這份，元件規格和原因
-  - `rules.md`：行為規則（表格、狀態、表單、提示）和拿掉的東西
-  - `tokens.css`：所有顏色、字級、圓角、陰影。頁面先載入它，再載入 `style.css`
-  - `components.css`：每個元件一份乾淨的參考樣式（`dcf-` 前綴），只用 token。網站本身不載入它，給開發照著做
+  - `tokens.css`：**唯一定義 token 的地方**，全站載入的就是這個檔。`:root` 給主網站，`:host` 給 Bike Catalog 和 Audit Center 的 shadow root
+  - `project/tokens.json`：每個 token 的值和用途
+  - `project/components/<元件>/`：19 個元件，各有 `README.md`（規格、規則、程式在哪）和 `preview.html`（直接用網站的 CSS 顯示）
+  - `rules.md`：行為規則和拿掉的東西
   - `spec-check.json`：自動檢查用的規格表（元件尺寸、主按鈕不停用、拿掉的文案）
-  - `review.md`：每一次檢查的結果和還沒決定的事
+  - `review.md`：以前每一次檢查的紀錄，當時的檔名和數值不再更新
+- 網站的 CSS（2026-12-16 從 10 個檔收成 5 個）：
+
+| 檔案 | 管什麼 | 可以改嗎 |
+|---|---|---|
+| `design-system/tokens.css` | 所有 token | 可以，同時改 `project/tokens.json` |
+| `style.css` | 主網站：頁首、Fitting Workspace、Rules Library、API | 可以 |
+| `toast.css` | Toast 和提示列，兩邊共用 | 可以 |
+| `dcf-shadow.css` | Bike Catalog、Audit Center：蓋在主管的樣式上 | 可以 |
+| `dcf/style.css` | 主管的 DCF Console 原始樣式 | 不改，更新時整份換掉 |
+
+  `dcf/tokens.css` 是主管交付的原檔，網站不再載入。主管更新它時，把新的值抄到 `tokens.css`。
+- 改完 CSS 跑 `python3 tools/check-design-system.py`：token 重複定義、用了不存在的 token、字級寫 px、`tokens.json` 沒跟上，都會列出來。
+
+## 元件
+
+| 元件 | 什麼時候用 |
+|---|---|
+| [Header](project/components/Header/README.md) | 每一頁最上面的導覽 |
+| [PageHead](project/components/PageHead/README.md) | 頁面大標題、說明和分頁 |
+| [Button](project/components/Button/README.md) | 送出或開始一個動作 |
+| [Field](project/components/Field/README.md) | 輸入一個值 |
+| [Select](project/components/Select/README.md) | 從清單選一個 |
+| [SegmentedControl](project/components/SegmentedControl/README.md) | 兩個選項、有預設值 |
+| [SizePicker](project/components/SizePicker/README.md) | 勾選車架有哪些尺寸 |
+| [StatusPill](project/components/StatusPill/README.md) | 版本的狀態 |
+| [VersionList](project/components/VersionList/README.md) | 一份資料的所有版本 |
+| [Notice](project/components/Notice/README.md) | 放在頁面裡的一句提醒 |
+| [Toast](project/components/Toast/README.md) | 一個動作完成或被擋下 |
+| [ConfirmDialog](project/components/ConfirmDialog/README.md) | 不能復原或影響很多台的動作 |
+| [EmptyState](project/components/EmptyState/README.md) | 沒有資料或篩選不到 |
+| [AuditSummary](project/components/AuditSummary/README.md) | 三個等級各有幾個問題 |
+| [AuditTable](project/components/AuditTable/README.md) | 還沒解決的問題 |
+| [FilterMenu](project/components/FilterMenu/README.md) | 表頭的篩選 |
+| [FrameList](project/components/FrameList/README.md) | 照年份、品牌、車型、分類排的車架 |
+| [SidePanel](project/components/SidePanel/README.md) | 看一個項目，不離開清單 |
+| [BikeGeometry](project/components/BikeGeometry/README.md) | 每個尺寸的車架幾何數值 |
 
 ## 原則
 
@@ -45,7 +81,7 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
 
 - 字體：`Manrope` 搭配 `Noto Sans TC`，從 Google Fonts 載入；編號用 `--font-mono`。
 - 字級只用：12、13、14、16、20、28、48。字重只用：300、400、500、600。
-- 字級寫變數，不寫 px：`--fs-small` 12、`--fs-label` 13、`--fs-body` 14、`--fs-title` 16、`--fs-h2` 20、`--fs-h1` 28。只有固定大小圓圈或徽章裡的符號（× 刪除、通知數字、頭像縮寫、? 說明）跟著外框用 px（2026-12-14，review Rules 11）。
+- 字級寫變數，不寫 px：`--text-xs` 12、`--text-sm` 13、`--text-md` 14、`--text-lg` 16、`--text-xl` 20、`--text-2xl` 28、`--text-display` 48。舊名稱 `--fs-*` 已經刪掉。只有固定大小圓圈或徽章裡的符號（× 刪除、通知數字、頭像縮寫、? 說明）跟著外框用 px（2026-12-14，review Rules 11）。
 - 常用的組合：
   - 頁面標題 28/500
   - 彈窗標題 20/600
@@ -56,7 +92,7 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
   - 選單和連結 14/600
   - 按鈕 14/500
   - 標籤和表頭 13/600
-  - 輸入值 13/500（DCF 例外，Service Management 是 14px）
+  - 輸入值 13/500：輸入框、下拉、搜尋框、篩選列、清單裡的下拉、Geometry 格子都一樣（DCF 例外，Service Management 是 14px）
   - radio 選項 14/500，選中和沒選中一樣
   - 提示行 12/500
   - 統計數字 48/300
@@ -75,10 +111,10 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
 - 圓角：
   - 4px `radius-xs`：只用在勾選框
   - 6px `radius-sm`：按鈕、X、縮圖、尺寸標籤、選單項目
-  - 8px `radius-md`：輸入框、下拉、時間格、選單
+  - 8px `radius-md`：輸入框（包含 Geometry 格子）、下拉、時間格、選單
   - 12px `radius-lg`：卡片、彈窗、Toast
   - 圓形：圓點、radio、頭像
-- 陰影：卡片 `shadow-card`；選單和 Toast 用 `shadow-menu`；彈窗 `shadow-dialog`；焦點 `shadow-focus`。
+- 陰影：卡片 `shadow-card`；選單和 Toast 用 `shadow-menu`；彈窗 `shadow-dialog`；焦點 `shadow-focus`；欄位出錯 `shadow-focus-danger`。
 
 ## 斷點：固定與延伸
 
@@ -90,7 +126,7 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
 | 頁面標題 | 28/500 | 文字太長就換行 |
 | 統計數字 | 48/300，手機 28 | 三格平分寬度，中間直線分隔 |
 | 卡片 | 圓角 12、外框 `line-card` | 寬度撐滿內容區 |
-| 分頁列 | 高 60（立即掃描 36，上下各 12）；字 14/600，數字膠囊 12/600 | 立即掃描在右側，手機換到下一行，分頁高 48 |
+| 分頁列 | 高 44；字 14/600 | 太窄時左右滑，不顯示捲軸 |
 | 工具列按鈕 | 高 36，和搜尋框、下拉一樣高（2026-12-01） | 放在篩選列右邊，例如 Add frame；Audit Center 的 Scan now、側邊面板的 Edit／⋯／Add field／Cancel／Save 和返回鍵也都是 36 |
 | 表格 | 縮圖 56×40、表頭高 38、圓點 7px | 「類型／問題」欄吃剩下的寬度並換行；比 980px 窄時在卡片裡左右捲，「項目」欄固定在左邊 |
 | 項目名稱 | 14/600 | 最寬 360px（手機 200px），超過用「…」，滑過顯示全名 |
@@ -142,9 +178,9 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
 - **位置**：桌機 1201 以上開在清單卡片右邊，寬 520px（2026-12-03 從 440 加寬），間距 16px，沒有遮罩，清單可以繼續捲動和搜尋。1200 以下是全幅抽屜。
 - **打開面板時清單不動**（2026-12-03）：縮圖、縮排、Type 欄位置、列高、捲動位置都維持原樣。搜尋框和下拉也不變寬窄，Add 保留文字（2026-12-15）。1280 寬開面板時，Size chart 和 Algorithm 在清單裡左右捲動，勾選框、縮圖、名稱固定（2026-12-15）。面板高度不夠 400px 時才捲動頁面。Pedal、Saddle 表格的欄寬照內容排（最後一欄吃剩下的寬度），所以打開面板欄位也不動；1201–1319 欄間改 20px（面板開關都一樣，2026-12-03 Candace 決定維持），1320 以上 48px。
 - **標題列**：高約 61px（上下 12px），標題 20/600。編號（FR-001）跟在標題右邊同一行，灰色小字；詳細面板和編輯面板都一樣（2026-12-03）。
-- **車架詳細面板**（2026-12-03 從上下排改成左圖右文，摘要從 497px 降到 125px）：左邊白底照片框 200×125（手機 140×88），等比縮放。右邊三行：`GIANT · TCR`（16/600）、`2026 · Road · Bike`、`XS / S / M / ML / L`（和清單一樣用「/」，不用尺寸方塊）。`Edit` 和 `⋯`（Delete）在標題列右邊，跟 Algorithms 一樣（2026-12-15）。再下面是 Bike Geometry。
+- **車架詳細面板**（2026-12-03 從上下排改成左圖右文，摘要從 497px 降到 125px）：左邊白底照片框 200×125（手機 140×88），等比縮放。右邊是標籤在左、值在右的清單：Brand、Series、Year、Category（`Road · Bicycle`）、Sizes（`XS / S / M / ML / L`，和清單一樣用「/」）（2026-12-16）。`Edit` 和 `⋯`（Delete）在標題列右邊，跟 Algorithms 一樣（2026-12-15）。再下面是 Bike Geometry。
 - **從詳細面板進編輯**：標題左邊多返回箭頭。返回、Cancel、Esc、Save 都回到詳細面板，X 整個關掉。從別處進的編輯沒有返回箭頭。
-- **尺寸按鈕**：XS、S、M、ML、L、XL 一排六個（手機一排三個），高 40、圓角 8；選中 `surface-active` 底加 `brand` 外框和 `brand-text` 字。可以複選，沒選時欄位下方紅字「請至少選一個尺寸。」。
+- **尺寸選擇**：XXS、XS、S、M、ML、L、XL 七個勾選框，排成一行，放不下就換行；勾選框 16px，文字 14/400，間距 24px。可以複選，沒選時欄位下方紅字「Select at least one size.」。
 - **勾選框**：16px、圓角 4px（`radius-xs`）、1.5px 細線勾號。不要用瀏覽器原生的。
 - **圖片上傳框**：虛線框高 200px，中間加號、「Choose image」和格式說明，整個框可以點。點了框內轉圈 loading，再顯示圖片（白底、等比縮放）。下方只有一個「Replace image」連結。Save 不停用。
 - **Bike Geometry 表格**（2026-12-14，依 12/14 review Candace 3，取代 12/03「分尺寸編輯、不做總表」的決定）：一張表，每列一個欄位（Field、Unit），每欄一個在上方勾選的尺寸，表頭寫尺寸和「已填/欄位數」，例如 `M 7/7`。欄位那一欄固定在左邊，尺寸多時表格在框裡左右捲。空格存成「N/A」。取消勾選再勾回來，填過的值還在；已存過的尺寸被取消時，表格下方提示存檔後會移除。車架面板是同一張表的唯讀版，空格顯示灰字「N/A」。唯讀版欄位欄固定 182px、尺寸欄平均分，1440 寬放得下 6 個尺寸；超過才左右捲。表頭在面板裡捲動時固定。編輯表的欄位欄 190px，完整顯示「Seatpost Max Insertion」。
@@ -155,7 +191,7 @@ DCF Console 是單車 Fitting 的內部後台，使用者只有個位數。設�
   - 標題 `Delete <名稱>?`；內文一句說會移除什麼，結尾固定 `This cannot be undone.`；按鈕 `Cancel` 加紅色實心 `Delete`（`.btn.primary.ct-danger`），不用 Confirm、不用「Delete field」這類變體。
   - 刪完跳 toast `<名稱> deleted`。
   - 目前有：API 版本與欄位、Size Chart 草稿與尺寸列、Algorithm 草稿與輸出、Body Dimension 上傳資料、Frames／Pedals／Saddles／Categories（在預覽面板標題列的 ⋯ 選單裡，2026-12-15；刪車架會一起移除 Bike Geometry 和指派）。
-  - **Categories**（2026-12-15）：底下沒有車架就直接確認刪除。有車架時，視窗多一個必選的「Move N frames to」下拉（其他分類），沒選就按 Delete 會跳全站的必填錯誤；車架移過去後保留原本的 Size Chart 和 Algorithm，這個分類列上的「Assign all」一起清掉。toast `Gravel deleted · 3 frames moved to Road`。沒有其他分類可移時，說明要先新增分類，Delete 停用。
+  - **Categories**（2026-12-15）：底下沒有車架就直接確認刪除。有車架時，視窗多一個必選的「Move N frames to」下拉（其他分類），沒選就按 Delete 會跳全站的必填錯誤；車架移過去後保留原本的 Size Chart 和 Algorithm，這個分類列上的「Assign all」一起清掉。toast `Gravel deleted · 3 frames moved to Road`。沒有其他分類可移時，說明要先新增分類，Delete 停用（「主要按鈕不停用」的唯一例外，見 `rules.md`「表單」）。
   - DCF 頁面（shadow DOM）不能用 `studioDialog`（會蓋掉側邊面板），用同樣的標記另外畫一層，量起來要和 API 的一樣。
 
-設計系統的線上版本（artifact）：https://claude.ai/artifact/TpQHbijapx9Pc4dQZvRokG 。2026-12-04 已和這個資料夾同步，多了 FrameList、SidePanel、BikeGeometry、FrameForm 四個元件頁。之後改了這裡，要再發布一次。
+設計系統的線上版本（artifact）：https://claude.ai/artifact/TpQHbijapx9Pc4dQZvRokG 停在 2026-12-04，還沒有這次的內容。以這個資料夾為準。

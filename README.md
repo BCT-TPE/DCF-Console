@@ -14,14 +14,14 @@ API Management is at `#contract`.
 
 ## Who draws which page (2026-12-14, Decision 3)
 
-- **Audit Center and Equipment** (`#audit`, `#frames`, `#pedals`, `#saddles`, `#categories`,
-  `#sizeChartAssignments`, `#assignments`, `#visibility`) come only from `dcf/`, the manager's DCF console.
+- **Audit Center and Bike Catalog** (`#audit`, `#frames`, `#pedals`, `#saddles`, `#categories`,
+  `#visibility`) come only from `dcf/`, the manager's DCF console.
   `dcf/` is the source of truth; its files are not edited here. Changes go through `dcf-bridge.js`
   (behaviour) and `dcf-shadow.css` (styles).
 - This app's own copies of those pages (old Audit Center, catalog list, frame detail, visibility and
   assignment pages, `audit-v40.*`) were deleted. `app.js` keeps the routes (`dcfRoutes`) and draws an
   empty body for them.
-- When the manager updates the DCF console, copy the new files into `dcf/`, then check every Equipment
+- When the manager updates the DCF console, copy the new files into `dcf/`, then check every Bike Catalog
   page and the overrides in `dcf-bridge.js` / `dcf-shadow.css`, which find elements by the DCF markup.
 
 ## Change log and before/after review
@@ -206,14 +206,12 @@ Everything else is byte-for-byte the same as the live site.
 Data is stored in the browser's localStorage, per origin, so this local copy starts with
 the default demo data and does not share data with the live site.
 
-## Type scale
+## Design system and CSS
 
-All font sizes use the tokens in `type-scale.css` (loaded last):
-11 caption · 12 small · 13 label · 14 body · 16 title · 18 h3 · 20 h2 · 24 stat · 28 h1 · 32 display.
-Weights: 400 / 500 / 600 / 700 only. The header is 64px high.
-Spacing: every padding, margin and gap is a multiple of 4px (4, 8, 12, 16, 20, 24, 28, 32 …);
-only `-1px` border overlaps and `margin:auto` are exempt.
+`design-system/README.md` is the spec for all five pages. The site loads `design-system/tokens.css` (the only place a token
+is defined), `style.css`, `toast.css`, and inside the Bike Catalog / Audit Center shadow root `dcf/style.css` plus `dcf-shadow.css`.
+After a CSS change run:
 
-When the PM ships new CSS, add the file to `FILES` in `tools/type-scale.py` and run
-`python3 tools/type-scale.py` to snap every `font-size` / `font-weight` back onto the scale and every padding / margin / gap onto the 4px grid
-(halves round up: 10 → 12, 18 → 20; 1px → 0).
+```bash
+python3 tools/check-design-system.py
+```
