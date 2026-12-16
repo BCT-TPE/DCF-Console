@@ -1,0 +1,12 @@
+/* Toast (toast.js): loaded by index.html and by the Equipment / Audit shadow root, so both look the same */
+#toast{position:fixed;top:68px;bottom:auto;left:50%;transform:translateX(-50%);z-index:1100;display:none;align-items:flex-start;gap:8px;box-sizing:border-box;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-menu);font-size:14px;font-weight:500;line-height:20px;animation:toast-in .18s ease-out}
+#toast>svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--ok-text)}
+#toast.is-warn{border-color:var(--warn);background:var(--warn-bg);color:var(--warn-text)}
+#toast.is-warn>svg{color:var(--warn)}
+#toast .toast-text{min-width:0;overflow-wrap:anywhere}
+#toast .toast-link{margin-left:8px;padding:0;border:0;background:none;color:var(--brand-text);font:inherit;font-weight:600;text-align:left;white-space:nowrap;cursor:pointer}
+#toast .toast-link:hover{text-decoration:underline;text-underline-offset:3px}
+#toast .toast-link:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:2px}
+@media(max-width:770px){#toast .toast-link{display:block;margin:2px 0 0}}/* phone: the link gets its own line */
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,-6px)}}
+@media(prefers-reduced-motion:reduce){#toast{animation:none}}

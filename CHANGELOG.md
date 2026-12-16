@@ -13,6 +13,18 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-16
+
+### Commits
+
+- 統一 Toast 樣式、標示還沒指派的車架，從 Audit Center 直接帶到出問題的那一格
+  - 全站：Toast 改成 Service Management 樣式，放在頁首下方中間；完成是白底綠勾，被擋下或要處理是黃底警告；結尾一律有句號，英文介面不再出現中文
+  - Equipment：新增車架、指派尺寸表後，Toast 接下一步的連結（Assign a size chart、Test in Workspace）；新增的車架沿用上層的指派
+  - Equipment Frames：Size chart、Algorithm 還沒指派的車架，下拉框用 warning 樣式，詳細面板加黃色標籤寫缺什麼；選單裡 Not assigned 排第一個
+  - Equipment Edit frame：Geometry 數字框不再切掉最後一位，數字更長時欄位自動變寬
+  - Audit Center：點車架的 Geometry 問題直接開 Edit frame，捲到那一格並標出來；導覽換到 Equipment，存檔後可以回 Audit Center
+  - 修正：用網址或上一頁切換頁面時，右上角的通知鈴鐺不見
+
 ## 2026-12-15
 
 ### Commits

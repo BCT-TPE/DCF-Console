@@ -34,7 +34,7 @@ let page=pages[location.hash.slice(1)]?location.hash.slice(1):'audit',mode='body
 function subnavMarkup(module){if(module.id!=='algorithm')return module.pages.map(nav).join('');const groups=[[localized('Body Dimension','身體尺寸','身体尺寸'),['bodyTables']],[localized('Size Recommendation','尺寸建議','尺寸建议'),['sizeCharts','sizeChartAssignments']],[localized('Frame Configuration','車架設定','车架设置'),['algorithms','assignments','dictionary']]];return groups.map(([label,items])=>`<div class="subnav-group"><span>${esc(label)}</span>${items.map(nav).join('')}</div>`).join('')}
 const catName=id=>db.categories.find(x=>x.id===id)?.name||'未分類';const option=(v,t,selected)=>`<option value="${esc(v)}" ${v==selected?'selected':''}>${esc(t)}</option>`;
 function save(){try{localStorage.setItem('fitting-workspace-preview-v1',JSON.stringify(db));return true}catch{toast('儲存失敗，請先匯出資料備份。');return false}}
-function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',3000)}
+function toast(t){DcfToast.show($('#toast'),t)}
 /* Audit Center and Equipment pages are drawn by dcf/ (dcf-bridge.js); this app only keeps their routes (2026-12-14, Decision 3) */
 const dcfRoutes=['audit','frames','pedals','saddles','categories','sizeChartAssignments','assignments','visibility'];
 function navigate(p){if(['body','suggest','config'].includes(p))p='workspace';page=p;result=null;mode='body';location.hash=p;render();window.scrollTo(0,0)}

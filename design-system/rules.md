@@ -79,7 +79,10 @@
 - **必填檢查**：主要按鈕不停用。按下去時所有漏填欄位一起變紅，欄位下方寫原因，跳一個 Toast，捲到第一個漏填處。不用瀏覽器原生的提示框。
 - **名稱不可重複**：同一層的名稱不分大小寫和前後空白，比對英文部分。重複時欄位下方紅字「This name is already used.」。
 - **編輯雙語名稱**：像「Gravel 礫石車」這種中英並列的值，在英文介面的編輯框裡也整串顯示，不只顯示英文，避免存檔時把中文刪掉。
-- **Toast**：約 3 秒，一次只有一個，新的取代舊的，放在畫面下方中間，不蓋住表單。每個完成的動作都有自己的 Toast，例如「Road Standard v1.1 published」。
+- **Toast**（2026-12-16，照 Service Management）：全站共用 `toast.js`、`toast.css`。放在畫面上方中間，頁首下面 12px，圓角 12、14px／500。完成是白底灰框加綠色勾勾；被擋下或需要處理是黃底黃框加警告圖示。約 4 秒，有連結 8 秒，滑鼠移上去會暫停。一次只有一個，新的取代舊的。只寫結果，結尾一律有句號（程式自動補），例如「Road Standard v1.1 published.」。每個完成的動作都有自己的 Toast。
+- **Toast 接下一步**（2026-12-16，Candace 1）：還有下一步要做時，句子後面接一個藍色文字連結，例如「Test Frame added. Assign a size chart」「Road Standard assigned to Test Frame. Test in Workspace」。有連結的停 8 秒，滑過不會消失。一個 Toast 最多一個連結。
+- **還沒指派的車架**：Frames 清單的 Size chart、Algorithm 下拉一樣寫「Not assigned」，框用 warning 樣式：跟欄位出錯同一種（白底、有色框、3px 淡色外框），顏色換成 `--warn`。打開或聚焦時是一般的藍框。年份、品牌、分類那幾層維持一般灰框。車架詳細面板在尺寸下面用黃色標籤寫缺什麼：「Size chart not assigned」「Algorithm not assigned」，指派後就消失。
+- **新增的車架跟著上層**：年份、品牌、Bicycle、分類已經有指派時，新車架存檔就套用。
 - **確認框按鈕**：寫動作本身和對象，例如 `Publish v1.1`，不寫 `Confirm`。
 - **版本清單**：照版本號由新到舊排，Published 不固定排第一。點名稱直接打開它的 Published 版本（沒有就打開最新的），並展開版本清單。
 - **版本狀態**（2026-12-15 決定 1）：Rules Library 是 Draft → Published → Suspended，沒有 Testing。API 多一個測試階段：Draft → Testing → Published → Suspended（原本的 Active 改名 `Testing`，Draft 上的按鈕是 `Start testing`）。Testing 可以改、可以在 Fitting Workspace 測，標籤用黃色（跟 `.pill.amber` 同色）。Workspace 的版本選單用一樣的狀態名稱，Published 排第一個、預設選它，不另外取新名稱。
@@ -91,6 +94,8 @@
 - **篩選只放一個地方**：表頭能篩的欄位（App visibility、Size chart、Algorithm），上方篩選列不再放一次。
 - **指派的來源**：跟著上層的車架寫「From Road」；自己設定的車架在名稱後面加灰色 `Custom` 標籤，並有「Reset to Road」。不寫「Use parent」。
 - **長表格**：捲動時表頭固定。車架面板的 Geometry 表和 Rules Library 的 Body Dimension 表滑過時，同列同欄 `#F4F6F9`，表頭 `#E9EDF3`，交叉那格 `#E7EEF9` 加品牌藍框和藍字。
+- **數字格不切字**（2026-12-16）：Add／Edit frame 的 Geometry 表，欄寬至少放得下「1003.5」，值更長時那一欄跟著變寬，表格左右捲。
+- **從 Audit Center 點問題**（2026-12-16）：車架的 Geometry 問題直接開 Edit frame，捲到那一格、放游標，Critical 標紅、Warning 標黃，改了值標記就消失。表格沒有那個欄位時，加一列空的。其他車架問題開詳細面板。導覽換到 Equipment，瀏覽器上一頁回到 Audit Center。存檔後的 Toast 接「Back to Audit Center」。問題不會自動關閉。
 - **Geometry 欄位搜尋**（Add／Edit frame）：表格上方的搜尋框，捲動時固定在上面。英文、中文、程式名稱都能找。不藏其他列，捲到第一個符合的列並加淺藍底，顯示「1 of 2」，Enter 下一個、Shift+Enter 上一個、Esc 清掉。中文名稱寫在 `dcf-bridge.js` 的 `GEO_ZH`。
 - **建議尺寸**（Workspace 第 2 步）：同寬小卡，最多三張一排。順序是小標、尺寸（28px）、Height、Inseam、短標籤（綠色 In range、黃色 Slightly outside）。第一推薦用淺藍底加細藍框，不用像按鈕的色塊。
 - **頁面大標題**：五頁同一個樣式和位置。28px／500、字距一般，距離頁首 34px（1200px 以下 28px，770px 以下 20px），說明文字在標題下 8px。
