@@ -67,6 +67,20 @@ const families=()=>{const seen=new Map();for(const c of sizeCharts){const k=fam(
 /* (2026-12-16, review Ease of use 3) whole centimetres between the first and the last range that no size covers; overlaps are normal */
 const chartGaps=(rows,k)=>{const rs=rows.map(x=>(String(x[k]).match(/\d+(?:\.\d+)?/g)||[]).map(Number)).filter(x=>x.length===2).sort((a,b)=>a[0]-b[0]),out=[];let end=null;
   for(const [lo,hi] of rs){if(end!==null&&lo-end>1){const a=Math.floor(end)+1,b=Math.ceil(lo)-1;out.push(a===b?String(a):a+'–'+b)}end=end===null?hi:Math.max(end,hi)}return out};
+/* (2026-12-18, review Ease of use 10) two sizes that share more than 5 cm (or one inside the other): the App can't tell them apart well */
+const RV_OVERLAP=5;
+const chartOverlaps=(rows,k)=>{const rs=rows.map(x=>[x[0],...(String(x[k]).match(/\d+(?:\.\d+)?/g)||[]).map(Number)]).filter(x=>x.length===3).sort((a,b)=>a[1]-b[1]),out=[];
+  for(let i=1;i<rs.length;i++){const a=rs[i-1],b=rs[i],o=Math.min(a[2],b[2])-b[1];if(o>RV_OVERLAP)out.push(`${a[0]}–${b[0]} (${o} cm)`)}return out};
+const overlapNote=chart=>{const h=chartOverlaps(chart.rows,1),i=chartOverlaps(chart.rows,2),en=x=>x.join(', '),zh=x=>x.join('、');if(!h.length&&!i.length)return '';
+  return `<div class="notice warning rv-gap rv-overlap" role="status">${icon('info',17)}<div>${[h.length?L(`Heights overlap a lot: ${en(h)}.`,`身高重疊太多：${zh(h)}。`,`身高重叠太多：${zh(h)}。`):'',i.length?L(`Inseams overlap a lot: ${en(i)}.`,`Inseam 重疊太多：${zh(i)}。`,`Inseam 重叠太多：${zh(i)}。`):''].filter(Boolean).join(' ')}</div></div>`};
+/* (2026-12-18, review Ease of use 10) the publish dialog lists what the draft changes against the version it replaces */
+const chartChanges=(old,chart)=>{if(!old)return '';const by=rows=>new Map(rows.map(r=>[String(r[0]).toUpperCase(),r])),a=by(old.rows),b=by(chart.rows),out=[];
+  const cols=[[1,L('Height','身高','身高')],[2,'Inseam']],num=v=>(String(v).match(/\d+(?:\.\d+)?/g)||[]);
+  for(const [z,r] of b){const o=a.get(z);if(!o){out.push([z,L('New size','新增尺寸','新增尺寸'),'—',`${r[1]} · ${r[2]} cm`]);continue}
+    for(const [k,n] of cols){const x=num(o[k]),y=num(r[k]);[[0,L('min','最小','最小')],[1,L('max','最大','最大')]].forEach(([j,w])=>{if(x[j]!==y[j])out.push([z,`${n} ${w}`,`${x[j]??'—'} cm`,`${y[j]??'—'} cm`])})}}
+  for(const [z,o] of a)if(!b.has(z))out.push([z,L('Size removed','移除尺寸','移除尺寸'),`${o[1]} · ${o[2]} cm`,'—']);
+  if(!out.length)return `<p class="ct-confirm rv-changes-none">${L(`No numbers changed from ${old.version}.`,`和 ${old.version} 相比沒有改數字。`,`和 ${old.version} 相比没有改数字。`)}</p>`;
+  return `<div class="rv-changes"><p class="rv-changes-title">${L(`Changes from ${old.version}`,`和 ${old.version} 相比的修改`,`和 ${old.version} 相比的修改`)}</p><div class="table-wrap"><table class="range-table"><thead><tr><th>${L('Size','尺寸','尺寸')}</th><th>${L('Value','欄位','字段')}</th><th>${esc(old.version)}</th><th>${L('Draft','草稿','草稿')}</th></tr></thead><tbody>${out.map(r=>`<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><strong>${esc(r[3])}</strong></td></tr>`).join('')}</tbody></table></div></div>`};
 const gapNote=chart=>{const h=chartGaps(chart.rows,1),i=chartGaps(chart.rows,2),en=x=>x.join(', '),zh=x=>x.join('、');if(!h.length&&!i.length)return '';
   return `<div class="notice warning rv-gap" role="status">${icon('info',17)}<div>${[h.length?L(`No size covers a height of ${en(h)} cm.`,`身高 ${zh(h)} cm 沒有對應的尺寸。`,`身高 ${zh(h)} cm 没有对应的尺寸。`):'',i.length?L(`No size covers an inseam of ${en(i)} cm.`,`Inseam ${zh(i)} cm 沒有對應的尺寸。`,`Inseam ${zh(i)} cm 没有对应的尺寸。`):''].filter(Boolean).join(L(' ','',''))}</div></div>`};
 
@@ -95,6 +109,14 @@ sizeRecommendationChartsPage=function(){
     const iss=fr.map(frame=>({frame,...sizeChartCompatibility(chart,frame)})).filter(x=>x.missing.length||x.extra.length);
     const pill=c.querySelector('.size-chart-editor .rv-health .pill');if(pill){pill.classList.toggle('amber',!!iss.length);pill.classList.toggle('green',!iss.length);const t0=[...pill.childNodes].find(x=>x.nodeType===3);const msg=iss.length?L(`${iss.length} of these frames have size mismatches`,`其中 ${iss.length} 台車架尺寸不相容`,`其中 ${iss.length} 台车架尺寸不兼容`):n?L('Compatible with these frames','與這些車架相容','与这些车架兼容'):'';if(!msg)c.querySelector('.size-chart-editor .rv-health')?.remove();else if(t0)t0.textContent=msg}
     const pop=c.querySelector('.size-chart-editor .rv-health-pop');if(pop)pop.innerHTML=iss.map(x=>`<p><strong>${esc(x.frame.name)}</strong>: ${x.missing.length?L('missing','缺少','缺少')+' '+x.missing.map(esc).join(' / '):''}${x.missing.length&&x.extra.length?' · ':''}${x.extra.length?L('chart-only','尺寸表多出','尺寸表多出')+' '+x.extra.map(esc).join(' / '):''}</p>`).join('')}}
+  /* (2026-12-18, review Ease of use 8) the mismatch list says how bad each one is: red = the App recommends a size the frame
+     does not have, amber = a size of the frame is never recommended. Names open the frame in Bike Catalog */
+  {const pop=c.querySelector('.size-chart-editor .rv-health-pop'),old=st==='Draft'?f.find(x=>x!==chart&&x.status==='published'):null,ref=old||chart;
+    if(pop&&!pop.dataset.rvFit){const rows=db.frames.filter(fm=>sizeChartAssignments[fm.id]===ref.id).map(frame=>({frame,...sizeChartCompatibility(chart,frame)})).filter(x=>x.missing.length||x.extra.length)
+      .sort((a,b)=>(b.extra.length?1:0)-(a.extra.length?1:0)||a.frame.name.localeCompare(b.frame.name));
+      const sz=a=>a.map(esc).join(' / ');
+      pop.innerHTML=rows.map(x=>`<button type="button" class="rv-fit" data-rv-open-frame="${esc(x.frame.id)}"><span class="notif-dot ${x.extra.length?'critical':'warning'}"></span><span><strong>${esc(x.frame.name)}</strong><span class="rv-fit-why">${[x.extra.length?L(`Recommends ${sz(x.extra)}, not on this frame`,`會推薦 ${sz(x.extra)}，但這台車沒有`,`会推荐 ${sz(x.extra)}，但这台车没有`):'',x.missing.length?L(`${sz(x.missing)} ${x.missing.length===1?'is':'are'} never recommended`,`${sz(x.missing)} 永遠不會被推薦`,`${sz(x.missing)} 永远不会被推荐`):''].filter(Boolean).join(' · ')}</span></span></button>`).join('');
+      pop.dataset.rvFit='1'}}
   /* a Draft with nothing to replace is not used yet: no "Compatible" pill */
   if(st==='Draft'&&!f.some(x=>x!==chart&&x.status==='published')){c.querySelector('.size-chart-editor .rv-health')?.remove();const sum=c.querySelector('.size-chart-editor .rv-summary')||c.querySelector('.size-chart-editor>.card-head .sub');if(sum)sum.textContent=draftNote('',0)+' · '+chart.rows.length+' '+L('sizes','個尺寸','个尺寸')}
   /* a Published or Suspended version no frame uses has nothing to be compatible with: no green pill */
@@ -102,7 +124,7 @@ sizeRecommendationChartsPage=function(){
   /* Rules 7: read-only versions have no actions column (it only showed "—") */
   if(st!=='Draft')c.querySelectorAll('.size-chart-editor .range-table tr').forEach(tr=>{const last=tr.lastElementChild;if(last&&(last.tagName==='TH'?!last.textContent.trim():/^—?$/.test(last.textContent.trim())))last.remove()});
   const body=c.querySelector('.size-chart-body');
-  if(body){const g=gapNote(chart);if(g)body.querySelector('.table-wrap')?.insertAdjacentHTML('afterend',g)}
+  if(body){const g=gapNote(chart)+overlapNote(chart);if(g)body.querySelector('.table-wrap')?.insertAdjacentHTML('afterend',g)}
   if(body){body.querySelector(':scope>.ct-lock')?.remove();if(st!=='Draft')body.insertAdjacentHTML('afterbegin',`<div class="ct-lock">${icon('info',16)}<span>${st==='Published'?L('This version is live for users and read-only.','這個版本正在前台使用，無法編輯。','这个版本正在前台使用，无法编辑。'):L('This version is suspended and read-only.','這個版本已暫停使用，無法編輯。','这个版本已暂停使用，无法编辑。')} ${draft?L('Edit the draft to make changes.','請到草稿修改。','请到草稿修改。'):L('Duplicate it to make changes.','請複製成草稿後修改。','请复制成草稿后修改。')}</span></div>`)}
   return t.innerHTML};
 
@@ -112,7 +134,7 @@ function chartPublish(){const chart=selectedSizeChart();if(!chart.rows.length){t
   const f=familyOf(chart),old=f.find(x=>x!==chart&&x.status==='published'),next=chartNextVer(f),users=old?Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===old.id):[],n=users.length,nm=esc(chart.name);
   const note=old?L(`The draft will be published as ${next} and replace ${old.version}. ${old.version} will be suspended${n?` and the ${n} frame${n>1?'s':''} using it will switch to ${next}`:''}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old.version}。${old.version} 會暫停使用${n?`，使用中的 ${n} 台車架會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`,`草稿会发布为 ${next} 并取代 ${old.version}。${old.version} 会暂停使用${n?`，使用中的 ${n} 台车架会改用 ${next}`:''}。发布后 ${next} 就无法再编辑。`)
     :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
-  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${gapNote(chart)}`,()=>{
+  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${chartChanges(old,chart)}${gapNote(chart)}${overlapNote(chart)}`,()=>{
     if(old){old.status='suspended';for(const k of users)sizeChartAssignments[k]=chart.id;if(n)saveSizeChartAssignments()}
     chart.version=next;chart.status='published';saveSizeCharts();followPublished();publishedToast(chart.name,next)});publishBtn(next)}
 function chartDelete(){const chart=selectedSizeChart();if(chart.status!=='draft')return;
@@ -223,5 +245,23 @@ contractPage=function(){const html=rvApiPageBase(),api=currentApi();if(!api)retu
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ct-edit]');if(!b)return;e.preventDefault();const api=currentApi();if(!api)return;if(typeof ctEditable==='function'&&!ctEditable(ctVer(api)))return;
   studioDialog(L('Edit API','編輯 API','编辑 API'),field('name',L('API name','API 名稱','API 名称'),api.name,{required:true,wide:true}),d=>{const name=d.name.trim();if(!name)throw Error(L('Enter an API name.','請輸入 API 名稱。','请输入 API 名称。'));api.name=name;saveContract()})});
 
+/* (2026-12-18, review Ease of use 10) Edit size range / Add size: each number is checked against a sensible range when it is left
+   (height 100 to 230 cm, inseam 50 to 110 cm), like Bike Geometry. Outside it the field turns red and the size can't be saved.
+   Ranges still to be confirmed by DCF. */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rv-open-frame]');if(b&&window.DcfOpenFrame)window.DcfOpenFrame(b.dataset.rvOpenFrame)});
+(function(){const base=sizeChartRangeDialog,LIM={heightMin:[100,230],heightMax:[100,230],inseamMin:[50,110],inseamMax:[50,110]};
+  sizeChartRangeDialog=function(){const v=base.apply(this,arguments),f=document.getElementById('studio-dialog-form');if(!f)return v;
+    const check=el=>{const lim=LIM[el.name];if(!lim)return true;const t=String(el.value).trim(),n=Number(t),bad=t!==''&&(!(n>=lim[0])||!(n<=lim[1])),fld=el.closest('.field');
+      el.classList.toggle('invalid',bad);bad?el.setAttribute('aria-invalid','true'):el.removeAttribute('aria-invalid');
+      let m=fld&&fld.querySelector(':scope>.wf-field-error');if(!bad){m&&m.remove();return true}
+      if(!m){m=document.createElement('small');m.className='wf-field-error';m.setAttribute('role','alert');fld.append(m)}m.textContent=L(`Enter a value from ${lim[0]} to ${lim[1]} cm.`,`請輸入 ${lim[0]} 到 ${lim[1]} cm。`,`请输入 ${lim[0]} 到 ${lim[1]} cm。`);return false};
+    f.addEventListener('change',e=>check(e.target));f.addEventListener('input',e=>{if(e.target.classList.contains('invalid'))check(e.target)});
+    f.addEventListener('submit',e=>{let first=null;f.querySelectorAll('input[name]').forEach(el=>{if(!check(el)&&!first)first=el});if(first){e.preventDefault();e.stopImmediatePropagation();first.focus()}},true);
+    /* (2026-12-18, review Ease of use 9) a saved size range gets a toast, like Duplicate and the other saves */
+    const editing=Number.isInteger(arguments[0]);
+    f.addEventListener('submit',()=>{const size=String(f.elements.size?.value||'').trim().toUpperCase();setTimeout(()=>{if(!f.isConnected&&size&&typeof toast==='function')toast(editing?L(`${size} updated`,`已更新 ${size}`,`已更新 ${size}`):L(`${size} added`,`已新增 ${size}`,`已新增 ${size}`))},0)});
+    return v}})();
+
 })();
+
 

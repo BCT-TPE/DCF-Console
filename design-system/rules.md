@@ -52,6 +52,7 @@
 ## App 顯示（Frame、Pedal、Saddle 清單）
 
 - 勾選框放在每列最左邊，排成一直欄。勾了立刻生效，跳 Toast，不跑骨架。
+- 例外：車架還缺 Geometry、尺寸表或演算法時，勾 App 顯示先跳確認「Show <name> in the App?」，寫出缺什麼，按鈕是 `Cancel` 和 `Show in App`（2026-12-18，好用度 5）。
 - 群組列的勾選框改底下全部，不跳確認。
 - 表頭全選先跳確認框，只改目前清單上看得到的列。按鈕是 `Cancel` 加 `Show all`／`Hide all`。
 
@@ -61,6 +62,7 @@
 - 清單變窄（約 760px 以下，例如 1280 寬開著面板）時欄位都保留：勾選框、縮圖、名稱固定在左邊，Size chart 和 Algorithm 在右邊左右捲動，做法和兩個指派頁一樣。篩選列維持一行，搜尋框先縮短，有篩選時只留「Clear」。手機寬度才收掉縮圖。
 - 面板高度不夠 400px 時才捲動頁面。
 - 從詳細進編輯：返回、Cancel、Esc、Save 都回到詳細；X 整個關掉。
+- 車架面板在圖片和基本資料下面是「Ready for the App」清單：Geometry、Size chart、Algorithm、App visibility 各寫狀態，沒完成的那列點了就到要改的地方（Edit frame 的第一個空格、清單上的下拉、勾選框）。四項都完成才顯示綠勾（2026-12-18，好用度 4）。
 - Add／Edit 面板（Frames、Pedals、Saddles、Categories）有改動時，關面板（X、Cancel、返回箭頭、點背景、Esc）、換車架、換分頁、換頁都先跳「Save changes to <name>?」（新增時是「Save this new frame?」），內文「Your changes will be lost if you leave without saving.」，按鈕 Leave 和藍色 Save，右上角 X 是留下來繼續改。Save 存好再繼續剛剛的動作，必填沒填就留在表單、欄位標紅；Leave 不存直接繼續。沒改動就直接關。重新整理只能用瀏覽器原生提醒。
 
 - 預覽面板（Frames、Pedals、Saddles、Categories）的標題列右邊是 `Edit`、`⋯`、X，沒有分隔線。全站的 `⋯` 都跟 X 一樣：36px、沒有框、灰色圖示、滑過淺灰底（2026-12-16，Candace 1）。紅字 Delete 收在 `⋯` 裡，不直接放在畫面上。Esc 先關選單，再關面板。
@@ -144,6 +146,23 @@
 - **API Response Schema**：最後一欄寫 `Built-in`（API 帶入，唯讀，附 (i) 說明）或 `Custom`（手動新增，可編輯的版本後面有 Edit）。
 - **資料只在一個地方改**：同一筆資料不要有兩個編輯入口。車架的指派只在 Bike Catalog 的 Frames 清單。
 
+## 2026-12-18 review 後加入
+
+- **品牌和系列**：Add／Edit frame 從現有的清單選，選了自動帶 ID。清單最後是 `New brand`／`New series`，選了才出現名稱欄位，ID 由名稱產生。打的名稱跟現有的一樣（不分大小寫）就改選現有的，不會多一組（好用度 1）。
+- **Hidden 車架的問題**：還沒在 App 顯示的車架，它的重大問題算成警告，不算進全站的紅色提示和導覽的紅色數字；打開 App 顯示後變回重大問題（好用度 3）。
+- **Workspace 第 3 步算不出來**：直接寫缺什麼（沒有演算法、某個尺寸沒有 Geometry），每一項一個 `.go-link` 連到 Bike Catalog 的那台車，跟第 2 步「This frame has no size chart」同一種樣子（好用度 7）。
+- **尺寸表的數字**：Edit size range／Add size 離開欄位就檢查，身高 100 到 230 cm、Inseam 50 到 110 cm，超出變紅、不能存（範圍待 DCF 確認）。兩個尺寸重疊超過 5 cm，表格下方和 Publish 視窗出現黃色提醒。Publish 視窗列出和上一個 Published 版本不同的數字（好用度 10）。
+- **Catalog Sync 的問題**：每一列都能點。官網有、清單沒有 → 打開 Add frame 並帶好名稱和年份；官網多了尺寸 → Edit frame 並標出那個尺寸；圖片換了 → Edit frame 並停在圖片（好用度 12）。
+- **Email 通知還沒設定**：一進來從鈴鐺下方跳出小框「Email notifications are off」，按鈕 `Set up email` 和 `Don't remind me`，× 只關這一次。鈴鐺選單最上面一直有這一列。存好 email 以後兩個都不再出現。Audit Center 的連結叫「Scan & email settings」（Candace 1）。
+- **新增車架後的下一步**：toast 照缺的順序帶下一步：先 `Add geometry`（打開 Edit frame 停在第一格），有 Geometry 才是 `Assign a size chart`。面板沒有 Geometry 時寫「No geometry yet.」加 `Add geometry →` 連結。
+- **一次改很多台的 App 顯示**：年份、品牌、車種那層的勾選框先問「Show 7 frames in the App?」／「Hide 7 frames from the App?」，說幾台還缺資料；做完的 toast 有 `Undo`，回到每台原本的狀態。
+- **尺寸不符的清單**：紅點 = App 會推薦這台車沒有的尺寸，黃點 = 這台車有的尺寸永遠不會被推薦；紅的排前面。車名點了到 Bike Catalog 打開那一台。全部對上時標籤是綠色，不列清單。
+- **做完了就有 toast**：Edit size range 存好寫「S updated.」，Add size 寫「S added.」。
+- **能直接打開某一筆的網址**：`#frames/FR-002`、`#pedals/PD-001`、`#saddles/SD-001` 打開那一台；`#audit/AUD-011` 跟點那一列一樣。問題已經修好時留在 Audit Center，toast 寫「… was already fixed on 日期.」。
+- **鈴鐺列出修好的問題**：「Resolved since your last visit」列上次關掉鈴鐺之後修好的問題，最多 5 筆，每筆寫名稱、類別、多久前，點了打開那一台。關掉鈴鐺就不再列。誰修的要等有修改紀錄。
+- **坐墊、踏板的問題**：Audit 點了直接打開那一個的面板。
+- **Body Dimension 的表頭**：第一行是 Excel 的代碼，第二行灰色小字是 Workspace 用的名稱（例如 Thigh_L. / Femur length）。欄寬照名稱撐開、不切字，放不下表格左右捲。名稱要跟 DCF 確認。
+
 ## 交付前的檢查
 
 - 跑 `audit-states.cjs`：16 個狀態 × 5 個寬度（1440、1201、1200、771、380）。
@@ -164,7 +183,7 @@
 - View difference
 - Mark as resolved／已處理
 - 每列的「N 個問題」
-- Edit settings／編輯設定（改叫 Settings／設定）
+- Edit settings／編輯設定（改叫 Scan & email settings／掃描與 Email 設定，2026-12-18）
 - 「No new issues」
 - 標籤裡的「(comma separated)」
 - Frame List 的統計卡片（Total frames、Available size combinations）

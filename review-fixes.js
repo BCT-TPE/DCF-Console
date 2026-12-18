@@ -53,7 +53,22 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-assign-c
 /* ---------- Fitting Workspace ---------- */
 const runAll=()=>document.querySelector('[data-wf-run-all]');
 const calcLink=()=>`<button type="button" class="btn link rf-link rf-calc-link">${L('Calculate','計算','计算')}</button>`;
-function polishWorkspace(){const main=document.querySelector('.wf-shared');if(!main)return;
+/* (2026-12-18, review Ease of use 7) step 3 failed: say why — no algorithm assigned, no geometry for the chosen size — and link to
+   the frame in Bike Catalog, instead of "not calculated yet" */
+function stepThreeReason(){const sec=document.getElementById('wf-step-3'),box=sec&&sec.querySelector('#workspace-results .empty');if(!box)return;
+  const f=sec.classList.contains('is-error')&&typeof db!=='undefined'&&db.frames.find(x=>x.id===(W.snapshot?.frame?.id||W.input.frameId));
+  const size=document.getElementById('workspace-size')?.value||'',g=f&&(f.bikeGeometry||[]).find(x=>x.size===size),noGeo=f&&size&&!(g&&g.fields.some(v=>String(v.value).trim()!==''));
+  const noAlgo=f&&!!sec.querySelector('#workspace-algorithms .algorithm-missing');
+  const why=[noAlgo&&['algo',L('Assign an algorithm','指派 Algorithm','指派 Algorithm')],noGeo&&['geo',L('Add geometry','填寫 Geometry','填写 Geometry')]].filter(Boolean);
+  const key=why.length?f.id+size+why.map(w=>w[0]).join():'';if((box.dataset.rfWhy||'')===key)return;
+  if(!box.dataset.rfOrig)box.dataset.rfOrig=box.innerHTML;box.dataset.rfWhy=key;
+  if(!why.length){box.innerHTML=box.dataset.rfOrig;return}
+  /* same look as step 2's "This frame has no size chart · Assign a size chart →" */
+  const h=noAlgo&&noGeo?L(`This frame has no algorithm and no geometry for size ${size}`,`這台車架沒有 Algorithm，${size} 尺寸也沒有 Geometry`,`这台车架没有 Algorithm，${size} 尺寸也没有 Geometry`)
+    :noAlgo?L('This frame has no algorithm','這台車架沒有 Algorithm','这台车架没有 Algorithm'):L(`This frame has no geometry for size ${size}`,`這台車架的 ${size} 尺寸沒有 Geometry`,`这台车架的 ${size} 尺寸没有 Geometry`);
+  box.innerHTML=`<div class="empty-icon">${icon('bike',20)}</div><h3>${esc(h)}</h3><p class="rf-need-links">${why.map(([k,a])=>`<button type="button" class="go-link" data-frame-need="${k}" data-frame-id="${esc(f.id)}">${esc(a)}${icon('arrow',16)}</button>`).join('')}</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-frame-need]');if(b){e.preventDefault();window.DcfFrameNeed?.(b.dataset.frameId,b.dataset.frameNeed)}});
+function polishWorkspace(){stepThreeReason();const main=document.querySelector('.wf-shared');if(!main)return;
   /* Candace 14: no "01 /" numbering (the steps below are numbered 1, 2, 3) */
   main.querySelectorAll('h3').forEach(h=>{if(/^\s*\d+\s*\/\s*/.test(h.textContent))h.textContent=h.textContent.replace(/^\s*\d+\s*\/\s*/,'')});
   /* Candace 14: Calculate sits at the bottom right with a hint on the left */

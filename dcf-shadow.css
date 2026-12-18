@@ -214,9 +214,25 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 #edit-form .eq-geo-table input.eq-warn,#edit-form .eq-geo-table input.eq-warn:focus{border-color:var(--warn);background-color:var(--surface);box-shadow:0 0 0 3px rgba(183,121,31,.16)}
 
 /* frame panel: the same warning as tags under the sizes */
-.frame-panel .eq-miss{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.card:has(#geometry-form)>.card-head .pill.eq-geo-miss{display:inline-flex!important;margin-left:6px;background:var(--warn-bg);color:var(--warn-text)}
-.frame-panel .eq-miss .pill{background:var(--warn-bg);color:var(--warn-text)}
+/* (2026-12-18, review Ease of use 4) frame panel: what the frame still needs before the App can use it */
+.frame-panel #frame-panel-body>.eq-ready{margin:20px 0 0!important;padding-top:0!important;border:1px solid var(--line)!important;border-radius:var(--radius-md)}
+.eq-ready-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line);font-size:var(--text-md)}
+.eq-ready-head strong{font-weight:600;color:var(--ink)}
+.eq-ready-head .pill{height:24px;background:var(--warn-bg);color:var(--warn-text)}
+.eq-ready-ok{display:grid;place-items:center;width:24px;height:24px;border-radius:var(--radius-pill);background:var(--ok-bg);color:var(--ok-text)}
+.eq-ready ul{margin:0;padding:4px 0;list-style:none}
+.eq-ready-row{display:grid;grid-template-columns:16px auto 1fr 16px;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 12px 0 16px;border:0;background:none;font:inherit;font-size:var(--text-md);color:var(--ink);text-align:left}
+button.eq-ready-row{cursor:pointer}
+button.eq-ready-row:hover{background:var(--surface-soft)}
+button.eq-ready-row:focus-visible{outline:none;box-shadow:inset var(--shadow-focus)}
+.eq-ready-mark{display:grid;place-items:center;width:16px;height:16px;color:var(--ok-text)}
+.todo .eq-ready-mark::before{content:"";width:8px;height:8px;border-radius:var(--radius-pill);background:var(--warn-text)}
+.eq-ready-state{justify-self:end;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo .eq-ready-state{color:var(--warn-text);font-weight:500}
+.eq-ready-row svg:last-child{color:var(--ink-muted)}
+.card:has(#geometry-form)>.card-head .pill.eq-geo-miss{display:inline-flex!important;margin-left:auto;background:var(--warn-bg);color:var(--warn-text)}
+.card:has(#geometry-form)>.card-head>div:has(.eq-geo-miss){flex:1}
+.frame-panel .frame-summary .frame-image{border:none}
 #records select.eq-unset option,#records select.eq-unset optgroup{color:var(--ink)}
 
 /* Assignment pages — layout fixes
@@ -657,3 +673,5 @@ input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid
   .audit-table .c-sev{width:130px}
   .audit-table .c-time{width:150px}
 }
+/* (2026-12-18, review Ease of use 12) Catalog Sync: the size or picture the website changed is marked in the form */
+.size-opt.eq-audit-spot,#image-tile.eq-audit-spot{border-radius:var(--radius-md);box-shadow:0 0 0 2px var(--warn-text)}

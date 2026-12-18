@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='226';
+  const VERSION='240';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -234,6 +234,8 @@ toast=function(t){
   t+=done;
   if(eqHook&&eqHook.saved&&page==='frames'&&t===localized('Changes saved','已儲存變更')+done&&eqHook.saved(t))return;
   eqToast(t)};
+/* (2026-12-18, review Candace 1) a first visit has no email set up, so the reminder in the bell can be seen */
+if(!localStorage.getItem('fitting-audit-settings-v1'))auditSettings.emails='';
 auditStart();
 (function(){var r=render;render=function(){var v=r.apply(this,arguments);if(eqHook&&eqHook.alerts)eqHook.alerts();return v}})();
 return {
@@ -241,11 +243,18 @@ return {
   auditOnly(s){auditSevs={critical:false,warning:false,info:false};auditSevs[s]=true;auditCats={'Geometry':true,'Catalog Sync':true}},
   toastLink(t,l,go){eqToast(t,l,go)},
   ask(t,n,l,ok){eqAsk(t,n,l,ok)},
+  setVis(m){Object.keys(m).forEach(function(id){var f=db.frames.find(function(x){return x.id===id});if(f)f.appVisibility=m[id]});save();quietRefresh()},
   go(p){navigate(p)},
   show(p){if(p!==page||detailId)navigate(p);else render()},
   openFrame(id){if(typeof openFrame==='function')openFrame(id)},
   /* Audit issue -> the frame it is about, and for geometry the size and the field named in its message (reachMm) */
-  issue(id){const x=auditIssues.find(y=>y.id===id);if(!x)return null;const o=auditObject(x);if(!o.frame)return null;const m=x.category==='Geometry'&&o.size&&x.message.match(/\\b[a-z]+(?:[A-Z][a-z]+)+\\b/);
+  issue(id){const x=auditIssues.find(y=>y.id===id);if(!x)return null;const o=auditObject(x);
+    /* (2026-12-18, review Ease of use 12) Catalog Sync: on the website but not in Frame List = Add frame with its name and year;
+       a size the website has = Edit frame at Available sizes; a new picture = Edit frame at Image */
+    if(x.category==='Catalog Sync'&&!o.frame&&!o.kind){const p=x.object.split(' · ');return {add:{name:p[0],year:/^\\d{4}$/.test(p[1]||'')?p[1]:''}}}
+    /* (2026-12-18, review Ease of use 13) a pedal or saddle issue opens that pedal or saddle */
+    if(!o.frame)return (o.kind==='pedals'||o.kind==='saddles')&&o.acc?{item:{kind:o.kind,id:o.acc.id}}:null;
+    if(x.category==='Catalog Sync'){const z=x.message.match(/官網有 (\\S+) 尺寸/);return {frame:o.frame.id,size:'',field:'',edit:true,addSize:z?z[1]:'',image:/圖片/.test(x.message)}}const m=x.category==='Geometry'&&o.size&&x.message.match(/\\b[a-z]+(?:[A-Z][a-z]+)+\\b/);
     /* several values missing in this size: the first empty one */
     if(x.missing){const v=geoMissing(o.frame).find(v=>v.size===o.size);return {frame:o.frame.id,size:o.size,field:v?v.name:'',critical:true}}
     return {frame:o.frame.id,size:o.size,field:m?m[0].replace(/Mm$|Deg$/,''):'',critical:x.severity==='critical'}},
@@ -275,6 +284,10 @@ return {
     try{const c=JSON.parse(localStorage.getItem('size-recommendation-charts-v2'));if(Array.isArray(c)&&c.length)sizeCharts.splice(0,sizeCharts.length,...c)}catch(e){}},
   setHook(h){eqHook=h},
   rerender(){render()},
+  emailOn(){return !!String(auditSettings.emails||'').trim()},
+  auditSettings(){editAuditSettings()},
+  issueState(id){var x=auditIssues.find(function(y){return y.id===id});if(!x)return null;return {open:x.status==='open',name:x.object,when:x.closedAt?fmtDateTime(x.closedAt):''}},
+  resolved(ts){return auditIssues.filter(function(x){return x.status==='closed'&&x.closedAt&&Date.parse(x.closedAt)>ts}).sort(function(a,b){return Date.parse(b.closedAt)-Date.parse(a.closedAt)}).map(function(x){var o=auditObject(x),r=o.frame||o.acc;return {id:x.id,name:x.object,cat:x.category,at:x.closedAt,href:r?'#'+o.kind+'/'+encodeURIComponent(r.id):''}})},
   audit(){const open=auditIssues.filter(x=>x.status==='open');return {critical:open.filter(x=>x.severity==='critical').length,warning:open.filter(x=>x.severity==='warning').length,lastScan:fmtDateTime(auditSettings.lastScan)}}
 };`;
       // eslint-disable-next-line no-new-func
@@ -291,9 +304,15 @@ return {
     if(!on){wasOnDcf=false;return}
     load().then(a=>{if(!isDcf(routeOf()))return;if(!wasOnDcf){a.reloadShared();wasOnDcf=true}a.setLang(lang(localStorage.getItem('fitting-ui-language')||'en'));
       const sub=location.hash.slice(1);
-      if(sub.startsWith('frames/')){if(a.page()!=='frames')a.show('frames');a.openFrame(decodeURIComponent(sub.slice(7)))}
+      /* after every hashchange listener: the DCF code's own one closes an open panel on any hash change */
+      if(sub.startsWith('frames/')){if(a.page()!=='frames')a.show('frames');const id=decodeURIComponent(sub.slice(7));a.openFrame(id);setTimeout(()=>{if(routeOf()==='frames'&&!root.querySelector('#overlay .drawer'))a.openFrame(id)})}
+      /* (2026-12-18, review Ease of use 11) links that open one pedal or saddle (#saddles/SD-001), or one Audit issue (#audit/AUD-011):
+         an issue that is fixed by now says so, with when, instead of a link that seems broken */
+      else if(/^(pedals|saddles)\/./.test(sub)){const k=r,id=decodeURIComponent(sub.slice(k.length+1));if(a.page()!==k)a.show(k);setTimeout(()=>{root.querySelector(`#records [data-row="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center'});a.openItem(id)},60)}
+      else if(/^audit\/./.test(sub)){const id=decodeURIComponent(sub.slice(6)),st=a.issueState(id);history.replaceState(null,'','#audit');if(a.page()!=='audit')a.show('audit');
+        setTimeout(()=>{if(st&&st.open){const row=root.querySelector(`tr[data-audit-row="${CSS.escape(id)}"] td`);if(row)row.click()}else if(st)a.toastLink(eqText(`${st.name} was already fixed on ${st.when}.`,`${st.name} 已在 ${st.when} 修好。`))},120)}
       else if(r==='frames'&&iss){if(iss.open)return;iss.open=true;/* after every hashchange listener has run: the DCF code's own one redraws the page and would close the form */
-        setTimeout(()=>{if(!iss||routeOf()!=='frames')return;if(a.page()!=='frames')a.show('frames');iss.field?a.editFrame(iss.frame):a.openFrame(iss.frame);issGo()})}
+        setTimeout(()=>{if(!iss||routeOf()!=='frames')return;if(a.page()!=='frames')a.show('frames');iss.field||iss.edit?a.editFrame(iss.frame):a.openFrame(iss.frame);issGo()})}
       else a.show(r)})
   }
   const baseRender=render;
@@ -332,8 +351,34 @@ return {
     let bell=actions.querySelector('.notif-menu');if(!bell){bell=document.createElement('details');bell.className='notif-menu header-menu';actions.insertBefore(bell,prof)}
     const a=api?api.audit():null,crit=a?a.critical:0,warn=a?a.warning:0,n=crit||warn;
     const label=n?T(`Notifications: ${crit} critical, ${warn} warnings`,`通知：${crit} 個重大問題、${warn} 個警告`,`通知：${crit} 个重大问题、${warn} 个警告`):T('Notifications','通知','通知');
-    const open=bell.open;bell.innerHTML=`<summary class="notif-btn" aria-label="${label}">${bellSvg}${n?`<span class="notif-badge ${crit?'critical':'warning'}">${n>99?'99+':n}</span>`:''}</summary><div class="header-popover notif-popover"><div class="header-popover-label">Audit Center</div>${a?`<div class="notif-row"><span class="notif-dot critical"></span><strong>${T(`${crit} critical`,`${crit} 個重大問題`,`${crit} 个重大问题`)}</strong></div><div class="notif-row"><span class="notif-dot warning"></span><span>${T(`${warn} warnings`,`${warn} 個警告`,`${warn} 个警告`)}</span></div><p class="notif-meta">${T('Latest full scan','最近完整掃描','最近完整扫描')}: ${esc(a.lastScan)}</p>`:`<p class="notif-meta">${T('Loading…','載入中…','加载中…')}</p>`}<button type="button" class="btn small notif-go">${T('View Audit Center','查看 Audit Center','查看 Audit Center')} →</button></div>`;bell.open=open;
-    bell.querySelector('.notif-go').onclick=()=>{bell.open=false;document.querySelector('[data-module-target="audit"]')?.click()}}
+    /* (2026-12-18, review Candace 1) no email set up yet: the first row of the bell menu says so until it is */
+    const off=emailOff(),emailRow=off?`<div class="notif-email"><strong>${T('Email notifications are off','Email 通知未開啟','Email 通知未开启')}</strong><button type="button" class="btn small" data-email-setup>${T('Set up email','設定 Email','设置 Email')}</button></div>`:'';
+    /* (2026-12-18, review Ease of use 11) what was fixed since the bell was last opened, so nobody fixes it twice. Seen once, gone */
+    const seen=Number(localStorage.getItem(BELL_SEEN)||0)||(localStorage.setItem(BELL_SEEN,String(Date.now())),Date.now()),fixed=api&&api.resolved?api.resolved(seen).slice(0,5):[];
+    const fixedHtml=fixed.length?`<div class="header-popover-label">${T('Resolved since your last visit','上次來之後修好的','上次来之后修好的')}</div>${fixed.map(x=>`<button type="button" class="notif-row notif-fixed" data-fixed-href="${esc(x.href)}"><span class="notif-fixed-mark">${icon('check',16)}</span><span><strong>${esc(x.name)}</strong><small>${esc(x.cat)} · ${ago(x.at)}</small></span></button>`).join('')}`:'';
+    const open=bell.open;bell.innerHTML=`<summary class="notif-btn" aria-label="${label}">${bellSvg}${n?`<span class="notif-badge ${crit?'critical':'warning'}">${n>99?'99+':n}</span>`:''}</summary><div class="header-popover notif-popover">${emailRow}<div class="header-popover-label">Audit Center</div>${a?`<div class="notif-row"><span class="notif-dot critical"></span><strong>${T(`${crit} critical`,`${crit} 個重大問題`,`${crit} 个重大问题`)}</strong></div><div class="notif-row"><span class="notif-dot warning"></span><span>${T(`${warn} warnings`,`${warn} 個警告`,`${warn} 个警告`)}</span></div><p class="notif-meta">${T('Latest full scan','最近完整掃描','最近完整扫描')}: ${esc(a.lastScan)}</p>`:`<p class="notif-meta">${T('Loading…','載入中…','加载中…')}</p>`}${fixedHtml}<button type="button" class="btn small notif-go">${T('View Audit Center','查看 Audit Center','查看 Audit Center')} →</button></div>`;bell.open=open;
+    bell.querySelectorAll('[data-fixed-href]').forEach(b=>b.onclick=()=>{bell.open=false;if(b.dataset.fixedHref)location.hash=b.dataset.fixedHref});
+    bell.querySelector('.notif-go').onclick=()=>{bell.open=false;document.querySelector('[data-module-target="audit"]')?.click()};
+    bell.querySelector('[data-email-setup]')?.addEventListener('click',()=>{bell.open=false;emailSetup()});
+    bell.ontoggle=()=>{if(!bell.open&&fixed.length){localStorage.setItem(BELL_SEEN,String(Date.now()));headerMenus()}emailNudge(actions,bell)};emailNudge(actions,bell)}
+  /* (2026-12-18, review Candace 1) on arrival, a small box under the bell. × closes it for this visit, "Don't remind me" for good;
+     the row in the bell menu stays either way. Both go once an email address is saved. */
+  const BELL_SEEN='fitting-bell-seen';
+  const ago=t=>{const m=Math.round((Date.now()-Date.parse(t))/60000);return m<1?T('just now','剛剛','刚刚'):m<60?T(`${m} min ago`,`${m} 分鐘前`,`${m} 分钟前`):m<1440?T(`${Math.round(m/60)} h ago`,`${Math.round(m/60)} 小時前`,`${Math.round(m/60)} 小时前`):T(`${Math.round(m/1440)} d ago`,`${Math.round(m/1440)} 天前`,`${Math.round(m/1440)} 天前`)};
+  const NUDGE_OFF='fitting-email-nudge-off',NUDGE_CLOSED='fitting-email-nudge-closed';
+  const emailOff=()=>!!(api&&api.emailOn&&!api.emailOn());
+  const emailSetup=()=>{document.querySelector('.email-nudge')?.remove();load().then(a=>{if(routeOf()!=='audit')document.querySelector('[data-module-target="audit"]')?.click();
+    let n=0;const go=()=>{if((host.hidden||!root.querySelector('#audit-settings-inline'))&&n++<60)return setTimeout(go,50);a.auditSettings()};setTimeout(go,50)})};
+  function emailNudge(actions,bell){let box=document.querySelector('.email-nudge');
+    const on=emailOff()&&!bell.open&&!localStorage.getItem(NUDGE_OFF)&&!sessionStorage.getItem(NUDGE_CLOSED)&&!document.querySelector('.modal-backdrop');
+    if(!on){box&&box.remove();return}
+    if(!box){box=document.createElement('div');box.className='header-popover email-nudge';box.setAttribute('role','dialog');box.setAttribute('aria-label',T('Email notifications are off','Email 通知未開啟','Email 通知未开启'));
+      box.innerHTML=`<div class="email-nudge-head"><strong>${T('Email notifications are off','Email 通知未開啟','Email 通知未开启')}</strong><button type="button" class="icon-btn" data-nudge-close aria-label="${T('Close','關閉','关闭')}">${icon('close',16)}</button></div><div class="email-nudge-actions"><button type="button" class="btn small primary" data-email-setup>${T('Set up email','設定 Email','设置 Email')}</button><button type="button" class="btn small" data-nudge-off>${T("Don't remind me",'不要再提醒','不要再提醒')}</button></div>`;
+      box.querySelector('[data-nudge-close]').onclick=()=>{sessionStorage.setItem(NUDGE_CLOSED,'1');box.remove()};
+      box.querySelector('[data-nudge-off]').onclick=()=>{localStorage.setItem(NUDGE_OFF,'1');box.remove()};
+      box.querySelector('[data-email-setup]').onclick=emailSetup}
+    if(box.parentNode!==actions)actions.append(box);
+    box.style.right=Math.max(0,actions.getBoundingClientRect().right-bell.getBoundingClientRect().right)+'px'}
   /* (2026-12-16 meeting 8) critical issues show on every page: a red notice above the page title (not on Audit Center itself)
      and a red count on the Audit Center tab. Only for critical; none = neither shows. */
   function critAlert(){const frame=document.querySelector('#app .app-frame'),head=frame&&frame.querySelector('.global-header');if(!head)return;
@@ -347,6 +392,7 @@ return {
     const html=`<div class="notice wf-alert">${icon('info',18)}<p><strong>${T(`${n} critical ${n===1?'issue':'issues'}`,`${n} 個重大問題`,`${n} 个重大问题`)}</strong> ${T('may affect fitting results.','可能影響 Fitting 結果。','可能影响 Fitting 结果。')} <button type="button" class="notice-link">${T('Review in Audit Center','到稽核中心查看','到审计中心查看')}</button></p></div>`;
     if(bar.dataset.k!==html){bar.dataset.k=html;bar.innerHTML=html}}
   const menuRender=render;render=function(){menuRender.apply(this,arguments);headerMenus();critAlert()};
+  root.addEventListener('submit',e=>{if(e.target.id==='audit-settings-form')setTimeout(headerMenus)});
   /* leaving Audit Center: rows shown as Resolved are no longer kept in the list */
   let wasAudit=routeOf()==='audit';addEventListener('hashchange',()=>{const on=routeOf()==='audit';if(wasAudit&&!on&&api)api.auditLeave();wasAudit=on;critAlert()});
   document.addEventListener('click',e=>{document.querySelectorAll('#app details.header-menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
@@ -435,7 +481,9 @@ return {
   const frameAdded=(id,done='')=>{const f=frameOf(id);if(!f)return;
     /* a new frame follows the size chart and algorithm already chosen for its year, brand, type or category */
     gaApply('chart',[f]);gaApply('algo',[f]);eqCols();
-    const t=eqText(`${f.name} added${done}.`,`已新增 ${f.name}${done}。`);eqChart(id)?api.toastLink(t):api.toastLink(t,eqText('Assign a size chart','指派尺寸表'),()=>toChart(id))};
+    const t=eqText(`${f.name} added${done}.`,`已新增 ${f.name}${done}。`);
+    /* (2026-12-18, review Ease of use 2) the next step follows what is missing: geometry first, then the size chart */
+    api.geoMissing&&api.geoMissing(id)?api.toastLink(t,eqText('Add geometry','新增 Geometry'),()=>needGo.geo(id)):eqChart(id)?api.toastLink(t):api.toastLink(t,eqText('Assign a size chart','指派尺寸表'),()=>toChart(id))};
   const chartToast=id=>{const f=frameOf(id),c=eqChart(id);if(!f)return;
     c?api.toastLink(eqText(`${c} assigned to ${f.name}.`,`已將 ${c} 指派給 ${f.name}。`),eqText('Test in Workspace','到 Workspace 測試'),()=>toWorkspace(id)):api.toastLink(eqText(`Size chart removed from ${f.name}.`,`已移除 ${f.name} 的尺寸表。`))};
   eqHookInit=()=>api.setHook({alerts:()=>{headerMenus();critAlert()},saved:t=>issSaved(t),added:frameAdded});if(api)eqHookInit();
@@ -494,12 +542,48 @@ return {
   root.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.eq-side .eq-col, .eq-side>.frame-thead .eq-th'),bar=c&&c.closest('#records').querySelector(':scope>.eq-hbar');if(!bar)return;
     const b=c.getBoundingClientRect(),w=bar.getBoundingClientRect();if(b.right>w.right-8)bar.scrollLeft+=b.right-w.right+24;else if(b.left<w.left+8)bar.scrollLeft-=w.left-b.left+24});
   new MutationObserver(eqCols).observe(root,{childList:true,subtree:true});
-  /* (2026-12-16) frame panel: yellow tags under the sizes say what is still not assigned; they follow the list when it changes */
-  const missTags=()=>{const p=root.querySelector('.frame-panel:not(.item-panel)'),info=p&&p.querySelector('.frame-summary>div:last-child'),id=p&&p.querySelector('.drawer-head .badge-label')?.textContent.trim();if(!info||!id||!gaFrames().some(f=>f.id===id))return;
-    const miss=[];if(!eqChart(id))miss.push(eqText('Size chart not assigned','尺寸表尚未指派'));if(!eqAlgos(id).length)miss.push(eqText('Algorithm not assigned','Algorithm 尚未指派'));
-    const key=miss.join('|');let box=info.querySelector(':scope>.eq-miss');if((box?box.dataset.k:'')===key)return;if(!miss.length){box.remove();return}
-    if(!box){box=document.createElement('div');box.className='eq-miss';info.append(box)}box.dataset.k=key;box.innerHTML=miss.map(t=>`<span class="pill amber">${eqEsc(t)}</span>`).join('')};
+  /* (2026-12-18, review Ease of use 4) frame panel: one list at the top says what the frame still needs before the App can use it —
+     Geometry, Size chart, Algorithm, App visibility — each with its state; a row that is not done goes to the place that fixes it.
+     The green check shows only when all four are done. (It replaces the two yellow tags under the sizes.) */
+  const frameNeeds=id=>{const f=frameOf(id);if(!f)return null;const g=api&&api.geoMissing?api.geoMissing(id):0,c=eqChart(id),a=eqAlgos(id)[0]||'';
+    return [{k:'geo',label:eqText('Geometry','Geometry'),done:!g,state:g?eqText(`${g} ${g===1?'value':'values'} missing`,`還缺 ${g} 格`):eqText('Done','完成')},
+      {k:'chart',label:eqText('Size chart','尺寸表'),done:!!c,state:c||eqText('Missing','未指派')},
+      {k:'algo',label:'Algorithm',done:!!a,state:a||eqText('Missing','未指派')},
+      {k:'vis',label:eqText('App visibility','App 顯示'),done:f.appVisibility==='visible',state:f.appVisibility==='visible'?eqText('Visible','顯示中'):eqText('Hidden','隱藏')}]};
+  const toCell=(id,cls)=>{const row=()=>root.querySelector(`#records .frame-tree-leaf[data-row="${CSS.escape(id)}"]`);if(!row())api.go('frames');
+    let n=0;const open=()=>{const r=row(),b=r&&r.querySelector(cls);if(!b){if(n++<40)setTimeout(open,50);return}
+      for(let d=r.closest('details');d;d=d.parentElement.closest('details'))d.open=true;r.scrollIntoView({block:'center'});setTimeout(()=>{const x=row()?.querySelector(cls);if(!x)return;x.tagName==='INPUT'?x.focus():x.click()},60)};open()};
+  const needGo={geo:id=>{/* the panel is open: its Edit button sits in the header by now */const e=root.querySelector('.frame-panel:not(.item-panel) .eq-head-acts>.btn');e?e.click():api.editFrame(id);let n=0;const go=()=>{const b=root.querySelector('.drawer-foot .eq-geo-left [data-gm]');if(!b){if(n++<40)setTimeout(go,50);return}b.click()};setTimeout(go,80)},
+    chart:id=>toChart(id),algo:id=>toCell(id,'.eq-algo .ui-select'),vis:id=>toCell(id,'input[type=checkbox]')};
+  const missTags=()=>{const p=root.querySelector('.frame-panel:not(.item-panel)'),body=p&&p.querySelector('#frame-panel-body'),id=p&&p.querySelector('.drawer-head .badge-label')?.textContent.trim();if(!body||!id||!gaFrames().some(f=>f.id===id))return;
+    p.querySelector('.frame-summary .eq-miss')?.remove();
+    const list=frameNeeds(id);if(!list)return;const left=list.filter(x=>!x.done).length,key=id+JSON.stringify(list);let box=body.querySelector(':scope>.eq-ready');const place=b=>{const sum=body.querySelector(':scope>.frame-summary');sum?(b.previousElementSibling!==sum&&sum.after(b)):(b.parentNode!==body&&body.prepend(b))};if(box&&box.dataset.k===key){place(box);return}
+    if(!box){box=document.createElement('section');box.className='eq-ready'}place(box);box.dataset.k=key;
+    const ok='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
+    box.innerHTML=`<div class="eq-ready-head"><strong>${eqText('Ready for the App','可以在 App 使用')}</strong>${left?`<span class="pill amber">${eqText(`${left} to do`,`還有 ${left} 項`)}</span>`:`<span class="eq-ready-ok" aria-label="${eqText('Done','完成')}">${ok}</span>`}</div><ul>${list.map(x=>`<li class="${x.done?'done':'todo'}">${x.done?`<span class="eq-ready-row"><span class="eq-ready-mark">${ok}</span><span>${eqEsc(x.label)}</span><span class="eq-ready-state">${eqEsc(x.state)}</span></span>`:`<button type="button" class="eq-ready-row" data-need="${x.k}"><span class="eq-ready-mark"></span><span>${eqEsc(x.label)}</span><span class="eq-ready-state">${eqEsc(x.state)}</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>`}</li>`).join('')}</ul>`;
+    box.querySelectorAll('[data-need]').forEach(b=>b.onclick=()=>needGo[b.dataset.need](id))};
+  /* (2026-12-18, review Ease of use 7) Workspace step 3 names what the frame lacks and links here: the same places as the panel's list */
+  window.DcfOpenFrame=id=>{location.hash='#frames/'+encodeURIComponent(id)};
+  window.DcfFrameNeed=(id,k)=>{if(routeOf()!=='frames')location.hash='#frames';load().then(a=>setTimeout(()=>{if(k==='geo'){a.openFrame(id);setTimeout(()=>needGo.geo(id),300)}else if(needGo[k])needGo[k](id)},300))};
   new MutationObserver(missTags).observe(root,{childList:true,subtree:true});
+  /* (2026-12-18, review Ease of use 5) showing a frame in the App while it still lacks geometry, a size chart or an algorithm asks first:
+     App users could pick it and get no result. Cancel leaves it Hidden. */
+  const needList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+eqText(' and ','和')+a[a.length-1];
+  root.addEventListener('change',e=>{const b=e.target;if(!b.matches||!b.matches('[data-toggle-visibility]')||!b.checked||routeOf()!=='frames'||b.dataset.eqAsked)return;
+    const id=b.dataset.toggleVisibility,f=frameOf(id),need=frameNeeds(id);if(!f||!need)return;
+    const miss=need.filter(x=>x.k!=='vis'&&!x.done).map(x=>({geo:eqText('geometry','Geometry'),chart:eqText('a size chart','尺寸表'),algo:eqText('an algorithm','Algorithm')})[x.k]);if(!miss.length)return;
+    e.stopImmediatePropagation();b.checked=false;
+    api.ask(eqText(`Show ${f.name} in the App?`,`要在 App 顯示 ${f.name} 嗎？`),eqText(`${f.name} is missing ${needList(miss)}. App users can choose it but won't get a result.`,`${f.name} 還缺${needList(miss)}。App 使用者可以選到這台車，但算不出結果。`),eqText('Show in App','在 App 顯示'),()=>{
+      const x=root.querySelector(`[data-toggle-visibility="${CSS.escape(id)}"]`);if(!x)return;x.checked=true;x.dataset.eqAsked='1';x.dispatchEvent(new Event('change',{bubbles:true}));delete x.dataset.eqAsked})},true);
+  /* (2026-12-18, review Ease of use 6) a year, brand or type checkbox changes many frames at once: say how many first, and offer Undo */
+  root.addEventListener('change',e=>{const b=e.target;if(!b.matches||!b.matches('[data-batch-ids]')||routeOf()!=='frames'||b.dataset.eqAsked)return;
+    const on=b.checked,next=on?'visible':'hidden',fs=b.dataset.batchIds.split(',').map(frameOf).filter(Boolean),ch=fs.filter(f=>f.appVisibility!==next);if(!ch.length)return;
+    e.stopImmediatePropagation();b.checked=!on;const n=ch.length,w=n===1?eqText('frame','台車架'):eqText('frames','台車架'),
+      inc=on?ch.filter(f=>(frameNeeds(f.id)||[]).some(x=>x.k!=='vis'&&!x.done)).length:0,before={};ch.forEach(f=>before[f.id]=f.appVisibility);
+    const note=on?(inc?eqText(`${inc} of them ${inc===1?'is':'are'} missing geometry, a size chart or an algorithm. App users can choose them but won't get a result.`,`其中 ${inc} 台還缺 Geometry、尺寸表或 Algorithm，App 使用者選到也算不出結果。`):eqText(`App users will be able to choose ${n===1?'it':'them'}.`,`App 使用者就能選到${n===1?'這台車':'這些車'}。`)):eqText(`App users won't be able to choose ${n===1?'it':'them'}.`,`App 使用者就選不到${n===1?'這台車':'這些車'}。`);
+    api.ask(on?eqText(`Show ${n} ${w} in the App?`,`要在 App 顯示 ${n} ${w}嗎？`):eqText(`Hide ${n} ${w} from the App?`,`要從 App 隱藏 ${n} ${w}嗎？`),note,on?eqText('Show in App','在 App 顯示'):eqText('Hide from App','從 App 隱藏'),()=>{
+      const x=root.querySelector(`[data-batch-ids="${CSS.escape(b.dataset.batchIds)}"]`)||b;x.checked=on;x.dataset.eqAsked='1';x.dispatchEvent(new Event('change',{bubbles:true}));delete x.dataset.eqAsked;
+      api.toastLink(on?eqText(`${n} ${w} in ${b.dataset.batchLabel} are now visible in the App.`,`${b.dataset.batchLabel} 的 ${n} 台車架已在 App 顯示。`):eqText(`${n} ${w} in ${b.dataset.batchLabel} are now hidden in the App.`,`${b.dataset.batchLabel} 的 ${n} 台車架已從 App 隱藏。`),eqText('Undo','復原'),()=>{api.setVis(before);api.toastLink(eqText('Change undone.','已復原。'))})})},true);
   addEventListener('resize',()=>eqCols());
   /* the list also changes width without a window resize (the side panel opening / closing): re-measure the columns then */
   let eqRO=null,eqROel=null;new MutationObserver(()=>{const rec=root.querySelector('#records');if(rec===eqROel)return;eqRO&&eqRO.disconnect();eqROel=rec;if(!rec)return;
@@ -572,6 +656,38 @@ return {
     const seg=(v,t)=>`<button type="button" data-eq-ebike="${v}" class="${(v==='ebike')===cb.checked?'active':''}" aria-pressed="${(v==='ebike')===cb.checked}">${t}</button>`;
     sizes.insertAdjacentHTML('beforebegin',`<div class="field eq-biketype"><span class="field-label">${eqText('Bike type','車種')}<span class="required-mark" aria-hidden="true">*</span></span><div class="seg39" role="group" aria-label="${eqText('Bike type','車種')}">${seg('bike',eqText('Bicycle','一般車'))}${seg('ebike','E-bike')}</div></div>`)};
   new MutationObserver(bikeType).observe(root,{childList:true,subtree:true});
+  /* (2026-12-18, review Ease of use 1) Brand and Series are chosen from the ones already in the catalog, which fills in their ID;
+     "New brand" / "New series" shows a name field and makes the ID from it. A typed name that already exists (Giant = GIANT)
+     uses the existing one, so the list never gets a second copy. */
+  const bsId=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const bsNorm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+  const brandSeries=()=>{const f=root.querySelector('form#edit-form');if(!f||routeOf()!=='frames'||f.querySelector('.eq-bs'))return;
+    const el=n=>f.querySelector(`[name=${n}]`),bid=el('brandId'),bname=el('brandName'),sid=el('familyId'),sname=el('familyName');if(!bid||!bname||!sid||!sname)return;
+    const frames=gaFrames(),brands=[],series=b=>{const m=new Map();frames.filter(x=>x.brandId===b).forEach(x=>{if(x.familyId&&!m.has(x.familyId))m.set(x.familyId,x.familyName||x.familyId)});const l=[...m].sort((a,b)=>a[1].localeCompare(b[1]));/* two series with one name (demo Trinity / TRINITY-PRO) show their ID */return l.map(([v,t])=>[v,l.filter(x=>x[1]===t).length>1?`${t} · ${v}`:t,t])};
+    {const m=new Map();frames.forEach(x=>{if(x.brandId&&!m.has(x.brandId))m.set(x.brandId,x.brandName||x.brandId)});brands.push(...[...m].sort((a,b)=>a[1].localeCompare(b[1])))}
+    [bid,sid].forEach(i=>{i.closest('label').classList.add('eq-hide-ebike');i.required=false});
+    const nameLab=i=>i.closest('label'),mk=(k,label)=>{const l=document.createElement('label');l.className='field eq-bs';l.innerHTML=`<span class="field-label">${label}<span class="required-mark" aria-hidden="true">*</span></span><select data-eq-bs="${k}" aria-label="${label}" required></select>`;return l};
+    const bl=mk('brand',eqText('Brand','品牌')),sl=mk('series',eqText('Series','系列')),bs=bl.querySelector('select'),ss=sl.querySelector('select');
+    nameLab(bname).before(bl);nameLab(sname).before(sl);
+    nameLab(bname).querySelector('.field-label').firstChild.textContent=eqText('New brand name','新品牌名稱');
+    nameLab(sname).querySelector('.field-label').firstChild.textContent=eqText('New series name','新系列名稱');
+    const NEW='__new',opts=(list,ph,nw,cur)=>`<option value="">${eqEsc(ph)}</option>`+list.map(([v,t])=>eqOpt(v,t,cur)).join('')+eqOpt(NEW,nw,cur);
+    const showName=(sel,inp)=>{const on=sel.value===NEW;nameLab(inp).classList.toggle('eq-hide-ebike',!on);inp.required=on};
+    const drawSeries=cur=>{const b=bs.value===NEW?'':bs.value,list=b?series(b):[];ss.innerHTML=opts(list,eqText('Choose a series','選擇系列'),eqText('New series','新增系列'),cur!=null?cur:(bs.value===NEW?NEW:''));
+      ss.disabled=!bs.value;ss.dispatchEvent(new Event('change',{bubbles:true}))};
+    const curB=bid.value?(brands.some(b=>b[0]===bid.value)?bid.value:NEW):'',curS=sid.value?(series(bid.value).some(x=>x[0]===sid.value)?sid.value:NEW):'';
+    bs.innerHTML=opts(brands,eqText('Choose a brand','選擇品牌'),eqText('New brand','新增品牌'),curB);
+    const setB=()=>{if(bs.value===NEW){if(!bname.value||brands.some(b=>b[1]===bname.value)){bname.value='';bid.value=''}}else if(bs.value){bid.value=bs.value;bname.value=(brands.find(b=>b[0]===bs.value)||[])[1]||''}else{bid.value='';bname.value=''}showName(bs,bname)};
+    const setS=()=>{if(ss.value===NEW){if(!sname.value||series(bid.value).some(x=>x[2]===sname.value)){sname.value='';sid.value=''}}else if(ss.value){sid.value=ss.value;sname.value=(series(bid.value).find(x=>x[0]===ss.value)||[])[2]||''}else{sid.value='';sname.value=''}showName(ss,sname)};
+    bs.addEventListener('change',()=>{setB();drawSeries()});
+    ss.addEventListener('change',setS);
+    /* a typed new name: the ID follows it; a name that is already in the list picks that one instead */
+    bname.addEventListener('input',()=>{bid.value=bsId(bname.value)});
+    sname.addEventListener('input',()=>{sid.value=bsId(sname.value)});
+    bname.addEventListener('change',()=>{const hit=brands.find(b=>bsNorm(b[1])===bsNorm(bname.value)||b[0]===bsId(bname.value));if(hit){bs.value=hit[0];bs.dispatchEvent(new Event('change',{bubbles:true}))}});
+    sname.addEventListener('change',()=>{const hit=series(bid.value).find(x=>bsNorm(x[2])===bsNorm(sname.value)||x[0]===bsId(sname.value));if(hit){ss.value=hit[0];ss.dispatchEvent(new Event('change',{bubbles:true}))}});
+    showName(bs,bname);drawSeries(curS);showName(ss,sname);};
+  new MutationObserver(brandSeries).observe(root,{childList:true,subtree:true});
   /* Available sizes is a multi-select: plain checkboxes (site checkbox), so it no longer looks like the one-at-a-time size tabs of Bike Geometry */
   const sizeBoxes=()=>{root.querySelectorAll('form#edit-form .size-opt input[name=availableSizes]:not(.vis-box)').forEach(i=>i.classList.add('vis-box'))};
   new MutationObserver(sizeBoxes).observe(root,{childList:true,subtree:true});
@@ -707,13 +823,21 @@ return {
      scrolled to the middle and focused. After saving, the toast links back to Audit Center. */
   const issCell=()=>{if(!iss||!iss.field||!fg||fg.id!==iss.frame)return null;const tr=[...fg.form.querySelectorAll('.eq-geo-table tbody tr[data-i]')].find(t=>gfKey(t.querySelector('[data-fg-name]').value)===gfKey(iss.field));return tr&&[...tr.querySelectorAll('[data-fg-cell]')].find(i=>i.dataset.fgCell===iss.size)||null};
   function issMark(){if(!iss||iss.done)return;const c=issCell();if(c)c.classList.add(iss.critical?'invalid':'eq-warn')}
-  issGo=()=>{if(!iss.field)return;let n=0;(function step(){if(!iss||!fg||fg.id!==iss.frame||!fg.form.isConnected){if(iss&&++n<40)setTimeout(step,50);return}
+  issGo=()=>{if(iss.edit){/* Catalog Sync: the place in the form that needs the website's change */let n=0;(function step(){const f=iss&&root.querySelector('form#edit-form');if(!f){if(iss&&++n<40)setTimeout(step,50);return}
+      const t=iss.addSize?f.querySelector(`[name=availableSizes][value="${CSS.escape(iss.addSize)}"]`):iss.image?f.querySelector('#image-tile'):null;if(!t)return;
+      setTimeout(()=>{t.scrollIntoView({block:'center'});t.focus({preventScroll:true});const box=t.closest('.size-opt')||t;box.classList.add('eq-audit-spot');t.addEventListener('change',()=>box.classList.remove('eq-audit-spot'),{once:true})},120)})();return}
+    if(!iss.field)return;let n=0;(function step(){if(!iss||!fg||fg.id!==iss.frame||!fg.form.isConnected){if(iss&&++n<40)setTimeout(step,50);return}
     /* a field the frame does not have yet (Wheelbase) gets its own empty row */
     if(!issCell()&&fgSizes().includes(iss.size)){fgCapture();const name=iss.field.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());if(!fg.rows.some(r=>gfKey(r.name)===gfKey(name)))fg.rows.push({name,unit:/angle/i.test(name)?'°':'mm',v:{}});fgDraw()}
     const c=issCell();if(!c)return;issMark();geoTo(c)})()};
   const issSaved=t=>{if(!iss)return false;iss=null;api.toastLink(t,eqText('Back to Audit Center','回到稽核中心'),()=>{location.hash='#audit'});return true};
   root.addEventListener('click',e=>{const t=e.target;if(!t.closest||!api||api.page()!=='audit')return;const b=t.closest('[data-audit-action^="open:"]'),tr=!b&&!t.closest('button,a,input,label')&&t.closest('tr[data-audit-row]');if(!b&&!tr)return;
-    const id=b?b.dataset.auditAction.slice(5):tr.dataset.auditRow,x=api.issue(id);if(!x)return;e.preventDefault();e.stopImmediatePropagation();api.seenIssue(id);iss=x;location.hash='#frames'},true);
+    const id=b?b.dataset.auditAction.slice(5):tr.dataset.auditRow,x=api.issue(id);if(!x)return;e.preventDefault();e.stopImmediatePropagation();api.seenIssue(id);
+    if(x.add){location.hash='#frames';let n=0;(function step(){const btn=routeOf()==='frames'&&api.page()==='frames'&&root.querySelector('button[data-action="add"]');if(!btn){if(++n<60)setTimeout(step,50);return}
+      btn.click();setTimeout(()=>{const f=root.querySelector('form#edit-form');if(!f)return;const set=(k,v)=>{const el=f.querySelector(`[name=${k}]`);if(el&&v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};set('name',x.add.name);set('modelYear',x.add.year)},120)})();return}
+    if(x.item){location.hash='#'+x.item.kind;let n=0;(function step(){const r=api.page()===x.item.kind&&root.querySelector(`#records [data-row="${CSS.escape(x.item.id)}"]`);if(!r){if(++n<60)setTimeout(step,50);return}
+      r.scrollIntoView({block:'center'});api.openItem(x.item.id)})();return}
+    iss=x;location.hash='#frames'},true);
   /* the mark goes away once the value is changed; another frame, a new frame or another page ends the visit from Audit */
   root.addEventListener('input',e=>{if(iss&&e.target.matches&&e.target.matches('[data-fg-cell]')&&e.target===issCell()){iss.done=true;e.target.classList.remove('invalid','eq-warn')}});
   addEventListener('hashchange',()=>{if(iss&&routeOf()!=='frames')iss=null});
@@ -789,8 +913,8 @@ return {
     /* (2026-12-16 review Ease of use 1) how many values are missing, next to the title */
     if(title&&(tag?tag.dataset.n:'0')!==String(left)){if(!left)tag.remove();else{if(!tag){title.insertAdjacentHTML('beforeend','<span class="pill amber eq-geo-miss"></span>');tag=title.lastElementChild}tag.dataset.n=left;tag.textContent=eqText(`${left} ${left===1?'value':'values'} missing`,`還缺 ${left} 格`)}}
     const key=id+'|'+sizes.join(',')+'|'+JSON.stringify(rows);let v=card.querySelector('.eq-geo-view');if(v&&v.dataset.key===key)return;
-    const html=rows.length&&sizes.length?`<div class="eq-geo-table-wrap"><table class="eq-geo-table eq-geo-read" style="--eq-n:${sizes.length}"><thead><tr><th class="eq-geo-name">${eqText('Field','欄位')}</th>${sizes.map(z=>`<th class="eq-geo-size">${eqEsc(z)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th scope="row" class="eq-geo-name">${eqEsc(r.name)}${r.unit?` <span class="eq-geo-u">${eqEsc(r.unit)}</span>`:''}</th>${sizes.map(z=>r.v[z]!==undefined&&String(r.v[z]).trim()!==''?`<td class="eq-geo-size">${eqEsc(r.v[z])}</td>`:`<td class="eq-geo-size eq-geo-unset">N/A</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="sub eq-geo-empty">${eqText('No geometry yet. Add it in Edit frame.','還沒有 Geometry，請到編輯車架新增。')}</p>`;
-    if(!v){card.querySelector('#geometry-form').insertAdjacentHTML('beforebegin','<div class="eq-geo-view"></div>');v=card.querySelector('.eq-geo-view')}v.dataset.key=key;v.innerHTML=html;card.classList.add('eq-geo-card');geoFit()};
+    const html=rows.length&&sizes.length?`<div class="eq-geo-table-wrap"><table class="eq-geo-table eq-geo-read" style="--eq-n:${sizes.length}"><thead><tr><th class="eq-geo-name">${eqText('Field','欄位')}</th>${sizes.map(z=>`<th class="eq-geo-size">${eqEsc(z)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th scope="row" class="eq-geo-name">${eqEsc(r.name)}${r.unit?` <span class="eq-geo-u">${eqEsc(r.unit)}</span>`:''}</th>${sizes.map(z=>r.v[z]!==undefined&&String(r.v[z]).trim()!==''?`<td class="eq-geo-size">${eqEsc(r.v[z])}</td>`:`<td class="eq-geo-size eq-geo-unset">N/A</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="sub eq-geo-empty">${eqText('No geometry yet.','還沒有 Geometry。')} <button type="button" class="go-link" data-geo-add>${eqText('Add geometry','新增 Geometry')}${icon('arrow',16)}</button></p>`;
+    if(!v){card.querySelector('#geometry-form').insertAdjacentHTML('beforebegin','<div class="eq-geo-view"></div>');v=card.querySelector('.eq-geo-view')}v.dataset.key=key;v.innerHTML=html;v.querySelector('[data-geo-add]')?.addEventListener('click',()=>needGo.geo(id));card.classList.add('eq-geo-card');geoFit()};
   new MutationObserver(geoView).observe(root,{childList:true,subtree:true});
   /* (2026-12-15, review Candace 4) the panel's Geometry header stays in view while the panel scrolls. With up to six sizes the
      table needs no sideways scroll, so the box is no scroll container and position:sticky works; with more sizes the box scrolls

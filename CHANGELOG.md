@@ -13,6 +13,24 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-18
+
+### Commits
+
+- 12/17 review：Candace 1、好用度優先 7 項與一般 7 項
+  - Candace 1：還沒設定 email 時，鈴鐺下方提醒，可直接打開設定
+  - 品牌和系列改成從清單選，ID 自動產生
+  - Hidden 車架的重大問題算成警告；App 顯示前還缺資料時先確認
+  - 車架面板加「Ready for the App」清單，放在圖片和基本資料下面
+  - Workspace 第 3 步寫出缺什麼並連到 Bike Catalog
+  - 尺寸表數字檢查範圍、重疊提醒，發布前列出改了什麼
+  - Catalog Sync、坐墊、踏板的問題點了直接打開那一筆
+  - 新增車架的 toast 先帶 Geometry；群組勾選先問、可 Undo
+  - 尺寸不符清單用紅黃點、車名可點；Edit size range 有 toast
+  - 鈴鐺列出修好的問題，#audit/、#saddles/、#pedals/ 網址可直接打開
+  - Body Dimension 表頭加上 Workspace 名稱
+  - 規則寫進 design-system/rules.md
+
 ## 2026-12-16
 
 ### Commits

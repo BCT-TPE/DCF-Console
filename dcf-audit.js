@@ -51,6 +51,14 @@ function auditStill(x){
   if(/圖片仍是舊版/.test(x.message))return (r.imageURL||'')===ref.was;
   if(/已下架/.test(x.message))return r.appVisibility!=='hidden';
   return auditSnap(r)===ref.was}
+/* (2026-12-18, review Ease of use 3) a Hidden frame is still being set up and does not reach the App: its critical issues count as
+   warnings, so they don't turn the red notice on for every page. Showing the frame in the App makes them critical again. */
+function auditVisSync(){let changed=false;
+  for(const x of auditIssues){if(x.status!=='open'||!x.ref||x.ref.kind!=='frames'||!x.ref.id)continue;const f=db.frames.find(v=>v.id===x.ref.id);if(!f)continue;
+    const base=x.baseSeverity||x.severity,sev=base==='critical'&&f.appVisibility==='hidden'?'warning':base;
+    if(!x.baseSeverity&&base==='critical'){x.baseSeverity=base;changed=true}
+    if(x.severity!==sev){x.severity=sev;changed=true}}
+  return changed}
 function auditRecheck(){
   let n=0,changed=false;
   for(const x of auditIssues){
@@ -60,6 +68,7 @@ function auditRecheck(){
       if(!auditStill(x)){x.status='closed';x.auto=true;x.isNew=false;x.closedAt=new Date().toISOString();auditJust.add(x.id);n++}}
     else if(x.auto&&!x.missing&&auditStill(x)){x.status='open';delete x.auto;delete x.closedAt;auditJust.delete(x.id);changed=true}}
   if(auditGeoSync())changed=true;
+  if(auditVisSync())changed=true;
   if(n||changed){auditSettings.updated=new Date().toISOString();saveAuditSettings()}
   saveAudit();return n}
 /* every save checks again. The toast of that save says how many were solved; a save without a toast gets its own */
@@ -92,7 +101,7 @@ const auditAgo=v=>{const m=Math.floor((Date.now()-new Date(v))/6e4);return m<1?l
 const auditToday=()=>{const d=new Date().toDateString();return auditIssues.filter(x=>x.status==='closed'&&x.closedAt&&new Date(x.closedAt).toDateString()===d).sort((a,b)=>new Date(b.closedAt)-new Date(a.closedAt))};
 
 function auditRowHtml({issue,lead}){
-  const o=auditObject(issue),done=issue.status==='closed',link=o.kind&&!done,photo=o.img?`<img src="${esc(o.img)}" alt="">`:bikeSvg('#8a9bb0');
+  const o=auditObject(issue),done=issue.status==='closed',link=(o.kind||issue.category==='Catalog Sync')&&!done,photo=o.img?`<img src="${esc(o.img)}" alt="">`:bikeSvg('#8a9bb0');
   const name=link?`<button type="button" class="audit-name-link audit-name" data-audit-action="open:${issue.id}">${esc(o.name)}</button>`:`<span class="audit-name">${esc(o.name)}</span>`;
   const sev=done?`<span class="audit-sev audit-resolved">${icon('check',16)}${localized('Resolved','已解決')}</span>`:`<span class="audit-sev ${issue.severity}"><i class="audit-dot ${issue.severity}"></i>${severityLabel(issue.severity)}</span>`;
   return `<tr class="${lead?'audit-lead':'audit-cont'}${link?' is-link':''}${done?' is-done':''}${issue.isNew?' audit-is-new':''}${auditFlash.has(issue.id)?' audit-flash':''}" ${link?`data-audit-row="${issue.id}"`:''}><td>${issue.isNew?'<span class="audit-new-dot"><span class="sr-only">新問題</span></span>':''}<div class="audit-obj"><span class="audit-thumb">${photo}</span><span class="audit-obj-text"><strong>${name}${o.size?`<span class="audit-size">${esc(o.size)}</span>`:''}</strong></span></div></td><td>${sev}</td><td class="audit-msg"><small>${esc(issue.category)}</small>${esc(issue.missing?localized(`${issue.missing} geometry ${issue.missing===1?'value':'values'} missing`,`還缺 ${issue.missing} 格 Geometry 數值`):issue.message)}</td><td class="audit-time">${esc(fmtDate(issue.firstSeen))}</td></tr>`}
@@ -114,6 +123,6 @@ auditPage=function(){
   const bar=today.length?`<div class="audit-tools"><span class="audit-today">${localized(`${today.length} resolved today`,`今天解決 ${today.length} 個`)}</span>${!clear&&rest.length?`<button type="button" class="text-link" data-audit-today aria-expanded="${auditTodayOpen}">${auditTodayOpen?localized('Hide','收合'):localized('Show','顯示')}</button>`:''}</div>`:'';
   const body=clear?`<section class="card audit-card audit-clear"><div class="empty"><div class="empty-icon">${icon('check',28)}</div><h3>${localized('All clear','全部完成')}</h3><p>${localized(`No open issues in ${n('frames','frame','')}, ${n('pedals','pedal','')} and ${n('saddles','saddle','')}.`,`${n('frames','','台車架')}、${n('pedals','','個踏板')}、${n('saddles','','個坐墊')}都沒有待處理的問題。`)}</p></div></section>${today.length?`<section class="card audit-card audit-today-card">${bar}${table('',today.map(done))}</section>`:''}`
     :`<section class="card audit-card">${bar}${filtered?`<p class="audit-result">${rows.length} 筆符合篩選 <button type="button" data-audit-clear>Clear</button></p>`:''}${rows.length?table(head,rows.concat(auditTodayOpen?rest.map(done):[])):`<div class="audit-table-wrap"><table class="audit-table">${cols}${head}<tbody><tr><td colspan="4" class="audit-empty">${eqNoMatch('issues','data-eq-audit-clear')}</td></tr></tbody></table></div>`}</section>`;
-  return '<div class="audit-hero">'+header('Audit Center',`<span class="audit-sched">${localized('Last full scan: ','最近完整掃描：')}<span>${esc(fmtDateTime(auditSettings.lastScan))}</span>${up}</span>${infoTip('同一個問題再次掃到只會更新時間，不會重複新增。','掃描規則')}<button type="button" class="text-link" id="audit-settings-inline">${localized('Settings','設定')}</button>`)
+  return '<div class="audit-hero">'+header('Audit Center',`<span class="audit-sched">${localized('Last full scan: ','最近完整掃描：')}<span>${esc(fmtDateTime(auditSettings.lastScan))}</span>${up}</span>${infoTip('同一個問題再次掃到只會更新時間，不會重複新增。','掃描規則')}<button type="button" class="text-link" id="audit-settings-inline">${localized('Scan & email settings','掃描與 Email 設定')}</button>`)
     +`<div class="audit-sum-row"><section class="audit-summary" aria-label="問題摘要">${card('critical','重大問題')}${card('warning','警告')}${card('info','資訊')}</section><button type="button" class="btn primary audit-scan-btn" id="audit-scan">立即掃描</button></div></div>`+body};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-audit-today]')){auditTodayOpen=!auditTodayOpen;render();$('[data-audit-today]')?.focus()}});
