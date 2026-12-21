@@ -177,6 +177,11 @@
 - **Edit frame 的尺寸標題不離開畫面**（12/21 demo 檢查）：Geometry 表往下捲時，XS／S／M 那一列停在搜尋框下方，跳到缺值時看得出是哪個尺寸（`dcf-bridge.js` 的 `geoHead`）。
 - **英文介面不出現中文**：12/21 全站（各頁、預覽面板、編輯表單、對話框、API 四個分頁）掃過一次，沒有中文。
 - **12/21 demo 檢查的一致性**：尺寸一律寫 `XS / S / M`（` · ` 只用來分隔不同資訊）。騎士一律叫 Rider（中文：騎士），跟 API 一致。Categories 搜尋框寫「Search category name or ID…」。API 和 Rules Library 左側選中版本的標籤都是白底。Workspace 的結果用短名稱（Stem length、Spacer height），偏差每項一列：數值加狀態標籤（Normal／Out of range）。
+- **發布前先試算**（12/21 review 好用度 2、9）：尺寸表和演算法的 Publish 視窗底部按鈕列左邊有 `Test in Workspace →`（只在有車架使用時出現，不佔上方文案的位置），按下去關視窗、挑一台用到它的車架、自動計算，並打開比較。Workspace 第 2、3 步有草稿時，結果下方有 `Compare with Draft v1.1`：同一位騎士用 Published 和 Draft 各算一次並排，有差的列底色標黃加 `Changed`，上方一句寫幾項不同。草稿算不出尺寸寫 `No size fits`（`draft-compare.js`）。
+- **Body Dimension 也有版本**（好用度 4）：跟尺寸表一樣，看到的是 Published（唯讀），`Duplicate` 建草稿，`Edit` 和 `Upload CSV` 只改草稿，`Publish` 列出改了哪些數值後取代舊版。有草稿時篩選列多一組 Version 切換。每個地區＋性別只有一份草稿。Workspace 和 API 只用 Published。
+- **複製到下一年**（好用度 6）：車架面板 ⋯ 選單有 `Duplicate to 2027`：複製 Geometry 和尺寸，年份 +1、預設 Hidden，不複製尺寸表和演算法的指派。同名同年已存在時不重複建立。
+- **清單看得出能不能上架**（好用度 8）：車架清單的 Visible／Hidden 後面寫 `Ready` 或 `N missing`。App visibility 篩選多 Ready／Not ready 兩個選項，有數量。
+- **Workspace 車架提醒**（好用度 5、10）：車架名稱寫 `品牌 · 系列`。選到有 Critical geometry 缺值的車架時，每個尺寸一行提醒「N geometry values are missing for size XS.」。
 
 ## 交付前的檢查
 

@@ -680,3 +680,9 @@ input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid
 #edit-form .eq-geo-table thead th:not(.eq-geo-name){position:relative;z-index:2}
 #edit-form .eq-geo-table thead th.eq-geo-name{z-index:3}
 #edit-form .eq-geo-table td{scroll-margin-top:48px}
+
+/* (2026-12-21 review Ease of use 8) Ready / N missing next to Visible / Hidden in the Frames list */
+.eq-ready-mini b{font-weight:500}
+.eq-ready-mini b.ok{color:var(--ok-text)}
+.eq-ready-mini b.todo{color:var(--warn-text)}
+.frame-pop .frame-pop-sep{height:1px;margin:4px 0;background:var(--line-divider)}

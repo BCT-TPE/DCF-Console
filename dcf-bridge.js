@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='247';
+  const VERSION='249';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -234,6 +234,18 @@ toast=function(t){
   t+=done;
   if(eqHook&&eqHook.saved&&page==='frames'&&t===localized('Changes saved','已儲存變更')+done&&eqHook.saved(t))return;
   eqToast(t)};
+/* (2026-12-21 review Ease of use 8) the App visibility filter also has Ready / Not ready: geometry, size chart and algorithm all
+   there, the same check as the panel's "Ready for the App" (window.__eqReady, set on our side) */
+var frameReadySel={};function eqReadyOn(){return Object.keys(frameReadySel).some(function(v){return frameReadySel[v]===false})}
+(function(){var rd=function(x){var n=window.__eqReady?window.__eqReady(x.id):null;return n===null||n===0};
+  var _m=frameHeadMatch;frameHeadMatch=function(x){if(!_m(x))return false;return frameReadySel[rd(x)?'ready':'notready']!==false};
+  var _f=frameFiltersOn;frameFiltersOn=function(){return _f()||(page==='frames'&&eqReadyOn())};
+  var _c=frameClearFilters;frameClearFilters=function(){frameReadySel={};return _c.apply(this,arguments)};
+  var _o=openFramePop;openFramePop=function(k,btn){var r=_o(k,btn);if(k!=='vis'||page!=='frames'||!framePop||!framePop.el)return r;var base=frameBase(),el=framePop.el;
+    el.insertAdjacentHTML('beforeend','<div class="frame-pop-sep" role="separator"></div>'+[['ready',localized('Ready','可以上架')],['notready',localized('Not ready','還不能上架')]].map(function(it){return '<label><input type="checkbox" data-ready-opt="'+it[0]+'" '+(frameReadySel[it[0]]!==false?'checked':'')+'>'+esc(it[1])+'<span class="audit-pop-count">'+base.filter(function(x){return (rd(x)?'ready':'notready')===it[0]}).length+'</span></label>'}).join(''));
+    var b=btn.getBoundingClientRect(),h=el.offsetHeight;if(b.bottom+8+h>innerHeight-16&&b.top-h-8>0)el.style.top=(b.top-h-8)+'px';
+    el.querySelectorAll('[data-ready-opt]').forEach(function(box){box.onchange=function(){frameReadySel[box.dataset.readyOpt]=box.checked;refreshRecords();frameResultLine();var head=document.querySelector('[data-frame-menu="vis"]');if(head)head.classList.toggle('on',frameHeadOn('vis')||eqReadyOn())}});
+    return r}})();
 /* (2026-12-18, review Candace 1) a first visit has no email set up, so the reminder in the bell can be seen */
 if(!localStorage.getItem('fitting-audit-settings-v1'))auditSettings.emails='';
 auditStart();
@@ -260,6 +272,12 @@ return {
     return {frame:o.frame.id,size:o.size,field:m?m[0].replace(/Mm$|Deg$/,''):'',critical:x.severity==='critical'}},
   seenIssue(id){const x=auditIssues.find(y=>y.id===id);if(x&&x.isNew){x.isNew=false;saveAudit()}},
   noMatch(kind,attr){return eqNoMatch(kind,attr)},
+  /* (2026-12-21 review Ease of use 6) a copy of the frame for the next model year: name, category, brand, series, sizes and
+     geometry come along. It starts Hidden, without size chart or algorithm, so nothing reaches the App until it is checked */
+  dupFrame(id){const f=db.frames.find(x=>x.id===id);if(!f)return null;const y=Number(f.modelYear)+1;
+    const same=db.frames.find(x=>x.name===f.name&&Number(x.modelYear)===y);if(same)return {id:same.id,name:same.name,year:y,exists:true};
+    const n=Math.max(0,...db.frames.map(x=>parseInt(String(x.id).slice(3),10)||0))+1,c=JSON.parse(JSON.stringify(f));
+    c.id='FR-'+String(n).padStart(3,'0');c.modelYear=y;c.appVisibility='hidden';db.frames.push(c);save();openFrame(c.id);return {id:c.id,name:c.name,year:y}},
   editFrame(id){openFrame(id);const b=document.querySelector('#frame-panel-body .frame-panel-edit');if(b)b.click()},
   items(p){return JSON.parse(JSON.stringify(db[p]||[]))},
   toast(t){toast(t)},
@@ -284,6 +302,7 @@ return {
     try{const c=JSON.parse(localStorage.getItem('size-recommendation-charts-v2'));if(Array.isArray(c)&&c.length)sizeCharts.splice(0,sizeCharts.length,...c)}catch(e){}},
   setHook(h){eqHook=h},
   rerender(){render()},
+  readyFilterOn(){return eqReadyOn()},
   emailOn(){return !!String(auditSettings.emails||'').trim()},
   auditSettings(){editAuditSettings()},
   issueState(id){var x=auditIssues.find(function(y){return y.id===id});if(!x)return null;return {open:x.status==='open',name:x.object,when:x.closedAt?fmtDateTime(x.closedAt):''}},
@@ -584,6 +603,15 @@ return {
   window.DcfOpenFrame=id=>{location.hash='#frames/'+encodeURIComponent(id)};
   window.DcfFrameNeed=(id,k)=>{if(routeOf()!=='frames')location.hash='#frames';load().then(a=>setTimeout(()=>{if(k==='geo'){a.openFrame(id);setTimeout(()=>needGo.geo(id),300)}else if(needGo[k])needGo[k](id)},300))};
   new MutationObserver(missTags).observe(root,{childList:true,subtree:true});
+  /* (2026-12-21 review Ease of use 8) each frame in the list says whether it can go to the App: "Ready", or how many of geometry,
+     size chart and algorithm are still missing. Same check as the panel's "Ready for the App" (App visibility not counted) */
+  window.__eqReady=id=>{const l=frameNeeds(id);return l?l.filter(x=>x.k!=='vis'&&!x.done).length:null};
+  const readyTags=()=>{if(routeOf()!=='frames'||!api)return;
+    const head=root.querySelector('[data-frame-menu="vis"]');if(head&&api.readyFilterOn()&&!head.classList.contains('on'))head.classList.add('on');
+    root.querySelectorAll('#records .frame-tree-leaf').forEach(leaf=>{const vis=leaf.querySelector('.frame-tree-copy .vis-state');if(!vis)return;const n=window.__eqReady(leaf.dataset.row);if(n===null)return;
+      const txt=n?eqText(`${n} missing`,`缺 ${n} 項`):eqText('Ready','可以上架'),k=(n?'todo':'ok')+txt;let t=leaf.querySelector('.eq-ready-mini');if(t&&t.dataset.k===k)return;
+      if(!t){t=document.createElement('span');t.className='eq-ready-mini';vis.after(t)}t.dataset.k=k;t.innerHTML=` · <b class="${n?'todo':'ok'}">${eqEsc(txt)}</b>`})};
+  new MutationObserver(readyTags).observe(root,{childList:true,subtree:true});
   /* (2026-12-18, review Ease of use 5) showing a frame in the App while it still lacks geometry, a size chart or an algorithm asks first:
      App users could pick it and get no result. Cancel leaves it Hidden. */
   const needList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+eqText(' and ','和')+a[a.length-1];
@@ -998,7 +1026,11 @@ return {
     /* the list binds its own click to every [data-edit] when it redraws (search, filter): that opened the form without its
        back arrow, so the panel's button must not match. It keeps the click it already has. */
     edit.removeAttribute('data-edit');edit.setAttribute('aria-label',name);edit.textContent=eqText('Edit','編輯');acts.append(edit);
-    edit.insertAdjacentHTML('afterend',`<details class="action-menu eq-more"><summary aria-label="${eqText('More actions','更多操作')}">⋯</summary><div class="action-popover"><button type="button" class="danger" data-eq-del="${eqEsc(id)}">${eqText('Delete','刪除')}</button></div></details>`)};
+    edit.insertAdjacentHTML('afterend',`<details class="action-menu eq-more"><summary aria-label="${eqText('More actions','更多操作')}">⋯</summary><div class="action-popover">${r==='frames'?(()=>{const f=api.items('frames').find(x=>x.id===id);return f?`<button type="button" data-eq-dup="${eqEsc(id)}">${eqText(`Duplicate to ${Number(f.modelYear)+1}`,`複製到 ${Number(f.modelYear)+1} 年`)}</button>`:''})():''}<button type="button" class="danger" data-eq-del="${eqEsc(id)}">${eqText('Delete','刪除')}</button></div></details>`)};
+  root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-eq-dup]');if(!b)return;const c=api.dupFrame(b.dataset.eqDup);if(!c)return;
+    const nm=`${c.name} · ${c.year}`;
+    if(c.exists){api.openFrame(c.id);api.toastLink(eqText(`${nm} already exists`,`${nm} 已經存在`));return}
+    api.toastLink(eqText(`${nm} created as Hidden. Edit what changed`,`已建立 ${nm}，先設為 Hidden。請修改有變的地方`),eqText('Edit','編輯'),()=>api.editFrame(c.id))});
   const moreShut=()=>{const d=root.querySelector('.eq-more[open]');if(d)d.open=false;return d};
   root.addEventListener('click',e=>{const d=root.querySelector('.eq-more[open]');if(d&&(!d.contains(e.target)||e.target.closest('.action-popover button')))d.open=false});
   document.addEventListener('click',e=>{if(e.composedPath()[0].getRootNode()!==root)moreShut()});

@@ -2208,3 +2208,20 @@ body .al-ai-pop pre.al-ai-code.is-invalid{box-shadow:inset 0 0 0 1px var(--dange
 @media (prefers-reduced-motion:reduce){
   .al-ai-star,.al-ai-wait i,.al-ai-wait-line i,.al-ai-rise{animation:none}
 }
+
+/* (2026-12-21 review Ease of use 2 and 9) Workspace: Published and Draft side by side; Test in Workspace in the Publish dialog */
+.wf-cmp{margin-top:16px;padding-top:16px;border-top:1px solid var(--line-divider)}
+.wf-cmp-chev{display:inline-grid;transition:transform .15s}
+.wf-cmp-chev.open{transform:rotate(90deg)}
+.wf-cmp-sum{margin:8px 0 0}
+.wf-cmp-table{margin-top:12px}
+.wf-cmp-table tr.is-changed td{background:var(--warn-bg)}
+.wf-cmp-val{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.wf-cmp-table td{white-space:nowrap}
+.wf-cmp-table td:first-child{white-space:normal}
+/* step 3: the block sits in the result column, which has no padding of its own */
+.wf-cmp-algo{margin:0;padding:16px 24px 24px}
+.rv-test-link{margin-right:auto}
+@media (prefers-reduced-motion:reduce){
+  .wf-cmp-chev{transition:none}
+}

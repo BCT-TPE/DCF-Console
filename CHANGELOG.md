@@ -36,6 +36,12 @@ git config core.hooksPath .githooks
   - Email 提醒在捲動或打開面板時收回鈴鐺
   - 打開車架面板後，分頁不會半卡在 header 下
   - API 頁拿掉 Add API 按鈕
+- 補上 review 的 Nice to have：發布前試算、Body Dimension 版本、複製到下一年、Ready 標籤
+  - 尺寸表和演算法的發布視窗加 Test in Workspace；Workspace 可以並排比較 Published 和 Draft 的結果（好用度 2、9）
+  - Body Dimension 加上版本：Duplicate 建草稿、Edit 和上傳只改草稿、Publish 前列出改動（好用度 4）
+  - Workspace 車架寫品牌 · 系列，缺 geometry 的尺寸會提醒（好用度 5、10）
+  - 車架面板 ⋯ 加 Duplicate to 下一年，預設 Hidden（好用度 6）
+  - 車架清單顯示 Ready 或缺幾項，App visibility 篩選加 Ready／Not ready（好用度 8）
 
 ## 2026-12-18
 

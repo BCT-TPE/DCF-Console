@@ -134,7 +134,7 @@ function chartPublish(){const chart=selectedSizeChart();if(!chart.rows.length){t
   const f=familyOf(chart),old=f.find(x=>x!==chart&&x.status==='published'),next=chartNextVer(f),users=old?Object.keys(sizeChartAssignments).filter(k=>sizeChartAssignments[k]===old.id):[],n=users.length,nm=esc(chart.name);
   const note=old?L(`The draft will be published as ${next} and replace ${old.version}. ${old.version} will be suspended${n?` and the ${n} frame${n>1?'s':''} using it will switch to ${next}`:''}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old.version}。${old.version} 會暫停使用${n?`，使用中的 ${n} 台車架會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`,`草稿会发布为 ${next} 并取代 ${old.version}。${old.version} 会暂停使用${n?`，使用中的 ${n} 台车架会改用 ${next}`:''}。发布后 ${next} 就无法再编辑。`)
     :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
-  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${chartChanges(old,chart)}${gapNote(chart)}${overlapNote(chart)}`,()=>{
+  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${chartChanges(old,chart)}${gapNote(chart)}${overlapNote(chart)}${n&&window.DraftTestLink?DraftTestLink('chart',chart.id):''}`,()=>{
     if(old){old.status='suspended';for(const k of users)sizeChartAssignments[k]=chart.id;if(n)saveSizeChartAssignments()}
     chart.version=next;chart.status='published';saveSizeCharts();followPublished();publishedToast(chart.name,next)});publishBtn(next)}
 function chartDelete(){const chart=selectedSizeChart();if(chart.status!=='draft')return;
@@ -214,7 +214,7 @@ publishStudio=function(){const a=currentAlgo(),v=currentVersion();{const pr=publ
   const old=a.versions.find(x=>x!==v&&x.status==='published'),next=algoNextLabel(a),users=old?studio.assignments.filter(x=>x.algorithmId===a.id&&x.versionLabel===old.label):[],nm=esc(algoName(a,v)),n=users.length;
   const note=old?L(`The draft will be published as ${next} and replace ${old.label}. ${old.label} will be suspended${n?` and the ${n} frame${n>1?'s':''} using it will switch to ${next}`:''}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old.label}。${old.label} 會暫停使用${n?`，使用中的 ${n} 台車架會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`,`草稿会发布为 ${next} 并取代 ${old.label}。${old.label} 会暂停使用${n?`，使用中的 ${n} 台车架会改用 ${next}`:''}。发布后 ${next} 就无法再编辑。`)
     :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
-  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>`,()=>{
+  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${n&&window.DraftTestLink?DraftTestLink('algo',a.id):''}`,()=>{
     if(old)old.status='suspended';v.label=next;for(const x of users)x.versionLabel=next;
     if(v.name){a.name=v.name;delete v.name}
     v.status='published';v.publishedName=a.name;v.params=structuredClone(studio.params);v.publishedAt=new Date().toISOString();S.tab='editor';S.trial=null;publishedToast(a.name,next)});publishBtn(next)};
