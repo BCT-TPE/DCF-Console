@@ -82,7 +82,7 @@ function polishWorkspace(){stepThreeReason();const main=document.querySelector('
     if(seg.dataset.sig!==sig){seg.dataset.sig=sig;seg.innerHTML=opts.map(o=>`<button type="button" data-v="${esc(o.value)}" aria-pressed="false">${esc(o.textContent)}</button>`).join('')}
     const syncSeg=()=>seg.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===gsel.value;if(b.classList.contains('active')!==on){b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}});syncSeg()}
   /* Workspace 2: the bike card lists its sizes as text, not as chips that look clickable */
-  main.querySelectorAll('.sizes:not(.rf-sizes-text)').forEach(s=>{const z=[...s.querySelectorAll('.size')].map(x=>x.textContent.trim());if(!z.length)return;s.className='sizes rf-sizes-text';s.textContent=L('Sizes: ','尺寸：','尺寸：')+z.join(' · ')});
+  main.querySelectorAll('.sizes:not(.rf-sizes-text)').forEach(s=>{const z=[...s.querySelectorAll('.size')].map(x=>x.textContent.trim());if(!z.length)return;s.className='sizes rf-sizes-text';s.textContent=L('Sizes: ','尺寸：','尺寸：')+z.join(' / ')});
   /* Candace 18 (1): step 1 has the same empty state as steps 2 and 3 before Calculate */
   const s1=document.querySelector('#wf-step-1 .wf-sec-body');if(s1&&!s1.querySelector('.rf-step1-empty'))s1.insertAdjacentHTML('afterbegin',`<div class="rf-step1-empty"><div class="empty"><div class="empty-icon">${icon('body',20)}</div><h3>${L('Body dimensions not calculated yet','尚未計算身體尺寸','尚未计算身体尺寸')}</h3><p>${L('Complete the shared input, then select “Calculate.”','完成共用輸入後，選擇「計算」。','完成共享输入后，选择「计算」。')}</p></div></div>`);
   /* Candace 18 (2): "Calculate" in the empty-state text is a link that runs it */

@@ -675,3 +675,8 @@ input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid
 }
 /* (2026-12-18, review Ease of use 12) Catalog Sync: the size or picture the website changed is marked in the form */
 .size-opt.eq-audit-spot,#image-tile.eq-audit-spot{border-radius:var(--radius-md);box-shadow:0 0 0 2px var(--warn-text)}
+/* (2026-12-21 demo check) Edit frame: the size names (XS 19/21…) follow the panel's scroll and stay under the search bar
+   (dcf-bridge.js geoHead). The table scrolls sideways, which stops position:sticky from doing this. */
+#edit-form .eq-geo-table thead th:not(.eq-geo-name){position:relative;z-index:2}
+#edit-form .eq-geo-table thead th.eq-geo-name{z-index:3}
+#edit-form .eq-geo-table td{scroll-margin-top:48px}

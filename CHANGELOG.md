@@ -13,6 +13,19 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-21
+
+### Commits
+
+- 12/21 會議 1 Formula AI、demo 前檢查修正與一致性 5–10 項
+  - 新增 Formula AI（撰寫、解釋、結果與單位檢查）
+  - Header 藍色底線改成 2px，與 Frames 分頁一致
+  - Audit 訊息改用欄位名稱與 Bike Catalog，英文介面不再出現中文
+  - Edit frame 尺寸表頭捲動時固定在搜尋列下方
+  - API 選中版本標籤白底、尺寸統一 XS / S / M、Categories 搜尋提示
+  - Rider profile / 騎士身體資料、Shared input 說明文字精簡
+  - Frame Configuration 結果標籤縮短，偏差改成一列並加 Normal / Out of range 標籤
+
 ## 2026-12-18
 
 ### Commits

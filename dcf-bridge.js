@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='240';
+  const VERSION='244';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -467,7 +467,16 @@ return {
   const eqStick=()=>{const fc=routeOf()==='frames'&&root.querySelector('#records')?.closest('.card');if(fc&&!fc.classList.contains('eq-stick'))fc.classList.add('eq-stick');/* the Frames list pins its search bar and header the same way */
     const card=fc,tb=card&&card.querySelector(':scope>.toolbar');if(!tb)return;const gh=document.querySelector('.global-header'),h=gh&&getComputedStyle(gh).position==='sticky'?Math.round(gh.getBoundingClientRect().height):0,t=Math.round(tb.getBoundingClientRect().height);
     if(card.style.getPropertyValue('--eq-top')!==h+'px')card.style.setProperty('--eq-top',h+'px');if(card.style.getPropertyValue('--eq-tb')!==t+'px')card.style.setProperty('--eq-tb',t+'px');tb.classList.toggle('eq-stuck',card.getBoundingClientRect().top<h+16)};
-  new MutationObserver(eqStick).observe(root,{childList:true,subtree:true});addEventListener('resize',eqStick);addEventListener('scroll',eqStick,{passive:true});
+  new MutationObserver(eqStick).observe(root,{childList:true,subtree:true});
+  /* (2026-12-21 demo check) Edit frame: the geometry table's size names stay in view under the search bar while the panel scrolls,
+     so a value it jumps to (Go to next) shows which size it is. The table scrolls sideways, so sticky can't do it. */
+  const geoHead=()=>{const db=root.querySelector('#edit-form')?.closest('.drawer-body');if(!db)return;
+    const run=db.__geoHead||(db.__geoHead=()=>{const wrap=db.querySelector('#edit-form .eq-geo-table-wrap'),head=wrap&&wrap.querySelector('thead');if(!head)return;
+      const find=db.querySelector('.eq-geo-find'),top=find&&!find.hidden?find.getBoundingClientRect().bottom:db.getBoundingClientRect().top,w=wrap.getBoundingClientRect(),
+        d=Math.round(Math.max(0,Math.min(top-w.top,w.height-head.getBoundingClientRect().height))),v=d?`translateY(${d}px)`:'';
+      head.querySelectorAll('th').forEach(th=>{if(th.style.transform!==v)th.style.transform=v})});
+    if(!db.__geoHeadOn){db.__geoHeadOn=1;db.addEventListener('scroll',run,{passive:true})}run()};
+  new MutationObserver(geoHead).observe(root,{childList:true,subtree:true});addEventListener('resize',eqStick);addEventListener('scroll',eqStick,{passive:true});
   root.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-eq-audit-clear]'))root.querySelector('[data-audit-clear]')?.click()});
   /* (2026-12-16, review Candace 1) after a frame is added or gets a size chart, the toast leads to the next step */
   const frameOf=id=>gaFrames().find(f=>f.id===id);
@@ -625,6 +634,11 @@ return {
   root.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const tr=itemRow(e);if(!tr)return;e.preventDefault();e.stopImmediatePropagation();api.openItem(tr.dataset.row)},true);
   /* Equipment toolbars: Year before Category. App visibility is filtered from the list header only, like Size chart and
      Algorithm (2026-12-15, review Equipment 2: the toolbar's "All visibility" select did the same job twice) */
+  /* (2026-12-21 demo check) categories have no brand: their search box says what it searches. Set on the DCF word-list's own copy of the
+     placeholder too, so its next pass keeps it */
+  const catSearch=()=>{if(routeOf()!=='categories')return;const i=root.querySelector('.toolbar .search input, .toolbar input[type=search]');if(!i)return;
+    const t=eqText('Search category name or ID…','搜尋分類名稱或 ID…');if(i.__source_placeholder!==t){i.__source_placeholder=t;i.setAttribute('placeholder',t)}};
+  new MutationObserver(catSearch).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder']});
   const eqToolbar=()=>{if(routeOf()!=='frames')return;const tb=root.querySelector('.toolbar');if(!tb)return;
     const year=tb.querySelector('#year-filter')?.closest('.ui-select-wrap'),cat=tb.querySelector('#cat-filter')?.closest('.ui-select-wrap');
     if(year&&cat&&(year.compareDocumentPosition(cat)&Node.DOCUMENT_POSITION_PRECEDING))cat.before(year)};

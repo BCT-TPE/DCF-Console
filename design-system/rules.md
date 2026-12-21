@@ -162,6 +162,16 @@
 - **鈴鐺列出修好的問題**：「Resolved since your last visit」列上次關掉鈴鐺之後修好的問題，最多 5 筆，每筆寫名稱、類別、多久前，點了打開那一台。關掉鈴鐺就不再列。誰修的要等有修改紀錄。
 - **坐墊、踏板的問題**：Audit 點了直接打開那一個的面板。
 - **Body Dimension 的表頭**：第一行是 Excel 的代碼，第二行灰色小字是 Workspace 用的名稱（例如 Thigh_L. / Femur length）。欄寬照名稱撐開、不切字，放不下表格左右捲。名稱要跟 DCF 確認。
+- **Formula 的 AI**（12/21，會議 1）：Formula 框右下角一顆圓形 AI 按鈕（星星圖示），框裡的上箭頭才是送出。
+  - 打開先是「Write a new formula」：打字框一打開就有游標，旁邊有麥克風（瀏覽器支援語音時才出現），下面 3 個範例點了填進框裡。底部是 `Explain this formula`。
+  - 寫好的公式先給人看，新加的部分標綠色，有 Valid 檢查和「Uses」，按 `Replace formula` 才取代，toast 有 `Undo`。看不懂的要求不寫公式，請對方照範例寫出數值和怎麼改。
+  - Explain 用 1、2、3 步驟說明，有疑慮時一行黃色提醒。Published 的版本按 AI 只會說明。
+  - 單位檢查不靠 AI，併進 Valid：mm 和 ° 相加減、cos/sin/tan 用到 mm 都直接顯示錯誤。
+  - 原型沒有接 AI，是用規則讀懂百分比、加減、四捨五入到、不小於／不大於、乘除。範例句子和說明文字要跟 PM 確認。
+- **稽核訊息用欄位名稱**（12/21 demo 檢查）：問題描述寫車架表格上的名稱（`Stack`、`Seat Tube Angle`），不寫程式欄位名（`stackMm`）；車架清單一律叫 Bike Catalog（中文：車款目錄），不再寫 Frame List。存的訊息不變，只改顯示（`dcf-audit.js` 的 `auditText`）。
+- **Edit frame 的尺寸標題不離開畫面**（12/21 demo 檢查）：Geometry 表往下捲時，XS／S／M 那一列停在搜尋框下方，跳到缺值時看得出是哪個尺寸（`dcf-bridge.js` 的 `geoHead`）。
+- **英文介面不出現中文**：12/21 全站（各頁、預覽面板、編輯表單、對話框、API 四個分頁）掃過一次，沒有中文。
+- **12/21 demo 檢查的一致性**：尺寸一律寫 `XS / S / M`（` · ` 只用來分隔不同資訊）。騎士一律叫 Rider（中文：騎士），跟 API 一致。Categories 搜尋框寫「Search category name or ID…」。API 和 Rules Library 左側選中版本的標籤都是白底。Workspace 的結果用短名稱（Stem length、Spacer height），偏差每項一列：數值加狀態標籤（Normal／Out of range）。
 
 ## 交付前的檢查
 

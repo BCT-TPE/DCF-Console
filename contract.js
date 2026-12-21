@@ -181,7 +181,7 @@ var wfSuggestedSize=function(frameId){const sg=W.suggest,rows=sg?.algorithmRun?.
 workspacePage=function(){const L=localized,defs=wfStepDefs(),state=workflowState(),tpl=document.createElement('template');tpl.innerHTML=originalWorkspacePage();const r=tpl.content,q=s=>r.querySelector(s);
 const head=q('.page-head'),notice=q('.notice'),shared=q('.shared-input'),details=q('#dimensions-details'),algos=q('#workspace-algorithms');
 {const desc=head?.querySelector('p');if(desc)desc.innerHTML=L('Validate API inputs, configured data sources, and frame results in a sandbox.','在測試環境中驗證 API 輸入、設定資料與車架結果。','在测试环境中验证 API 输入、设置资料与车架结果。')}
-shared.classList.add('wf-shared');const ch=shared.querySelector('.card-head');if(ch)ch.innerHTML=`<div><h2>${L('Shared input','共用輸入','共享输入')}</h2><p class="sub">${L('Fill in once — the three steps below read from these fields. Fields are generated from the API Request Schema.','填寫一次，下方三個步驟都會讀取這些欄位。欄位由 API Request Schema 產生。','填写一次，下方三个步骤都会读取这些栏位。栏位由 API Request Schema 产生。')}</p></div>`;
+shared.classList.add('wf-shared');const ch=shared.querySelector('.card-head');if(ch)ch.innerHTML=`<div><h2>${L('Shared input','共用輸入','共享输入')}</h2><p class="sub">${L('Fill in once. The three steps below use these fields.','填寫一次，下方三個步驟都會用到這些欄位。','填写一次，下方三个步骤都会用到这些栏位。')}</p></div>`;
 
 
 let step1='';if(details){details.remove();details.setAttribute('open','');details.querySelectorAll('input,select,textarea,button').forEach(el=>el.setAttribute('form','workspace-form'));step1=details.outerHTML}

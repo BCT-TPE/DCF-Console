@@ -100,11 +100,26 @@ auditRows=function(){
 const auditAgo=v=>{const m=Math.floor((Date.now()-new Date(v))/6e4);return m<1?localized('just now','剛剛'):m<60?localized(`${m} min ago`,`${m} 分鐘前`):m<1440?localized(`${Math.floor(m/60)} h ago`,`${Math.floor(m/60)} 小時前`):fmtDateTime(v)};
 const auditToday=()=>{const d=new Date().toDateString();return auditIssues.filter(x=>x.status==='closed'&&x.closedAt&&new Date(x.closedAt).toDateString()===d).sort((a,b)=>new Date(b.closedAt)-new Date(a.closedAt))};
 
+/* (2026-12-21 demo check) the message names a field the way the frame's geometry table does ("Stack", not "stackMm") and calls the
+   frame list Bike Catalog. The stored message stays as it is: the checks above read the field from it. */
+function auditText(m){
+  const N=w=>{const k=auditKey(w),g=GEO_FIELDS.find(x=>auditKey(x[0])===k);return g?g[0]:k==='wheelbase'?'Wheelbase':w};let r;
+  if(r=m.match(/^必要 Geometry 欄位 ([A-Za-z]+) 沒有值$/))return localized(`${N(r[1])} has no value`,`${N(r[1])} 沒有值`);
+  if(r=m.match(/^([A-Za-z]+) ([\d.]+°?) 超出同車系範圍$/))return localized(`${N(r[1])} ${r[2]} is outside the range for this series`,`${N(r[1])} ${r[2]} 超出同車系範圍`);
+  if(r=m.match(/^([A-Za-z]+) 數值超出同車系範圍$/))return localized(`${N(r[1])} is outside the range for this series`,`${N(r[1])} 數值超出同車系範圍`);
+  if(r=m.match(/^([A-Za-z]+) 比 (\S+) 尺寸小，尺寸順序不合理$/))return localized(`${N(r[1])} is smaller than size ${r[2]}, so the size order is wrong`,`${N(r[1])} 比 ${r[2]} 尺寸小，尺寸順序不合理`);
+  if(r=m.match(/^官網有 (\S+) 尺寸，但車架清單沒有$/))return localized(`The official website lists size ${r[1]}, but Bike Catalog does not`,`官網有 ${r[1]} 尺寸，但車款目錄沒有`);
+  if(/^官網已上架，但 Frame List 找不到對應車架$/.test(m))return localized('Published on the official website, but no matching frame exists in Bike Catalog','官網已上架，但車款目錄找不到對應車架');
+  if(/^缺少踏板高度 stackHeightMm/.test(m))return localized('Pedal stack height is missing, so a default is used in calculations','缺少踏板高度，計算時改用預設值');
+  const fixed={'官網規格已更新，CMS 的坐墊資料尚未同步':'The official specs changed, but the saddle data in the CMS is not synced yet','官網圖片已更新，車架圖片仍是舊版':'The official website has a new image, but the frame image is still the old one','官網已下架，但 App 仍顯示這個坐墊':'Removed from the official website, but the App still shows this saddle','官網已下架，但 CMS 仍保留此車款':'Removed from the official website, but the CMS still keeps this model'};
+  if(fixed[m])return localized(fixed[m],m);
+  if(r=m.match(/^官網車名已改為 (.+)$/))return localized(`The official website renamed it ${r[1]}`,m);
+  return m}
 function auditRowHtml({issue,lead}){
   const o=auditObject(issue),done=issue.status==='closed',link=(o.kind||issue.category==='Catalog Sync')&&!done,photo=o.img?`<img src="${esc(o.img)}" alt="">`:bikeSvg('#8a9bb0');
   const name=link?`<button type="button" class="audit-name-link audit-name" data-audit-action="open:${issue.id}">${esc(o.name)}</button>`:`<span class="audit-name">${esc(o.name)}</span>`;
   const sev=done?`<span class="audit-sev audit-resolved">${icon('check',16)}${localized('Resolved','已解決')}</span>`:`<span class="audit-sev ${issue.severity}"><i class="audit-dot ${issue.severity}"></i>${severityLabel(issue.severity)}</span>`;
-  return `<tr class="${lead?'audit-lead':'audit-cont'}${link?' is-link':''}${done?' is-done':''}${issue.isNew?' audit-is-new':''}${auditFlash.has(issue.id)?' audit-flash':''}" ${link?`data-audit-row="${issue.id}"`:''}><td>${issue.isNew?'<span class="audit-new-dot"><span class="sr-only">新問題</span></span>':''}<div class="audit-obj"><span class="audit-thumb">${photo}</span><span class="audit-obj-text"><strong>${name}${o.size?`<span class="audit-size">${esc(o.size)}</span>`:''}</strong></span></div></td><td>${sev}</td><td class="audit-msg"><small>${esc(issue.category)}</small>${esc(issue.missing?localized(`${issue.missing} geometry ${issue.missing===1?'value':'values'} missing`,`還缺 ${issue.missing} 格 Geometry 數值`):issue.message)}</td><td class="audit-time">${esc(fmtDate(issue.firstSeen))}</td></tr>`}
+  return `<tr class="${lead?'audit-lead':'audit-cont'}${link?' is-link':''}${done?' is-done':''}${issue.isNew?' audit-is-new':''}${auditFlash.has(issue.id)?' audit-flash':''}" ${link?`data-audit-row="${issue.id}"`:''}><td>${issue.isNew?'<span class="audit-new-dot"><span class="sr-only">新問題</span></span>':''}<div class="audit-obj"><span class="audit-thumb">${photo}</span><span class="audit-obj-text"><strong>${name}${o.size?`<span class="audit-size">${esc(o.size)}</span>`:''}</strong></span></div></td><td>${sev}</td><td class="audit-msg"><small>${esc(issue.category)}</small>${esc(issue.missing?localized(`${issue.missing} geometry ${issue.missing===1?'value':'values'} missing`,`還缺 ${issue.missing} 格 Geometry 數值`):auditText(issue.message))}</td><td class="audit-time">${esc(fmtDate(issue.firstSeen))}</td></tr>`}
 
 auditPage=function(){
   const open=auditIssues.filter(x=>x.status==='open'),count=fn=>open.filter(fn).length,cats=[...new Set(open.map(x=>x.category))],today=auditToday();
