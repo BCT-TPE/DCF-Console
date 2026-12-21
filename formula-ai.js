@@ -3,6 +3,9 @@
      green, and only "Replace formula" puts it in the box (Undo in the toast).
    - Explain this formula: the formula in numbered steps, with a yellow line when something looks wrong.
    - Units are checked with the formula's own Valid check, without AI.
+   - (2026-12-21 review Rules 1–3) Waiting looks like AI: "Writing formula…", "Checking units…", a grey block where the formula
+     goes, and Stop. Explain reads the formula, shows it whole, then adds the steps one by one. The popover keeps its height.
+     "Edit request" goes back to the sentence; closing keeps a half-typed sentence until another formula is open.
    This prototype has no AI service: requests are read by simple rules (percent, add / subtract, round to, never below / above,
    multiply / divide), enough to show the flow. Example sentences are placeholders to confirm with PM. */
 (function(){
@@ -116,13 +119,24 @@ function check(expr){let tree;try{tree=parseExpression(expr)}catch(e){return {er
 
 /* ---------- the button and the popover ---------- */
 const EX=()=>[L('Subtract 10% of the femur length','減掉大腿長的 10%','减掉大腿长的 10%'),L('Round to 5 mm','四捨五入到 5 mm','四舍五入到 5 mm'),L('Never below 0','不要小於 0','不要小于 0')];
-let pop=null,btn=null,rec=null;
-function close(focus){if(rec){try{rec.stop()}catch(_){}rec=null}pop&&pop.remove();pop=null;if(btn){btn.setAttribute('aria-expanded','false');if(focus)btn.focus()}}
+let pop=null,btn=null,rec=null,timers=[],kept=null;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+const stopTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+const editorValue=()=>$('#expression-editor')?.value||'';
+/* a half-typed sentence stays while the same formula is open */
+const keep=()=>{const ta=pop&&pop.querySelector('#al-ai-text');if(ta)kept=ta.value.trim()?{text:ta.value,expr:editorValue()}:null};
+function close(focus){keep();stopTimers();if(rec){try{rec.stop()}catch(_){}rec=null}pop&&pop.remove();pop=null;if(btn){btn.setAttribute('aria-expanded','false');if(focus)btn.focus()}}
 function open(view,data){const wrapEl=document.querySelector('.al-formula');if(!wrapEl)return;close();pop=document.createElement('div');pop.className='al-ai-pop';pop.setAttribute('role','dialog');wrapEl.append(pop);btn?.setAttribute('aria-expanded','true');
   (view==='explain'?drawExplain:view==='result'?drawResult:drawWrite)(data||{})}
 const head=t=>`<div class="al-ai-head"><strong id="al-ai-title">${t}</strong><button type="button" class="icon-btn" data-ai-close aria-label="${L('Close','關閉','关闭')}">${CLOSE}</button></div>`;
-function bindClose(){pop.setAttribute('aria-labelledby','al-ai-title');pop.querySelector('[data-ai-close]')?.addEventListener('click',()=>close(true))}
-function drawWrite(d){const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* the formula sits inside a scrolling panel that would cut the popover off: it is placed on the page, above the AI button,
+   or below it when there is no room above */
+function place(){if(!pop||!btn)return;const b=btn.getBoundingClientRect(),box=btn.parentElement.getBoundingClientRect(),w=Math.min(440,box.width-24);
+  pop.style.width=w+'px';pop.style.left=Math.max(8,box.right-12-w)+'px';const h=pop.offsetHeight,top=(document.querySelector('#app .global-header')?.getBoundingClientRect().bottom||0)+8;
+  pop.style.top=(b.top-12-h>=top?b.top-12-h:b.bottom+12)+'px'}
+function bindClose(){place();pop.setAttribute('aria-labelledby','al-ai-title');pop.querySelector('[data-ai-close]')?.addEventListener('click',()=>close(true))}
+function drawWrite(d){stopTimers();pop.classList.remove('is-waiting');pop.style.minHeight='';const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(d.text===undefined&&kept&&kept.expr===editorValue())d={...d,text:kept.text};kept=null;
   pop.innerHTML=`${head(L('Write a new formula','寫一個新公式','写一个新公式'))}<p class="al-ai-sub">${L('Type or say what you need in your own words. AI turns it into a formula.','用自己的話打字或說出要算什麼，AI 會寫成公式。','用自己的话打字或说出要算什么，AI 会写成公式。')}</p>
     <div class="al-ai-ask"><textarea id="al-ai-text" rows="3" aria-label="${L('What should the formula do?','公式要算什麼？','公式要算什么？')}" placeholder="${esc(L('e.g. Subtract 10% of the femur length from the result','例如：結果再減掉大腿長的 10%','例如：结果再减掉大腿长的 10%'))}">${esc(d.text||'')}</textarea>
       <div class="al-ai-ask-acts">${Rec?`<button type="button" class="icon-btn" data-ai-mic aria-label="${L('Say it','用說的','用说的')}" aria-pressed="false">${MIC}</button>`:''}<button type="button" class="al-ai-send" data-ai-send aria-label="${L('Write formula','寫出公式','写出公式')}">${UP}</button></div></div>
@@ -133,29 +147,47 @@ function drawWrite(d){const Rec=window.SpeechRecognition||window.webkitSpeechRec
   const sync=()=>{send.disabled=!ta.value.trim()};sync();ta.addEventListener('input',sync);
   const go=()=>{const t=ta.value.trim();if(!t)return;const cur=$('#expression-editor')?.value||'';const next=write(t,cur);
     if(!next||next.trim()===cur.trim())return drawWrite({text:t,err:L("Couldn't turn this into a formula. Name the value and the change, like the examples below.",'無法寫成公式。請寫出要用哪個數值、怎麼改，可參考下方範例。','无法写成公式。请写出要用哪个数值、怎么改，可参考下方范例。')});
-    drawResult({text:t,next,cur})};
+    drawWriting({text:t,next,cur})};
   send.onclick=go;ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}});
   pop.querySelectorAll('[data-ai-ex]').forEach(b=>b.onclick=()=>{ta.value=b.textContent;sync();ta.focus()});
-  pop.querySelector('[data-ai-explain]').onclick=()=>drawExplain({});
+  pop.querySelector('[data-ai-explain]').onclick=()=>{keep();drawExplain({})};
   const mic=pop.querySelector('[data-ai-mic]');if(mic)mic.onclick=()=>{if(rec){rec.stop();return}rec=new Rec();rec.lang=isEn()?'en-US':'zh-TW';rec.interimResults=true;
     mic.setAttribute('aria-pressed','true');mic.classList.add('is-on');const base=ta.value?ta.value.trim()+' ':'';
     rec.onresult=e=>{ta.value=base+[...e.results].map(r=>r[0].transcript).join('');sync()};rec.onend=rec.onerror=()=>{rec=null;mic.setAttribute('aria-pressed','false');mic.classList.remove('is-on')};try{rec.start()}catch(_){rec=null}};
   ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}
-function drawExplain(){const area=$('#expression-editor'),expr=area?area.value:'',c=check(expr);
+const formulaBlock=(label,code,extra='')=>`<div class="al-ai-label"><span>${label}</span>${extra}</div><pre class="al-ai-code">${code}</pre>`;
+function drawExplain(){stopTimers();pop.classList.remove('is-waiting');pop.style.minHeight='';const area=$('#expression-editor'),expr=area?area.value:'',c=check(expr);
   let body='';if(!c.tree)body=`<p class="wf-field-error" role="alert">${esc(c.err)}</p>`;
   else{const s=steps(c.tree),warn=c.err||(!refs(c.tree).length?L('This formula uses no inputs, so it always gives the same result.','這個公式沒有用到任何輸入，結果永遠一樣。','这个公式没有用到任何输入，结果永远一样。'):'');
-    body=`<ol class="al-ai-steps">${s.map(x=>`<li>${x}</li>`).join('')}</ol>${warn?`<div class="notice warning al-ai-warn" role="status">${icon('info',17)}<div>${esc(warn)}</div></div>`:''}`}
-  pop.innerHTML=`${head(L('Explain this formula','說明這個公式','说明这个公式'))}${body}${readOnly()?'':`<button type="button" class="go-link al-ai-change" data-ai-change>${L('Change this formula','修改這個公式','修改这个公式')}${icon('arrow',16)}</button>`}`;
-  bindClose();pop.querySelector('[data-ai-change]')?.addEventListener('click',()=>drawWrite({}));pop.querySelector('[data-ai-close]').focus()}
-function drawResult(d){const c=check(d.next),used=c.tree?refs(c.tree):[],before=(()=>{try{return refs(parseExpression(d.cur))}catch(_){return []}})();
-  pop.innerHTML=`${head(esc(d.text))}<div class="al-ai-result"><div class="al-ai-label"><span>${L('Suggested formula','建議的公式','建议的公式')}</span>${c.err?'':`<span class="syntax-ok">✓ ${L('Valid','語法正確','语法正确')}</span>`}</div>
-    <pre class="al-ai-code">${diff(d.cur,d.next)}</pre>${c.err?`<p class="wf-field-error" role="alert">${esc(c.err)}</p>`:''}
+    body=`<ol class="al-ai-steps">${s.map(x=>`<li class="al-ai-pending">${x}</li>`).join('')}</ol>${warn?`<div class="notice warning al-ai-warn al-ai-pending" role="status">${icon('info',17)}<div>${esc(warn)}</div></div>`:''}`}
+  pop.innerHTML=`${head(L('Explain this formula','說明這個公式','说明这个公式'))}<div class="al-ai-result">${formulaBlock(L('Formula','公式','公式'),esc(expr),c.tree?`<span class="al-ai-status" role="status"><span class="al-ai-star">${SPARK}</span>${L('Reading formula…','正在讀公式…','正在读公式…')}</span>`:'')}</div>${body}${readOnly()?'':`<button type="button" class="go-link al-ai-change" data-ai-change>${L('Change this formula','修改這個公式','修改这个公式')}${icon('arrow',16)}</button>`}`;
+  bindClose();pop.querySelector('[data-ai-change]')?.addEventListener('click',()=>drawWrite({}));pop.querySelector('[data-ai-close]').focus();
+  /* the steps come in one by one, then the warning; their space is kept from the start, so the popover does not grow */
+  const items=[...pop.querySelectorAll('.al-ai-steps li,.al-ai-warn')],status=pop.querySelector('.al-ai-status');if(!items.length)return;
+  const show=el=>{el.classList.remove('al-ai-pending');if(!calm())el.classList.add('al-ai-rise')};
+  if(calm()){items.forEach(show);status?.remove();return}
+  items.forEach((el,i)=>later(()=>{show(el);if(i===items.length-1)status?.remove()},500+i*350))}
+/* waiting for AI: the sentence as the title, the formula's place in grey, Stop goes back to the sentence */
+function drawWriting(d){stopTimers();
+  /* same height as the result it turns into: draw the result once to measure it */
+  drawResult(d);const h=pop.offsetHeight;pop.classList.add('is-waiting');pop.style.minHeight=h+'px';
+  pop.innerHTML=`${head(esc(d.text))}<div class="al-ai-result">${formulaBlock(`<span class="al-ai-status" role="status"><span class="al-ai-star">${SPARK}</span><span data-ai-step>${L('Writing formula…','正在寫公式…','正在写公式…')}</span></span>`,'','').replace('<pre class="al-ai-code"></pre>','<div class="al-ai-code al-ai-wait" aria-hidden="true"><i></i><i></i></div>')}<p class="al-ai-uses al-ai-wait-line" aria-hidden="true"><i></i></p></div>
+    <div class="al-ai-acts"><button type="button" class="btn" data-ai-stop>${L('Stop','停止','停止')}</button></div>`;
+  bindClose();const stop=pop.querySelector('[data-ai-stop]');stop.onclick=()=>drawWrite({text:d.text});stop.focus();
+  later(()=>{const st=pop&&pop.querySelector('[data-ai-step]');if(st)st.textContent=L('Checking units…','正在檢查單位…','正在检查单位…')},1000);
+  later(()=>drawResult({...d,fresh:true}),1800)}
+function drawResult(d){stopTimers();pop.classList.remove('is-waiting');pop.style.minHeight='';const c=check(d.next),used=c.tree?refs(c.tree):[],before=(()=>{try{return refs(parseExpression(d.cur))}catch(_){return []}})();
+  pop.innerHTML=`${head(esc(d.text))}<div class="al-ai-result${d.fresh&&!calm()?' al-ai-rise':''}">${formulaBlock(L('Suggested formula','建議的公式','建议的公式'),diff(d.cur,d.next),c.err?'':`<span class="syntax-ok">✓ ${L('Valid','語法正確','语法正确')}</span>`)}
+    ${c.err?`<p class="wf-field-error" id="al-ai-err">${esc(c.err)}</p>`:''}
     ${used.length?`<p class="al-ai-uses">${L('Uses: ','使用：','使用：')}${used.map(r=>before.includes(r)?esc(capName(r)):`<strong>${esc(capName(r))}</strong>`).join(' · ')}</p>`:''}</div>
-    <div class="al-ai-acts"><button type="button" class="btn" data-ai-keep>${L('Keep current','保留原本的','保留原本的')}</button><button type="button" class="btn primary" data-ai-replace ${c.err?'disabled':''}>${L('Replace formula','取代公式','取代公式')}</button></div>`;
+    <div class="al-ai-acts"><button type="button" class="go-link al-ai-edit" data-ai-edit>${L('Edit request','修改需求','修改需求')}</button><button type="button" class="btn" data-ai-keep>${L('Keep current','保留原本的','保留原本的')}</button><button type="button" class="btn primary" data-ai-replace>${L('Replace formula','取代公式','取代公式')}</button></div>`;
   bindClose();pop.querySelector('[data-ai-keep]').onclick=()=>close(true);
-  pop.querySelector('[data-ai-replace]').onclick=()=>{const old=d.cur;set(d.next);close(true);
+  pop.querySelector('[data-ai-edit]').onclick=()=>drawWrite({text:d.text});
+  /* the main button is never disabled: with a problem it marks the formula and says what is wrong */
+  pop.querySelector('[data-ai-replace]').onclick=()=>{if(c.err){const code=pop.querySelector('pre.al-ai-code'),e=pop.querySelector('#al-ai-err');code.classList.add('is-invalid');if(e){e.setAttribute('role','alert');e.textContent=e.textContent}pop.querySelector('[data-ai-edit]').focus();return}
+    const old=d.cur;kept=null;set(d.next);close(true);
     DcfToast.show($('#toast'),L('Formula replaced','已取代公式','已取代公式'),{label:L('Undo','復原','复原'),go:()=>{set(old);DcfToast.show($('#toast'),L('Change undone','已復原','已复原'))}})};
-  pop.querySelector('[data-ai-replace]').focus()}
+  pop.querySelector(c.err?'[data-ai-edit]':'[data-ai-replace]').focus()}
 function set(v){const a=$('#expression-editor');if(!a)return;a.value=v;a.dispatchEvent(new Event('input',{bubbles:true}))}
 
 /* the round AI button sits in the formula box's bottom-right corner; the arrow inside the popover is the one that sends */
@@ -164,6 +196,7 @@ function addButton(){const w=document.querySelector('.al-formula');if(!w||w.quer
   btn.setAttribute('aria-label',readOnly()?L('Explain this formula with AI','用 AI 說明這個公式','用 AI 说明这个公式'):L('Write or explain the formula with AI','用 AI 寫或說明公式','用 AI 写或说明公式'));btn.innerHTML=SPARK;
   btn.onclick=()=>pop?close(true):open(readOnly()?'explain':'write');w.append(btn);w.classList.add('has-ai')}
 const baseBind=bindAlgorithm;bindAlgorithm=function(){const r=baseBind.apply(this,arguments);pop=null;addButton();return r};
+addEventListener('scroll',()=>pop&&place(),true);addEventListener('resize',()=>pop&&place());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop){e.stopPropagation();close(true)}},true);
 document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&!(btn&&btn.contains(e.target)))close()});
 })();

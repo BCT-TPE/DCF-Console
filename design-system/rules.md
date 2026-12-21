@@ -53,7 +53,6 @@
 
 - 勾選框放在每列最左邊，排成一直欄。勾了立刻生效，跳 Toast，不跑骨架。
 - 例外：車架還缺 Geometry、尺寸表或演算法時，勾 App 顯示先跳確認「Show <name> in the App?」，寫出缺什麼，按鈕是 `Cancel` 和 `Show in App`（2026-12-18，好用度 5）。
-- 群組列的勾選框改底下全部，不跳確認。
 - 表頭全選先跳確認框，只改目前清單上看得到的列。按鈕是 `Cancel` 加 `Show all`／`Hide all`。
 
 ## 側邊面板
@@ -112,13 +111,14 @@
 - **頁面內距**（2026-12-16）：內容區 24px 36px 36px。1200px 以下左右 24px，770px 以下 20px 16px 32px。
 - **指派只在 Frames 清單做**（2026-12-16 會議 1、3）：Bike Catalog（會議 2，原本叫 Equipment，中文「車款目錄」）的分頁是 Frames、Pedals、Saddles、Categories，全部靠左。沒有指派頁，舊連結會轉到 Frames。其他頁的「Assign a size chart」直接打開那一台的 Size chart 下拉。
 - **上方導覽順序**（會議 4）：Audit Center、Bike Catalog、Fitting Workspace、Rules Library、API。
-- **有 Critical 時**（會議 8）：每頁標題上方一條紅色 Notice，例如「5 critical issues may affect fitting results. Review in Audit Center」，跟著頁面捲走，不黏在上面。Audit Center 自己那頁不顯示。導覽的 Audit Center 後面加紅色數字。Warning、Info 不算。點連結進 Audit Center 時只看 Critical。
+- **有 Critical 時**（會議 8，2026-12-21 Candace 2 改）：導覽的 Audit Center 後面加紅色數字，滑過用黑底提示寫「4 critical issues may affect fitting results.」（中文「4 個重大問題可能影響 Fitting 結果。」）。頁面上方不放紅色 Notice，數字已經說了。Warning、Info 不算。
 - **Audit 自動更新**（會議 9、10）：沒有 Close、沒有 AUD 編號、沒有 Open／Closed 分頁和 Action 欄。每次存檔都重新檢查，解決的自動離開清單，問題再出現就自動回來。Toast 寫結果，例如「Changes saved. 1 issue resolved. Back to Audit Center」。程式在 `dcf-audit.js`。
-- **解決的問題不忽然消失**（會議 12）：那一列留在原位，改成綠勾「Resolved」和灰字，離開這頁後才收進清單上方的「2 resolved today · Show」。時間分開寫：「Last full scan: … · Updated 2 min ago」，Updated 只在存檔改變清單時出現。表格欄寬固定，Show／Hide 或篩選時不會跳動。
+- **解決的問題不忽然消失**（會議 12）：那一列留在原位，改成綠勾「Resolved」和灰字，離開這頁或按 Scan now 後才收進清單上方的「2 resolved today · Show」（Candace 1）。掃描發現問題又出現，就變回原本的等級。按 Show 時，今天解決的列在清單最上面。時間分開寫：「Last full scan: … · Updated 2 min ago」，Updated 只在存檔改變清單時出現。表格欄寬固定，Show／Hide 或篩選時不會跳動。
 - **全部清空**（會議 11）：不顯示表格，改成綠勾、「All clear」、一句檢查了什麼，下面列今天解決的。鈴鐺和導覽的數字一起消失。Scan now 在三個數字那一排的最右邊，按鈕下緣對齊數字下緣。
 - **Parameters & functions**（會議 6）：編輯 Draft 時一直顯示在公式右邊，1200px 以下排到下面。
 - **Hidden 的資料**（Frames、Pedals、Saddles）：名稱改灰色 `#56657A`、weight 500，縮圖透明度 45%。勾選框和狀態文字不變淡，整列一樣可以點、可以編輯。
 - **並排的固定區塊**：捲動後停在同一條線，頁首下方 16px（Frames 篩選列和車架面板都是 72px）。
+- **打開面板後的自動捲動**（2026-12-21 Equipment 1）：捲完時分頁列如果一半在頁首下面，就再捲一點讓它全部藏起來（或大半還看得到時全部露出來），頁首下方不會露出一段藍色底線。只在剛打開面板時調整，使用者自己捲不動它。
 - **分類圖示**：清單（32px）和預覽面板（64px）用同一個圖示，寫在 `dcf-bridge.js` 的 `CAT_ICON`。
 - **要先做別的步驟才會出現的區塊**：放虛線框，寫出要先做什麼，例如「Select available sizes to enter geometry.」。
 - **Frame 下拉**（Workspace，標籤寫「Frame」）：照年份分組，新的在上面。「Select a frame」只當提示文字，不放進選項。沒有尺寸表的車架還是可以選，右邊加灰色小標籤 `No size chart`，第 2 步寫「This frame has no size chart」並連到 Size Chart Assignment。
@@ -154,6 +154,7 @@
 - **尺寸表的數字**：Edit size range／Add size 離開欄位就檢查，身高 100 到 230 cm、Inseam 50 到 110 cm，超出變紅、不能存（範圍待 DCF 確認）。兩個尺寸重疊超過 5 cm，表格下方和 Publish 視窗出現黃色提醒。Publish 視窗列出和上一個 Published 版本不同的數字（好用度 10）。
 - **Catalog Sync 的問題**：每一列都能點。官網有、清單沒有 → 打開 Add frame 並帶好名稱和年份；官網多了尺寸 → Edit frame 並標出那個尺寸；圖片換了 → Edit frame 並停在圖片（好用度 12）。
 - **Email 通知還沒設定**：一進來從鈴鐺下方跳出小框「Email notifications are off」，按鈕 `Set up email` 和 `Don't remind me`，× 只關這一次。鈴鐺選單最上面一直有這一列。存好 email 以後兩個都不再出現。Audit Center 的連結叫「Scan & email settings」（Candace 1）。
+  - 開始做事就自己收回鈴鐺（2026-12-21 好用度 1）：捲動頁面、打開面板或對話框時，小框收起來，這次造訪不再跳，鈴鐺選單裡那一列還在。小框不會蓋住面板的 Edit 和 ⋯。
 - **新增車架後的下一步**：toast 照缺的順序帶下一步：先 `Add geometry`（打開 Edit frame 停在第一格），有 Geometry 才是 `Assign a size chart`。面板沒有 Geometry 時寫「No geometry yet.」加 `Add geometry →` 連結。
 - **一次改很多台的 App 顯示**：年份、品牌、車種那層的勾選框先問「Show 7 frames in the App?」／「Hide 7 frames from the App?」，說幾台還缺資料；做完的 toast 有 `Undo`，回到每台原本的狀態。
 - **尺寸不符的清單**：紅點 = App 會推薦這台車沒有的尺寸，黃點 = 這台車有的尺寸永遠不會被推薦；紅的排前面。車名點了到 Bike Catalog 打開那一台。全部對上時標籤是綠色，不列清單。
@@ -168,6 +169,10 @@
   - Explain 用 1、2、3 步驟說明，有疑慮時一行黃色提醒。Published 的版本按 AI 只會說明。
   - 單位檢查不靠 AI，併進 Valid：mm 和 ° 相加減、cos/sin/tan 用到 mm 都直接顯示錯誤。
   - 原型沒有接 AI，是用規則讀懂百分比、加減、四捨五入到、不小於／不大於、乘除。範例句子和說明文字要跟 PM 確認。
+  - **等待**（12/21 review Rules 3）：標題換成剛剛那句話，星星輕輕閃，「Writing formula…」約 1 秒後換「Checking units…」，公式的位置放灰色骨架（同骨架 loading 的顏色）。約 1.8 秒後結果淡入。等待時只有 `Stop`，按了回到打字框，那句話還在。從 loading 到結果視窗高度不變。系統設定減少動態時不閃、不淡入。接上 AI 後：等太久寫「This is taking longer than usual.」，失敗寫「Couldn't write the formula. Try again」並留著那句話。
+  - **結果可以回去改**（Rules 2）：結果左下角 `Edit request` 回到打字框，原本那句還在。打到一半關掉，字留著，換到別的公式才清掉。`Replace formula` 不停用：公式有錯時按下去，公式框標紅、焦點移到 `Edit request`。
+  - **說明時看得到公式**（Rules 1）：Explain 最上面放完整公式（跟 Suggested formula 同樣式），標籤旁寫「Reading formula…」，1、2、3 步驟一條一條出現，位置一開始就留好，視窗不變高。
+  - 視窗放在 AI 按鈕上方，上方空間不夠時放下方，不會被面板的捲動區切掉。
 - **稽核訊息用欄位名稱**（12/21 demo 檢查）：問題描述寫車架表格上的名稱（`Stack`、`Seat Tube Angle`），不寫程式欄位名（`stackMm`）；車架清單一律叫 Bike Catalog（中文：車款目錄），不再寫 Frame List。存的訊息不變，只改顯示（`dcf-audit.js` 的 `auditText`）。
 - **Edit frame 的尺寸標題不離開畫面**（12/21 demo 檢查）：Geometry 表往下捲時，XS／S／M 那一列停在搜尋框下方，跳到缺值時看得出是哪個尺寸（`dcf-bridge.js` 的 `geoHead`）。
 - **英文介面不出現中文**：12/21 全站（各頁、預覽面板、編輯表單、對話框、API 四個分頁）掃過一次，沒有中文。

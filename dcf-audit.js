@@ -3,7 +3,7 @@
    - Nobody closes an issue by hand. Every save checks the open issues again; what is solved closes itself, and opens again if the
      problem comes back.
    - The list only has open issues: no AUD number, no Open / Closed tabs, no Action column.
-   - A solved issue stays in its place as "Resolved" until the user leaves the page. After that it is under "N resolved today".
+   - A solved issue stays in its place as "Resolved" until the user leaves the page or scans. After that it is under "N resolved today".
    - "Last full scan" only changes with a scan; "Updated" is the last time a save changed the list. */
 let auditReady=false,auditDone=0,auditJust=new Set(),auditShown=new Set(),auditTodayOpen=false;
 const auditKey=n=>String(n).toLowerCase().replace(/[^a-z]/g,'').replace(/(mm|deg)$/,'');
@@ -87,7 +87,9 @@ function auditLeave(){auditShown.forEach(id=>auditJust.delete(id));auditShown.cl
 
 /* a demo scan never finds an empty value: those are already in the list, saving finds them */
 (function(){const base=auditScanFindings,real=x=>!auditSingle(x);
-  auditScanFindings=function(){let out=[];for(let i=0;i<40&&!out.length;i++)out=base().filter(real);return out.map(auditRemember)}})();
+  /* (2026-12-21 review Candace 1) a scan shows the latest result: rows shown as Resolved go under "N resolved today", and a
+     solved issue that is back opens again */
+  auditScanFindings=function(){auditRecheck();auditJust.clear();auditShown.clear();auditTodayOpen=false;let out=[];for(let i=0;i<40&&!out.length;i++)out=base().filter(real);return out.map(auditRemember)}})();
 
 /* the manager's order (worst first, same item together, new ones on top); just-resolved rows keep their place */
 auditRows=function(){
@@ -137,7 +139,7 @@ auditPage=function(){
   const n=(k,en,zh)=>localized(`${db[k].length} ${db[k].length===1?en:en+'s'}`,`${db[k].length} ${zh}`),done=x=>({issue:x,lead:true});
   const bar=today.length?`<div class="audit-tools"><span class="audit-today">${localized(`${today.length} resolved today`,`今天解決 ${today.length} 個`)}</span>${!clear&&rest.length?`<button type="button" class="text-link" data-audit-today aria-expanded="${auditTodayOpen}">${auditTodayOpen?localized('Hide','收合'):localized('Show','顯示')}</button>`:''}</div>`:'';
   const body=clear?`<section class="card audit-card audit-clear"><div class="empty"><div class="empty-icon">${icon('check',28)}</div><h3>${localized('All clear','全部完成')}</h3><p>${localized(`No open issues in ${n('frames','frame','')}, ${n('pedals','pedal','')} and ${n('saddles','saddle','')}.`,`${n('frames','','台車架')}、${n('pedals','','個踏板')}、${n('saddles','','個坐墊')}都沒有待處理的問題。`)}</p></div></section>${today.length?`<section class="card audit-card audit-today-card">${bar}${table('',today.map(done))}</section>`:''}`
-    :`<section class="card audit-card">${bar}${filtered?`<p class="audit-result">${rows.length} 筆符合篩選 <button type="button" data-audit-clear>Clear</button></p>`:''}${rows.length?table(head,rows.concat(auditTodayOpen?rest.map(done):[])):`<div class="audit-table-wrap"><table class="audit-table">${cols}${head}<tbody><tr><td colspan="4" class="audit-empty">${eqNoMatch('issues','data-eq-audit-clear')}</td></tr></tbody></table></div>`}</section>`;
+    :`<section class="card audit-card">${bar}${filtered?`<p class="audit-result">${rows.length} 筆符合篩選 <button type="button" data-audit-clear>Clear</button></p>`:''}${rows.length?table(head,(auditTodayOpen?rest.map(done):[]).concat(rows)):`<div class="audit-table-wrap"><table class="audit-table">${cols}${head}<tbody><tr><td colspan="4" class="audit-empty">${eqNoMatch('issues','data-eq-audit-clear')}</td></tr></tbody></table></div>`}</section>`;
   return '<div class="audit-hero">'+header('Audit Center',`<span class="audit-sched">${localized('Last full scan: ','最近完整掃描：')}<span>${esc(fmtDateTime(auditSettings.lastScan))}</span>${up}</span>${infoTip('同一個問題再次掃到只會更新時間，不會重複新增。','掃描規則')}<button type="button" class="text-link" id="audit-settings-inline">${localized('Scan & email settings','掃描與 Email 設定')}</button>`)
     +`<div class="audit-sum-row"><section class="audit-summary" aria-label="問題摘要">${card('critical','重大問題')}${card('warning','警告')}${card('info','資訊')}</section><button type="button" class="btn primary audit-scan-btn" id="audit-scan">立即掃描</button></div></div>`+body};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-audit-today]')){auditTodayOpen=!auditTodayOpen;render();$('[data-audit-today]')?.focus()}});

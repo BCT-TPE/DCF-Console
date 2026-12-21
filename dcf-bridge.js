@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='244';
+  const VERSION='247';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -369,6 +369,20 @@ return {
   const emailOff=()=>!!(api&&api.emailOn&&!api.emailOn());
   const emailSetup=()=>{document.querySelector('.email-nudge')?.remove();load().then(a=>{if(routeOf()!=='audit')document.querySelector('[data-module-target="audit"]')?.click();
     let n=0;const go=()=>{if((host.hidden||!root.querySelector('#audit-settings-inline'))&&n++<60)return setTimeout(go,50);a.auditSettings()};setTimeout(go,50)})};
+  /* (2026-12-21 review Ease of use 1) the box goes back into the bell (same row there) once the user starts working: scrolling,
+     or opening a panel or a dialog, so it never covers a panel's Edit. Closed like the × does, for this visit */
+  const nudgeAway=()=>{const box=document.querySelector('.email-nudge');if(!box)return;sessionStorage.setItem(NUDGE_CLOSED,'1');box.remove()};
+  addEventListener('scroll',nudgeAway,true);root.addEventListener('scroll',nudgeAway,true);
+  new MutationObserver(()=>{if(document.querySelector('.email-nudge')&&(root.querySelector('.drawer,.modal-backdrop')||document.querySelector('.modal-backdrop')))nudgeAway()}).observe(root,{childList:true,subtree:true});
+  /* (2026-12-21 review Equipment 1) opening a frame panel scrolls the page so the panel has room. When that leaves the page tabs
+     half under the header, a strip of the blue underline shows below the logo: finish the scroll so the tabs are fully hidden,
+     or fully shown when most of them still is. Only right after a panel opens, never while the user scrolls */
+  let tabFixUntil=0,tabFixT=0;
+  new MutationObserver(()=>{const d=root.querySelector('.drawer');if(d&&!d.__tabFix){d.__tabFix=1;tabFixUntil=Date.now()+2000}}).observe(root,{childList:true,subtree:true});
+  addEventListener('scroll',()=>{if(Date.now()>tabFixUntil)return;clearTimeout(tabFixT);tabFixT=setTimeout(()=>{
+    const bar=root.querySelector('.page-tab')?.parentElement,head=document.querySelector('#app .global-header');if(!bar||!head)return;
+    const b=bar.getBoundingClientRect(),h=head.getBoundingClientRect().bottom;if(!(b.top<h&&b.bottom>h))return;
+    tabFixUntil=0;const shown=b.bottom-h,hidden=h-b.top;scrollBy({top:shown<=hidden?shown:-hidden})},150)},{passive:true});
   function emailNudge(actions,bell){let box=document.querySelector('.email-nudge');
     const on=emailOff()&&!bell.open&&!localStorage.getItem(NUDGE_OFF)&&!sessionStorage.getItem(NUDGE_CLOSED)&&!document.querySelector('.modal-backdrop');
     if(!on){box&&box.remove();return}
@@ -379,18 +393,13 @@ return {
       box.querySelector('[data-email-setup]').onclick=emailSetup}
     if(box.parentNode!==actions)actions.append(box);
     box.style.right=Math.max(0,actions.getBoundingClientRect().right-bell.getBoundingClientRect().right)+'px'}
-  /* (2026-12-16 meeting 8) critical issues show on every page: a red notice above the page title (not on Audit Center itself)
-     and a red count on the Audit Center tab. Only for critical; none = neither shows. */
+  /* (2026-12-16 meeting 8) critical issues show on every page as a red count on the Audit Center tab. Only for critical; none = neither shows. */
   function critAlert(){const frame=document.querySelector('#app .app-frame'),head=frame&&frame.querySelector('.global-header');if(!head)return;
     let n=0;if(api)n=api.audit().critical;else try{n=(JSON.parse(localStorage.getItem('fitting-audit-lab-v1'))||[]).filter(x=>x.status==='open'&&x.severity==='critical'&&x.category!=='Algorithm'&&x.category!=='API Output').length}catch{}
     const tab=head.querySelector('[data-module-target="audit"]');let c=tab&&tab.querySelector('.nav-crit');
-    if(tab&&!n)c&&c.remove();else if(tab){if(!c){c=document.createElement('span');c.className='page-tab-count nav-crit';tab.append(c)}c.textContent=n;c.setAttribute('aria-label',T(`${n} critical`,`${n} 個重大問題`,`${n} 个重大问题`))}
-    let bar=document.querySelector('.site-alert');const dcf=document.body.classList.contains('dcf-on'),on=n&&!(routeOf()==='audit'||typeof page!=='undefined'&&page==='audit');if(!on){bar&&bar.remove();return}
-    if(!bar){bar=document.createElement('div');bar.className='site-alert';bar.setAttribute('role','status');bar.onclick=e=>{if(!e.target.closest('button'))return;load().then(a=>{a.auditOnly('critical');location.hash='#audit'})}}
-    /* it scrolls away with the page: on the DCF pages #app is the sticky header, so the notice goes under it */
-    const before=dcf?document.getElementById('app'):head;if(bar.previousElementSibling!==before)before.after(bar);
-    const html=`<div class="notice wf-alert">${icon('info',18)}<p><strong>${T(`${n} critical ${n===1?'issue':'issues'}`,`${n} 個重大問題`,`${n} 个重大问题`)}</strong> ${T('may affect fitting results.','可能影響 Fitting 結果。','可能影响 Fitting 结果。')} <button type="button" class="notice-link">${T('Review in Audit Center','到稽核中心查看','到审计中心查看')}</button></p></div>`;
-    if(bar.dataset.k!==html){bar.dataset.k=html;bar.innerHTML=html}}
+    if(tab&&!n)c&&c.remove();else if(tab){if(!c){c=document.createElement('span');c.className='page-tab-count nav-crit';tab.append(c)}c.textContent=n;c.setAttribute('aria-label',T(`${n} critical`,`${n} 個重大問題`,`${n} 个重大问题`));c.dataset.rfTip=T(`${n} critical ${n===1?'issue':'issues'} may affect fitting results.`,`${n} 個重大問題可能影響 Fitting 結果。`,`${n} 个重大问题可能影响 Fitting 结果。`)}
+    /* (2026-12-21 review Candace 2) no red notice above the page title: the count on the tab says it, and hovering it explains */
+    document.querySelector('.site-alert')?.remove()}
   const menuRender=render;render=function(){menuRender.apply(this,arguments);headerMenus();critAlert()};
   root.addEventListener('submit',e=>{if(e.target.id==='audit-settings-form')setTimeout(headerMenus)});
   /* leaving Audit Center: rows shown as Resolved are no longer kept in the list */

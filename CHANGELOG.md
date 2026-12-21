@@ -25,6 +25,17 @@ git config core.hooksPath .githooks
   - API 選中版本標籤白底、尺寸統一 XS / S / M、Categories 搜尋提示
   - Rider profile / 騎士身體資料、Shared input 說明文字精簡
   - Frame Configuration 結果標籤縮短，偏差改成一列並加 Normal / Out of range 標籤
+- 12/21 review：Candace 1、2，Formula AI Rules 1–3，第三組小修，拿掉 Add API
+  - Candace 1：按 Scan now 後 Resolved 收進「resolved today」，Show 時列在最上面
+  - Candace 2：拿掉每頁上方紅色提示列，滑過導覽紅色數字顯示說明
+  - Rules 3：Formula AI 等待狀態（Writing formula…、Checking units…、骨架、Stop），高度不變
+  - Rules 2：結果加 Edit request、保留打到一半的字、Replace formula 不停用
+  - Rules 1：Explain 上方放完整公式，步驟一條一條出現
+  - Formula AI 視窗改放在按鈕上方或下方，不被面板切掉
+  - Parameters 分頁底線改品牌藍，rules.md 刪掉互相矛盾的規則
+  - Email 提醒在捲動或打開面板時收回鈴鐺
+  - 打開車架面板後，分頁不會半卡在 header 下
+  - API 頁拿掉 Add API 按鈕
 
 ## 2026-12-18
 
