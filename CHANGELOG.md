@@ -21,6 +21,10 @@ git config core.hooksPath .githooks
   - Workspace 第 1 步和 API 頁改讀已發布的 USA 表，並寫出版本，例如 USA · Male · v1.1；發布後清掉舊結果
   - Duplicate to 下一年後，車架清單和數字馬上更新，展開並選到新車
   - Workspace 車架缺 Geometry 的提醒合併成一則
+- 12/22 review：Equipment 2 Audit 車名加年份、Equipment 3 清單和面板說法一致、Rules 2 演算法發布前列出改了哪些公式
+  - Audit 和鈴鐺的車名加年份；問題跟著車架 ID 走，同名不同年份時會開對的那一台
+  - App visibility 不算待辦，資料齊了清單和面板都寫 Ready；清單改寫 N to do，變窄時車架編號保持完整
+  - 演算法發布視窗列出改過的公式（新的部分標綠）、新增或移除的輸出、改過的參數值
 
 ## 2026-12-21
 

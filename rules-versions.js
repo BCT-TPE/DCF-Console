@@ -205,6 +205,21 @@ function syncPublish(){const b=document.getElementById('studio-publish');if(b)b.
 function showPublishProblem(msg){const ed=document.getElementById('expression-editor');if(ed){ed.classList.add('invalid');/* reuse the editor's own error line when it has one; it turns red */const own=document.getElementById('expression-error');if(own){own.textContent=msg;own.classList.add('rv-on')}else{const f=ed.closest('.field')||ed.parentElement;let e=f.querySelector('.rv-pub-error');if(!e){e=document.createElement('small');e.className='field-error on rv-pub-error';f.append(e)}e.textContent=msg}ed.scrollIntoView({block:'center',behavior:'smooth'});ed.focus({preventScroll:true})}
   if(typeof toast==='function')toast(L(`Can't publish yet: ${msg}`,`還不能發布：${msg}`,`还不能发布：${msg}`))}
 document.addEventListener('input',e=>{if(e.target.id==='expression-editor')setTimeout(syncPublish,50)});
+/* (2026-12-22 review Rules 2) the Publish dialog lists what the Draft changes: every formula with the version it replaces above it and
+   the new part in green (same as the Formula AI result), outputs added or removed, and parameters with another value */
+const algoChanges=(old,v)=>{if(!old)return '';
+  const name=o=>{const n=o.name||o.key;return esc(appLanguage==='en'&&window.i18nConvert?window.i18nConvert(n):n)},list=x=>new Map(Object.entries(x.categories||{}).flatMap(([c,g])=>(g.outputs||[]).map(o=>[c+':'+o.key,o])));
+  const a=list(old),b=list(v),draft=L('Draft','草稿','草稿'),out=[];
+  const line=(label,code)=>`<div class="rv-formula-line"><span>${label}</span><pre class="al-ai-code">${code}</pre></div>`,block=(title,tag,body)=>out.push(`<div class="rv-formula"><p><strong>${title}</strong>${tag?`<span class="pill">${tag}</span>`:''}</p>${body}</div>`);
+  for(const [k,o] of b){const was=a.get(k);
+    if(!was){block(name(o),L('Added','新增','新增'),line(draft,`<mark class="al-ai-new">${esc(o.expression)}</mark>`));continue}
+    const renamed=name(was)!==name(o),unit=(was.unit||'')!==(o.unit||'');
+    if(was.expression!==o.expression)block(renamed?`${name(was)} → ${name(o)}`:name(o),unit?`${esc(was.unit||'—')} → ${esc(o.unit||'—')}`:'',line(esc(old.label),esc(was.expression))+line(draft,window.FormulaDiff?FormulaDiff(was.expression,o.expression):esc(o.expression)));
+    else if(renamed||unit)block(renamed?`${name(was)} → ${name(o)}`:name(o),unit?`${esc(was.unit||'—')} → ${esc(o.unit||'—')}`:'','')}
+  for(const [k,o] of a)if(!b.has(k))block(name(o),L('Removed','移除','移除'),line(esc(old.label),esc(o.expression)));
+  if(old.params){const was=new Map(old.params.map(p=>[p.id,p]));for(const p of studio.params){const q=was.get(p.id);if(/^parameter\./.test(p.id)&&q&&String(q.sample)!==String(p.sample)){const u=p.unit&&p.unit!=='無'?' '+esc(p.unit):'';block(name(p),'',line(esc(old.label),esc(q.sample)+u)+line(draft,`<mark class="al-ai-new">${esc(p.sample)}</mark>`+u))}}}
+  if(!out.length)return `<p class="ct-confirm rv-changes-none">${L(`No formulas changed from ${old.label}.`,`和 ${old.label} 相比沒有改公式。`,`和 ${old.label} 相比没有改公式。`)}</p>`;
+  return `<div class="rv-changes"><p class="rv-changes-title">${L(`Changes from ${old.label}`,`和 ${old.label} 相比的修改`,`和 ${old.label} 相比的修改`)}</p><div class="rv-formulas" tabindex="0">${out.join('')}</div></div>`};
 var rvPublishBase=publishStudio;
 publishStudio=function(){const a=currentAlgo(),v=currentVersion();{const pr=publishProblem();if(pr)return showPublishProblem(pr)}
   /* run the original checks; its dialog is replaced by the API-style confirm below */
@@ -214,7 +229,7 @@ publishStudio=function(){const a=currentAlgo(),v=currentVersion();{const pr=publ
   const old=a.versions.find(x=>x!==v&&x.status==='published'),next=algoNextLabel(a),users=old?studio.assignments.filter(x=>x.algorithmId===a.id&&x.versionLabel===old.label):[],nm=esc(algoName(a,v)),n=users.length;
   const note=old?L(`The draft will be published as ${next} and replace ${old.label}. ${old.label} will be suspended${n?` and the ${n} frame${n>1?'s':''} using it will switch to ${next}`:''}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old.label}。${old.label} 會暫停使用${n?`，使用中的 ${n} 台車架會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`,`草稿会发布为 ${next} 并取代 ${old.label}。${old.label} 会暂停使用${n?`，使用中的 ${n} 台车架会改用 ${next}`:''}。发布后 ${next} 就无法再编辑。`)
     :L(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`,`草稿会发布为 ${next}，发布后即可使用，之后就无法再编辑。`);
-  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${n&&window.DraftTestLink?DraftTestLink('algo',a.id):''}`,()=>{
+  studioDialog(L(`Publish ${nm}?`,`發布 ${nm}？`,`发布 ${nm}？`),`<p class="ct-confirm">${note}</p>${algoChanges(old,v)}${n&&window.DraftTestLink?DraftTestLink('algo',a.id):''}`,()=>{
     if(old)old.status='suspended';v.label=next;for(const x of users)x.versionLabel=next;
     if(v.name){a.name=v.name;delete v.name}
     v.status='published';v.publishedName=a.name;v.params=structuredClone(studio.params);v.publishedAt=new Date().toISOString();S.tab='editor';S.trial=null;publishedToast(a.name,next)});publishBtn(next)};

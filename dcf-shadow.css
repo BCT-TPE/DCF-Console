@@ -219,7 +219,7 @@ select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(
 .eq-ready-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line);font-size:var(--text-md)}
 .eq-ready-head strong{font-weight:600;color:var(--ink)}
 .eq-ready-head .pill{height:24px;background:var(--warn-bg);color:var(--warn-text)}
-.eq-ready-ok{display:grid;place-items:center;width:24px;height:24px;border-radius:var(--radius-pill);background:var(--ok-bg);color:var(--ok-text)}
+.eq-ready-head .pill.green{background:var(--ok-bg);color:var(--ok-text)}
 .eq-ready ul{margin:0;padding:4px 0;list-style:none}
 .eq-ready-row{display:grid;grid-template-columns:16px auto 1fr 16px;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 12px 0 16px;border:0;background:none;font:inherit;font-size:var(--text-md);color:var(--ink);text-align:left}
 button.eq-ready-row{cursor:pointer}
@@ -227,6 +227,7 @@ button.eq-ready-row:hover{background:var(--surface-soft)}
 button.eq-ready-row:focus-visible{outline:none;box-shadow:inset var(--shadow-focus)}
 .eq-ready-mark{display:grid;place-items:center;width:16px;height:16px;color:var(--ok-text)}
 .todo .eq-ready-mark::before{content:"";width:8px;height:8px;border-radius:var(--radius-pill);background:var(--warn-text)}
+.off .eq-ready-mark::before{content:"";box-sizing:border-box;width:8px;height:8px;border:1.5px solid var(--ink-muted);border-radius:var(--radius-pill)}
 .eq-ready-state{justify-self:end;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .todo .eq-ready-state{color:var(--warn-text);font-weight:500}
 .eq-ready-row svg:last-child{color:var(--ink-muted)}
@@ -686,3 +687,9 @@ input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid
 .eq-ready-mini b.ok{color:var(--ok-text)}
 .eq-ready-mini b.todo{color:var(--warn-text)}
 .frame-pop .frame-pop-sep{height:1px;margin:4px 0;background:var(--line-divider)}
+/* (2026-12-22 review Equipment 3) list row: state · to do · ID stay whole, only the sizes are cut */
+/* with no room left for the sizes, the ID may use up to 12px of the empty space before the Size chart column */
+#records .frame-tree-leaf .frame-tree-copy:has(>.eq-leaf-meta){overflow:clip;overflow-clip-margin:12px}
+#records .frame-tree-leaf .frame-tree-copy>.eq-leaf-meta{display:flex;white-space:pre;overflow:visible}
+.eq-leaf-meta>*{flex:none}
+.eq-leaf-meta>.eq-leaf-sizes{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}

@@ -61,7 +61,7 @@
 - 清單變窄（約 760px 以下，例如 1280 寬開著面板）時欄位都保留：勾選框、縮圖、名稱固定在左邊，Size chart 和 Algorithm 在右邊左右捲動，做法和兩個指派頁一樣。篩選列維持一行，搜尋框先縮短，有篩選時只留「Clear」。手機寬度才收掉縮圖。
 - 面板高度不夠 400px 時才捲動頁面。
 - 從詳細進編輯：返回、Cancel、Esc、Save 都回到詳細；X 整個關掉。
-- 車架面板在圖片和基本資料下面是「Ready for the App」清單：Geometry、Size chart、Algorithm、App visibility 各寫狀態，沒完成的那列點了就到要改的地方（Edit frame 的第一個空格、清單上的下拉、勾選框）。四項都完成才顯示綠勾（2026-12-18，好用度 4）。
+- 車架面板在圖片和基本資料下面是「Ready for the App」清單：Geometry、Size chart、Algorithm、App visibility 各寫狀態，沒完成的那列點了就到要改的地方（Edit frame 的第一個空格、清單上的下拉、勾選框）。前三項都完成，右上角就寫綠色 `Ready`；沒完成寫 `2 to do`。App visibility 是選擇不是待辦，Hidden 不算進去，用空心灰點，點了一樣能去改（2026-12-22，Equipment 3）。
 - Add／Edit 面板（Frames、Pedals、Saddles、Categories）有改動時，關面板（X、Cancel、返回箭頭、點背景、Esc）、換車架、換分頁、換頁都先跳「Save changes to <name>?」（新增時是「Save this new frame?」），內文「Your changes will be lost if you leave without saving.」，按鈕 Leave 和藍色 Save，右上角 X 是留下來繼續改。Save 存好再繼續剛剛的動作，必填沒填就留在表單、欄位標紅；Leave 不存直接繼續。沒改動就直接關。重新整理只能用瀏覽器原生提醒。
 
 - 預覽面板（Frames、Pedals、Saddles、Categories）的標題列右邊是 `Edit`、`⋯`、X，沒有分隔線。全站的 `⋯` 都跟 X 一樣：36px、沒有框、灰色圖示、滑過淺灰底（2026-12-16，Candace 1）。紅字 Delete 收在 `⋯` 裡，不直接放在畫面上。Esc 先關選單，再關面板。
@@ -178,11 +178,13 @@
 - **英文介面不出現中文**：12/21 全站（各頁、預覽面板、編輯表單、對話框、API 四個分頁）掃過一次，沒有中文。
 - **12/21 demo 檢查的一致性**：尺寸一律寫 `XS / S / M`（` · ` 只用來分隔不同資訊）。騎士一律叫 Rider（中文：騎士），跟 API 一致。Categories 搜尋框寫「Search category name or ID…」。API 和 Rules Library 左側選中版本的標籤都是白底。Workspace 的結果用短名稱（Stem length、Spacer height），偏差每項一列：數值加狀態標籤（Normal／Out of range）。
 - **發布前先試算**（12/21 review 好用度 2、9）：尺寸表和演算法的 Publish 視窗底部按鈕列左邊有 `Test in Workspace →`（只在有車架使用時出現，不佔上方文案的位置），按下去關視窗、挑一台用到它的車架、自動計算，並打開比較。Workspace 第 2、3 步有草稿時，結果下方有 `Compare with Draft v1.1`：同一位騎士用 Published 和 Draft 各算一次並排，有差的列底色標黃加 `Changed`，上方一句寫幾項不同。草稿算不出尺寸寫 `No size fits`（`draft-compare.js`）。
+- **演算法發布前看得到改了哪些公式**（12/22 review Rules 2）：Publish 視窗列「Changes from v1.0」，每個改過的輸出上面是舊公式、下面是草稿，新的部分標綠，跟 Formula AI 的結果同樣式。新增、移除的輸出和改過的參數值也會列。沒改寫「No formulas changed from v1.0.」。
 - **Body Dimension 也有版本**（好用度 4）：跟尺寸表一樣，看到的是 Published（唯讀），`Duplicate` 建草稿，`Edit` 和 `Upload CSV` 只改草稿，`Publish` 列出改了哪些數值後取代舊版。有草稿時篩選列多一組 Version 切換。每個地區＋性別只有一份草稿。Workspace 和 API 只用 Published。
   - **發布後 Workspace 真的換表**（12/22 review Rules 1）：第 1 步的數字從 Published 的 USA 表讀，寫出用的是哪一份，例如「USA · Male · v1.1」。API 頁的 Execution 和 JSON Preview 也一樣。發布後上一次的結果清掉，手動改過的數字留著。表裡沒有的身高用最接近的一列，並寫出來。Asia 的發布視窗不寫會切換，因為 API 沒有地區欄位（`body-upload.js` 的 `bdtLookup`）。
   - 欄位對應要跟 DCF 確認：Leg length 用 Inseam、Torso length 用 Back A＋B＋C、Arm length 用 Upper arm＋Forearm。表裡沒有肩寬，還是用身高估。
 - **複製到下一年**（好用度 6）：車架面板 ⋯ 選單有 `Duplicate to 2027`：複製 Geometry 和尺寸，年份 +1、預設 Hidden，不複製尺寸表和演算法的指派。同名同年已存在時不重複建立。複製完清單和數字馬上更新，展開那一年、選到新車那一列；原本的搜尋或篩選會擋住新車時就清掉（12/22 review Equipment 1）。
-- **清單看得出能不能上架**（好用度 8）：車架清單的 Visible／Hidden 後面寫 `Ready` 或 `N missing`。App visibility 篩選多 Ready／Not ready 兩個選項，有數量。
+- **Audit 的車名加年份**（12/22 review Equipment 2）：一律寫 `TCR Advanced SL · 2027`，鈴鐺的「Resolved since your last visit」也一樣；email 接上後照同樣寫法。問題跟著車架 ID 走，同名不同年份時，點下去開的是那一年的車（`dcf-audit.js` 的 `auditObject`）。
+- **清單看得出能不能上架**（好用度 8）：車架清單的 Visible／Hidden 後面寫 `Ready` 或 `N to do`，跟面板同一個算法、同一個說法。空間不夠時先截尺寸，編號留完整（12/22 review Equipment 3）。App visibility 篩選多 Ready／Not ready 兩個選項，有數量。
 - **Workspace 車架提醒**（好用度 5、10）：車架名稱寫 `品牌 · 系列`。選到有 Critical geometry 缺值的車架時，只出現一則提醒：一個尺寸寫「2 geometry values are missing for size XS.」，多個尺寸合併寫「17 geometry values are missing: 16 in XS, 1 in L.」。
 
 ## 交付前的檢查

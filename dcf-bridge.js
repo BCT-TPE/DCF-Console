@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='250';
+  const VERSION='254';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -307,8 +307,8 @@ return {
   readyFilterOn(){return eqReadyOn()},
   emailOn(){return !!String(auditSettings.emails||'').trim()},
   auditSettings(){editAuditSettings()},
-  issueState(id){var x=auditIssues.find(function(y){return y.id===id});if(!x)return null;return {open:x.status==='open',name:x.object,when:x.closedAt?fmtDateTime(x.closedAt):''}},
-  resolved(ts){return auditIssues.filter(function(x){return x.status==='closed'&&x.closedAt&&Date.parse(x.closedAt)>ts}).sort(function(a,b){return Date.parse(b.closedAt)-Date.parse(a.closedAt)}).map(function(x){var o=auditObject(x),r=o.frame||o.acc;return {id:x.id,name:x.object,cat:x.category,at:x.closedAt,href:r?'#'+o.kind+'/'+encodeURIComponent(r.id):''}})},
+  issueState(id){var x=auditIssues.find(function(y){return y.id===id});if(!x)return null;return {open:x.status==='open',name:auditLabel(x),when:x.closedAt?fmtDateTime(x.closedAt):''}},
+  resolved(ts){return auditIssues.filter(function(x){return x.status==='closed'&&x.closedAt&&Date.parse(x.closedAt)>ts}).sort(function(a,b){return Date.parse(b.closedAt)-Date.parse(a.closedAt)}).map(function(x){var o=auditObject(x),r=o.frame||o.acc;return {id:x.id,name:auditLabel(x),cat:x.category,at:x.closedAt,href:r?'#'+o.kind+'/'+encodeURIComponent(r.id):''}})},
   audit(){const open=auditIssues.filter(x=>x.status==='open');return {critical:open.filter(x=>x.severity==='critical').length,warning:open.filter(x=>x.severity==='warning').length,lastScan:fmtDateTime(auditSettings.lastScan)}}
 };`;
       // eslint-disable-next-line no-new-func
@@ -583,7 +583,8 @@ return {
   new MutationObserver(eqCols).observe(root,{childList:true,subtree:true});
   /* (2026-12-18, review Ease of use 4) frame panel: one list at the top says what the frame still needs before the App can use it —
      Geometry, Size chart, Algorithm, App visibility — each with its state; a row that is not done goes to the place that fixes it.
-     The green check shows only when all four are done. (It replaces the two yellow tags under the sizes.) */
+     (2026-12-22 review Equipment 3) App visibility is a choice, not a to-do: Hidden is not counted, so the panel and the list agree.
+     The green Ready shows when the other three are done. (It replaces the two yellow tags under the sizes.) */
   const frameNeeds=id=>{const f=frameOf(id);if(!f)return null;const g=api&&api.geoMissing?api.geoMissing(id):0,c=eqChart(id),a=eqAlgos(id)[0]||'';
     return [{k:'geo',label:eqText('Geometry','Geometry'),done:!g,state:g?eqText(`${g} ${g===1?'value':'values'} missing`,`還缺 ${g} 格`):eqText('Done','完成')},
       {k:'chart',label:eqText('Size chart','尺寸表'),done:!!c,state:c||eqText('Missing','未指派')},
@@ -596,23 +597,25 @@ return {
     chart:id=>toChart(id),algo:id=>toCell(id,'.eq-algo .ui-select'),vis:id=>toCell(id,'input[type=checkbox]')};
   const missTags=()=>{const p=root.querySelector('.frame-panel:not(.item-panel)'),body=p&&p.querySelector('#frame-panel-body'),id=p&&p.querySelector('.drawer-head .badge-label')?.textContent.trim();if(!body||!id||!gaFrames().some(f=>f.id===id))return;
     p.querySelector('.frame-summary .eq-miss')?.remove();
-    const list=frameNeeds(id);if(!list)return;const left=list.filter(x=>!x.done).length,key=id+JSON.stringify(list);let box=body.querySelector(':scope>.eq-ready');const place=b=>{const sum=body.querySelector(':scope>.frame-summary');sum?(b.previousElementSibling!==sum&&sum.after(b)):(b.parentNode!==body&&body.prepend(b))};if(box&&box.dataset.k===key){place(box);return}
+    const list=frameNeeds(id);if(!list)return;const left=list.filter(x=>x.k!=='vis'&&!x.done).length,key=id+JSON.stringify(list);let box=body.querySelector(':scope>.eq-ready');const place=b=>{const sum=body.querySelector(':scope>.frame-summary');sum?(b.previousElementSibling!==sum&&sum.after(b)):(b.parentNode!==body&&body.prepend(b))};if(box&&box.dataset.k===key){place(box);return}
     if(!box){box=document.createElement('section');box.className='eq-ready'}place(box);box.dataset.k=key;
     const ok='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
-    box.innerHTML=`<div class="eq-ready-head"><strong>${eqText('Ready for the App','可以在 App 使用')}</strong>${left?`<span class="pill amber">${eqText(`${left} to do`,`還有 ${left} 項`)}</span>`:`<span class="eq-ready-ok" aria-label="${eqText('Done','完成')}">${ok}</span>`}</div><ul>${list.map(x=>`<li class="${x.done?'done':'todo'}">${x.done?`<span class="eq-ready-row"><span class="eq-ready-mark">${ok}</span><span>${eqEsc(x.label)}</span><span class="eq-ready-state">${eqEsc(x.state)}</span></span>`:`<button type="button" class="eq-ready-row" data-need="${x.k}"><span class="eq-ready-mark"></span><span>${eqEsc(x.label)}</span><span class="eq-ready-state">${eqEsc(x.state)}</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>`}</li>`).join('')}</ul>`;
+    box.innerHTML=`<div class="eq-ready-head"><strong>${eqText('Ready for the App','可以在 App 使用')}</strong>${left?`<span class="pill amber">${eqText(`${left} to do`,`還有 ${left} 項`)}</span>`:`<span class="pill green">${eqText('Ready','可以上架')}</span>`}</div><ul>${list.map(x=>`<li class="${x.done?'done':x.k==='vis'?'off':'todo'}">${x.done?`<span class="eq-ready-row"><span class="eq-ready-mark">${ok}</span><span>${eqEsc(x.label)}</span><span class="eq-ready-state">${eqEsc(x.state)}</span></span>`:`<button type="button" class="eq-ready-row" data-need="${x.k}"><span class="eq-ready-mark"></span><span>${eqEsc(x.label)}</span><span class="eq-ready-state">${eqEsc(x.state)}</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>`}</li>`).join('')}</ul>`;
     box.querySelectorAll('[data-need]').forEach(b=>b.onclick=()=>needGo[b.dataset.need](id))};
   /* (2026-12-18, review Ease of use 7) Workspace step 3 names what the frame lacks and links here: the same places as the panel's list */
   window.DcfOpenFrame=id=>{location.hash='#frames/'+encodeURIComponent(id)};
   window.DcfFrameNeed=(id,k)=>{if(routeOf()!=='frames')location.hash='#frames';load().then(a=>setTimeout(()=>{if(k==='geo'){a.openFrame(id);setTimeout(()=>needGo.geo(id),300)}else if(needGo[k])needGo[k](id)},300))};
   new MutationObserver(missTags).observe(root,{childList:true,subtree:true});
   /* (2026-12-21 review Ease of use 8) each frame in the list says whether it can go to the App: "Ready", or how many of geometry,
-     size chart and algorithm are still missing. Same check as the panel's "Ready for the App" (App visibility not counted) */
+     size chart and algorithm are still to do. Same check as the panel's "Ready for the App" (App visibility not counted) */
   window.__eqReady=id=>{const l=frameNeeds(id);return l?l.filter(x=>x.k!=='vis'&&!x.done).length:null};
   const readyTags=()=>{if(routeOf()!=='frames'||!api)return;
     const head=root.querySelector('[data-frame-menu="vis"]');if(head&&api.readyFilterOn()&&!head.classList.contains('on'))head.classList.add('on');
     root.querySelectorAll('#records .frame-tree-leaf').forEach(leaf=>{const vis=leaf.querySelector('.frame-tree-copy .vis-state');if(!vis)return;const n=window.__eqReady(leaf.dataset.row);if(n===null)return;
-      const txt=n?eqText(`${n} missing`,`缺 ${n} 項`):eqText('Ready','可以上架'),k=(n?'todo':'ok')+txt;let t=leaf.querySelector('.eq-ready-mini');if(t&&t.dataset.k===k)return;
-      if(!t){t=document.createElement('span');t.className='eq-ready-mini';vis.after(t)}t.dataset.k=k;t.innerHTML=` · <b class="${n?'todo':'ok'}">${eqEsc(txt)}</b>`})};
+      const txt=n?eqText(`${n} to do`,`還有 ${n} 項`):eqText('Ready','可以上架'),k=(n?'todo':'ok')+txt;let t=leaf.querySelector('.eq-ready-mini');if(t&&t.dataset.k===k)return;
+      if(!t){t=document.createElement('span');t.className='eq-ready-mini';vis.after(t)}t.dataset.k=k;t.innerHTML=` · <b class="${n?'todo':'ok'}">${eqEsc(txt)}</b>`;
+      /* the sizes give way first when the row is narrow, the ID stays whole */
+      const id=eqEsc(leaf.dataset.row),rest=t.nextSibling;if(rest&&rest.nodeType===3){const z=rest.textContent.split(leaf.dataset.row+' · ')[1]||'';rest.remove();t.insertAdjacentHTML('afterend',`<span class="eq-leaf-id"> · ${id}</span><span class="eq-leaf-sizes"> · ${eqEsc(z)}</span>`);t.parentElement.classList.add('eq-leaf-meta')}})};
   new MutationObserver(readyTags).observe(root,{childList:true,subtree:true});
   /* (2026-12-18, review Ease of use 5) showing a frame in the App while it still lacks geometry, a size chart or an algorithm asks first:
      App users could pick it and get no result. Cancel leaves it Hidden. */

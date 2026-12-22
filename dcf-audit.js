@@ -30,6 +30,20 @@ function auditGeoSync(){
         for(const m of list)if(!have.has(auditKey(m.name))){const unit=(GEO_FIELDS.find(g=>auditKey(g[0])===auditKey(m.name))||[])[1];
           add({...base,message:`必要 Geometry 欄位 ${m.name.trim().toLowerCase().replace(/[^a-z]+([a-z])/g,(_,c)=>c.toUpperCase()).replace(/[^A-Za-z]/g,'')+(unit==='mm'?'Mm':'')} 沒有值`})}}}}
   return changed}
+/* (2026-12-22 review Equipment 2) the same frame name can be in the list for two model years: an issue belongs to the frame it was
+   found on (ref.id), not to the first frame with that name, and the name shown has the year: "TCR Advanced SL · 2027" */
+const auditObjectBase=auditObject;
+auditObject=function(x){
+  const ref=x.ref||{},r=ref.id&&(db[ref.kind]||[]).find(v=>v.id===ref.id),name=f=>`${f.name} · ${f.modelYear}`;
+  if(r&&ref.kind==='frames')return {frame:r,kind:'frames',name:name(r),size:ref.size||'',img:r.imageURL};
+  if(r)return {frame:null,acc:r,kind:ref.kind,name:`${r.brand} ${r.type}`,size:'',img:r.imageURL};
+  const none={frame:null,kind:'',name:x.object,size:'',img:''};
+  if(ref.id)return ref.year?{...none,name:`${ref.size?x.object.slice(0,-(' · '+ref.size).length):x.object} · ${ref.year}`,size:ref.size||''}:none;/* deleted: the year it had */
+  const o=auditObjectBase(x);if(!o.frame)return o;
+  /* "Defy Advanced 1 · 2026" is about that year only */
+  const y=(x.object.match(/ · (\d{4})$/)||[])[1],f=y?db.frames.find(v=>v.name===o.name&&String(v.modelYear)===y):o.frame;
+  return f?{...o,frame:f,name:name(f),img:f.imageURL}:none};
+const auditLabel=x=>{const o=auditObject(x);return o.name+(o.size?' · '+o.size:'')};
 const auditSnap=x=>JSON.stringify(Object.entries(x).filter(([k])=>k!=='appVisibility').sort());
 /* what the issue was about when it was found: the record, the size, and the value that was wrong */
 function auditRemember(x){
@@ -69,6 +83,8 @@ function auditRecheck(){
     else if(x.auto&&!x.missing&&auditStill(x)){x.status='open';delete x.auto;delete x.closedAt;auditJust.delete(x.id);changed=true}}
   if(auditGeoSync())changed=true;
   if(auditVisSync())changed=true;
+  /* the year stays with the issue, for when its frame is deleted */
+  for(const x of auditIssues)if(x.status==='open'&&x.ref?.kind==='frames'){const f=db.frames.find(v=>v.id===x.ref.id);if(f)x.ref.year=f.modelYear}
   if(n||changed){auditSettings.updated=new Date().toISOString();saveAuditSettings()}
   saveAudit();return n}
 /* every save checks again. The toast of that save says how many were solved; a save without a toast gets its own */

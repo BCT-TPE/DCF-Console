@@ -113,6 +113,7 @@ function write(prompt,expr){const q=' '+prompt.toLowerCase().replace(/\s+/g,' ')
 /* the new part, for the green mark: what is left between the shared start and the shared end */
 function diff(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;let j=0;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;
   return esc(b.slice(0,i))+(b.slice(i,b.length-j)?`<mark class="al-ai-new">${esc(b.slice(i,b.length-j))}</mark>`:'')+esc(b.slice(b.length-j))}
+window.FormulaDiff=diff;/* also used by the algorithm Publish dialog (rules-versions.js) */
 function check(expr){let tree;try{tree=parseExpression(expr)}catch(e){return {err:window.i18nConvert?window.i18nConvert(e.message):e.message}}
   for(const r of references(tree))if(!r.startsWith('output.')&&!params().some(p=>p.id===r))return {err:L(`Parameter not found: ${r}`,`找不到參數：${r}`)};
   const u=checkUnits(expr);return u?{err:u,tree}:{tree}}
