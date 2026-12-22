@@ -96,11 +96,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
   else if(t.hasAttribute('data-bdt-dup')){const key=bdtKey();bdtDrafts[key]={rows:bdtRows().map(r=>r.slice()),fileName:null,updatedISO:new Date().toISOString()};bdtDraftSave();bdtView[key]='draft';render();toast(releaseText('Draft created','已建立草稿'))}
   else if(t.dataset.bdtView){bdtView[bdtKey()]=t.dataset.bdtView;render()}
   else if(t.hasAttribute('data-bdt-deldraft')){const key=bdtKey();studioDialog(releaseText(`Delete the draft of ${bdtName()}?`,`刪除 ${bdtName()} 的草稿？`),`<p class="ct-confirm">${releaseText('This draft and its changes will be removed. This cannot be undone.','這份草稿和它的修改都會被移除，無法復原。')}</p>`,()=>{delete bdtDrafts[key];bdtDraftSave();bdtView[key]='pub'});ctDangerBtn()}
-  else if(t.hasAttribute('data-bdt-publish')){const key=bdtKey(),next=bdtNextVer(key),had=bdtHasPub(key),old=bdtPubVer(key),c=bdtChanges(key),name=bdtName();
+  else if(t.hasAttribute('data-bdt-publish')){const key=bdtKey(),next=bdtNextVer(key),had=bdtHasPub(key),old=bdtPubVer(key),c=bdtChanges(key),name=bdtName(),used=key.startsWith(BDT_API_REGION+':');/* only the USA tables are used by Workspace and the API */
     const sum=[c.cells.length?releaseText(`${c.cells.length} ${c.cells.length===1?'value':'values'} changed`,`${c.cells.length} 個數值改了`):'',c.added?releaseText(`${c.added} ${c.added===1?'row':'rows'} added`,`新增 ${c.added} 列`):'',c.removed?releaseText(`${c.removed} ${c.removed===1?'row':'rows'} removed`,`移除 ${c.removed} 列`):''].filter(Boolean);
     const list=had?(sum.length?`<div class="rv-changes"><p class="rv-changes-title">${releaseText(`Changes from ${old}`,`和 ${old} 相比的修改`)}: ${sum.join(releaseText(', ','、'))}</p>${c.cells.length?`<div class="table-wrap"><table class="range-table"><thead><tr><th>${releaseText('Height (cm)','身高（cm）')}</th><th>${releaseText('Value','欄位')}</th><th>${esc(old)}</th><th>${releaseText('Draft','草稿')}</th></tr></thead><tbody>${c.cells.slice(0,8).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><strong>${esc(r[3])}</strong></td></tr>`).join('')}</tbody></table></div>${c.cells.length>8?`<p class="sub">${releaseText(`and ${c.cells.length-8} more`,`還有 ${c.cells.length-8} 個`)}</p>`:''}`:''}</div>`:`<p class="ct-confirm rv-changes-none">${releaseText(`No numbers changed from ${old}.`,`和 ${old} 相比沒有改數字。`)}</p>`):'';
-    studioDialog(releaseText(`Publish ${name}?`,`發布 ${name}？`),`<p class="ct-confirm">${had?releaseText(`The draft will be published as ${next} and replace ${old}. Workspace and the API switch to ${next}. After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old}，Workspace 和 API 會改用 ${next}。發布後 ${next} 就無法再編輯。`):releaseText(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`)}</p>${list}`,()=>{
-      const d=bdtDrafts[key];bdtStore[key]={rows:d.rows,fileName:d.fileName||null,updatedISO:new Date().toISOString(),edited:!!d.edited,version:next};bdtSave();delete bdtDrafts[key];bdtDraftSave();bdtView[key]='pub';toast(releaseText(`${name} ${next} published`,`已發布 ${name} ${next}`))});
+    studioDialog(releaseText(`Publish ${name}?`,`發布 ${name}？`),`<p class="ct-confirm">${had?releaseText(`The draft will be published as ${next} and replace ${old}.${used?` Workspace and the API switch to ${next}.`:''} After that ${next} can no longer be edited.`,`草稿會發布為 ${next} 並取代 ${old}${used?`，Workspace 和 API 會改用 ${next}`:''}。發布後 ${next} 就無法再編輯。`):releaseText(`The draft will be published as ${next} and become available to use. After that it can no longer be edited.`,`草稿會發布為 ${next}，發布後即可使用，之後就無法再編輯。`)}</p>${list}`,()=>{
+      const d=bdtDrafts[key];bdtStore[key]={rows:d.rows,fileName:d.fileName||null,updatedISO:new Date().toISOString(),edited:!!d.edited,version:next};bdtSave();delete bdtDrafts[key];bdtDraftSave();bdtView[key]='pub';if(used)bdtTableChanged();toast(releaseText(`${name} ${next} published`,`已發布 ${name} ${next}`))});
     const b=document.querySelector('#studio-dialog-form button[type=submit]');if(b)b.textContent=releaseText(`Publish ${next}`,`發布 ${next}`)}
   else if(t.hasAttribute('data-bdt-edit')){bdtEdit={key:bdtKey(),rows:bdtShown().map(r=>BDT_HEADERS.map((h,i)=>r[i]??null))};bdtIssues=null;render();document.querySelector('[data-bdt-cell]')?.focus()}
   else if(t.hasAttribute('data-bdt-cancel')){bdtEdit=null;bdtIssues=null;render()}
@@ -112,3 +112,37 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
   else if(t.dataset.body39){bdtIssues=null}},true);
 document.addEventListener('input',e=>{const el=e.target;if(!bdtEdit||!el.dataset||!el.dataset.bdtCell)return;const [r,c]=el.dataset.bdtCell.split(':').map(Number);const t=el.value.trim();bdtEdit.rows[r][c]=t===''?null:(Number.isFinite(Number(t))?Number(t):t);el.removeAttribute('aria-invalid')});
 document.addEventListener('change',e=>{const el=e.target;if(el.matches&&el.matches('[data-bdt-file]')){bdtUpload(el.files[0]);el.value=''}});
+
+/* (2026-12-22 review Rules 1) Workspace step 1 and the API page read the Published table, and name it: "USA · Male · v1.1".
+   The API request has no region, so the USA tables are the ones in use. Leg length is the Inseam column (the size charts compare
+   it with their inseam range), torso is Back A + B + C, arm is upper arm + forearm. The table has no shoulder column, so shoulder
+   width stays an estimate from the height, and foot length comes from the shoe size. Heights between two rows are interpolated.
+   The column mapping is still to be confirmed with DCF. */
+const BDT_API_REGION='USA';
+const bdtGenderName=g=>releaseText(g==='female'?'Female':'Male',g==='female'?'女性':'男性');
+const bdtPubRows=g=>{const s=bdtStore[`${BDT_API_REGION}:${g}`]?.rows;return s?.length?s:humanGeoUSA.filter(r=>r.gender===g).map(r=>r.values)};
+function bdtLookup(gender,heightMm){const g=gender==='female'?'female':'male',cm=heightMm/10,rows=bdtPubRows(g).filter(r=>typeof r[0]==='number').sort((a,b)=>a[0]-b[0]);
+  let lo=rows[0],hi=rows[rows.length-1],nearest=null;
+  if(cm<=lo[0]){if(cm<lo[0])nearest=lo[0];hi=lo}else if(cm>=hi[0]){if(cm>hi[0])nearest=hi[0];lo=hi}
+  else{hi=rows.find(r=>r[0]>=cm);lo=rows.filter(r=>r[0]<=cm).pop()}
+  const t=hi[0]===lo[0]?0:(cm-lo[0])/(hi[0]-lo[0]);
+  /* sum of columns; null when one of them is empty */
+  const sum=(...names)=>{let n=0;for(const h of names){const i=BDT_HEADERS.indexOf(h),a=lo[i],b=hi[i];if(typeof a!=='number'||typeof b!=='number')return null;n+=a+(b-a)*t}return Math.round(n)};
+  return {name:`${BDT_API_REGION} · ${bdtGenderName(g)}`,version:bdtPubVer(`${BDT_API_REGION}:${g}`),cm,nearest,values:{legLengthMm:sum('Inseam'),femurLengthMm:sum('Thigh_L.'),torsoLengthMm:sum('BackA_L.','BackB_L.','BackC_L.'),armLengthMm:sum('UpperArm_L.','Forearm_L.'),lowerArmLengthMm:sum('Forearm_L.')}}}
+const bdtRunBase=bodyTableRun;
+bodyTableRun=function(){const run=bdtRunBase.apply(this,arguments),t=bdtLookup(W.input.gender,Number(W.input.heightMm)||1750);
+  run.algorithm.name=t.name;run.version.label=t.version;run.nearest=t.nearest;run.cm=t.cm;
+  for(const [k,v] of Object.entries(t.values))if(v!==null)run.output.results[k]=v;return run};
+const bdtRunStatusBase=runBodyDimension;
+runBodyDimension=function(){const r=bdtRunStatusBase.apply(this,arguments),run=W.bodyRun,p=document.querySelector('#dimension-status');
+  if(p&&run&&!run.error&&run.nearest)p.append(' '+releaseText(`The table has no row for ${run.cm} cm, so the ${run.nearest} cm row is used.`,`表裡沒有 ${run.cm} cm，改用 ${run.nearest} cm 那一列。`));return r};
+/* a new Published table: results from the old one are cleared, values typed by hand stay */
+const bdtTableChanged=()=>{W.bodyRun=W.suggest=W.snapshot=null;for(const k of Object.keys(W.estimated)){delete W.input[k];delete W.estimated[k]}};
+/* API page: Execution names both tables, JSON Preview shows what the table returns for the sample rider */
+const bdtExecBase=contractExecutionSource;
+contractExecutionSource=function(api){const h=bdtExecBase.apply(this,arguments);if(api.id!=='body')return h;
+  return h.replace('<small>Male and Female datasets</small>',`<small>${['male','female'].map(g=>`${BDT_API_REGION} · ${bdtGenderName(g)} · ${bdtPubVer(`${BDT_API_REGION}:${g}`)}`).join(' / ')}</small>`)};
+const bdtPreviewBase=contractPreview;
+contractPreview=function(api=currentApi()){let h=bdtPreviewBase.apply(this,arguments);if(api.id!=='body')return h;const t=bdtLookup('male',1750),v=t.values;
+  for(const [k,n] of [['inseamMm',v.legLengthMm],['torsoLengthMm',v.torsoLengthMm],['armLengthMm',v.armLengthMm]])if(n!==null)h=h.replace(new RegExp(`((?:"|&quot;)${k}(?:"|&quot;): )\\d+`),`$1${n}`);
+  return h.replace('Body Dimension Table lookup',`${t.name} · ${t.version}`)};

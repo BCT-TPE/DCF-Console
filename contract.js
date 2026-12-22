@@ -199,8 +199,10 @@ var wfBikeBase=workspaceBike;workspaceBike=function(){const h=wfBikeBase(),id=W.
    from the same open issues as Audit Center. Frames without critical issues show nothing */
 var wfBikeAudit=workspaceBike;workspaceBike=function(){const h=wfBikeAudit(),id=W.input.frameId;if(!id)return h;let list=[];try{list=JSON.parse(localStorage.getItem('fitting-audit-lab-v1'))||[]}catch(_){}
   const by={};list.filter(x=>x.status==='open'&&x.severity==='critical'&&x.category==='Geometry'&&x.ref&&x.ref.id===id&&x.ref.size&&(x.missing||/沒有值/.test(x.message))).forEach(x=>{by[x.ref.size]=(by[x.ref.size]||0)+(x.missing||1)});
-  const sizes=Object.keys(by);if(!sizes.length)return h;const L=localized;
-  return h+sizes.map(z=>{const n=by[z];return `<p class="wf-frame-warn" role="status">${L(`${n} geometry ${n===1?'value is':'values are'} missing for size ${z}.`,`${z} 尺寸缺 ${n} 個 Geometry 數值。`,`${z} 尺寸缺 ${n} 个 Geometry 数值。`)}</p>`}).join('')};
+  /* one notice for the whole frame, sizes in the frame's own order */
+  const order=db.frames.find(f=>f.id===id)?.availableSizes||[],sizes=Object.keys(by).sort((a,b)=>order.indexOf(a)-order.indexOf(b));if(!sizes.length)return h;const L=localized,n=sizes.reduce((t,z)=>t+by[z],0);
+  return h+`<p class="wf-frame-warn" role="status">${sizes.length===1?L(`${n} geometry ${n===1?'value is':'values are'} missing for size ${sizes[0]}.`,`${sizes[0]} 尺寸缺 ${n} 個 Geometry 數值。`,`${sizes[0]} 尺寸缺 ${n} 个 Geometry 数值。`)
+    :L(`${n} geometry values are missing: ${sizes.map(z=>`${by[z]} in ${z}`).join(', ')}.`,`缺 ${n} 個 Geometry 數值：${sizes.map(z=>`${z} 缺 ${by[z]} 個`).join('、')}。`,`缺 ${n} 个 Geometry 数值：${sizes.map(z=>`${z} 缺 ${by[z]} 个`).join('、')}。`)}</p>`};
 /* 4. Step 1: shorter override hint (the step header already says where values come from) */
 var wfPageBase4=workspacePage;workspacePage=function(){const h=wfPageBase4(),t=document.createElement('template');t.innerHTML=h;const p=t.content.querySelector('#dimensions-details .dimension-toolbar .sub');if(p)p.textContent=localized('Calculated values fill in below. Edit one only to test an override.','計算結果會填入下方；只有測試覆寫時才需要修改。','计算结果会填入下方；只有测试覆盖时才需要修改。');return t.innerHTML};
 /* 4 + 6. Result cards: no repeated head text; step 3 folds the Executed block into the execution chain */

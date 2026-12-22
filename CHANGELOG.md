@@ -13,6 +13,15 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-22
+
+### Commits
+
+- 12/22 review：Rules 1 Workspace 讀已發布的 Body Dimension、Equipment 1 複製後清單馬上更新、缺值提醒合併
+  - Workspace 第 1 步和 API 頁改讀已發布的 USA 表，並寫出版本，例如 USA · Male · v1.1；發布後清掉舊結果
+  - Duplicate to 下一年後，車架清單和數字馬上更新，展開並選到新車
+  - Workspace 車架缺 Geometry 的提醒合併成一則
+
 ## 2026-12-21
 
 ### Commits

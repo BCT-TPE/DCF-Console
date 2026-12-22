@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='249';
+  const VERSION='250';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -185,6 +185,7 @@ function eqSelOn(k){var o=k==='chart'?frameChartSel:frameAlgoSel;return Object.k
 ;/* (2026-12-15, PM) Frames, Pedals, Saddles and Categories can be deleted from their preview panel after one confirm dialog
    (the site's delete dialog). A deleted frame also loses its geometry and its size chart / algorithm assignments.
    A category with frames asks which other category they move to. */
+function frameRelist(id){if(!filtered().some(function(x){return x.id===id}))frameClearFilters();else render()}
 function eqDeleteItem(kind,id,done){var it=(db[kind]||[]).find(function(x){return x.id===id});if(!it||document.querySelector('#eq-del-confirm'))return;
   /* names typed in two languages ("Gravel 礫石車") use their English half in the English UI */
   var en=function(n){return localized(String(n).replace(/\\s+[\\u3400-\\u9fff][\\u3400-\\u9fff\\s／/·・]*$/,''),n)};
@@ -274,10 +275,11 @@ return {
   noMatch(kind,attr){return eqNoMatch(kind,attr)},
   /* (2026-12-21 review Ease of use 6) a copy of the frame for the next model year: name, category, brand, series, sizes and
      geometry come along. It starts Hidden, without size chart or algorithm, so nothing reaches the App until it is checked */
+  /* (2026-12-22 review Equipment 1) the list and its count show the copy right away; a search or filter that would hide it is cleared */
   dupFrame(id){const f=db.frames.find(x=>x.id===id);if(!f)return null;const y=Number(f.modelYear)+1;
-    const same=db.frames.find(x=>x.name===f.name&&Number(x.modelYear)===y);if(same)return {id:same.id,name:same.name,year:y,exists:true};
+    const same=db.frames.find(x=>x.name===f.name&&Number(x.modelYear)===y);if(same){openFrame(same.id);return {id:same.id,name:same.name,year:y,exists:true}}
     const n=Math.max(0,...db.frames.map(x=>parseInt(String(x.id).slice(3),10)||0))+1,c=JSON.parse(JSON.stringify(f));
-    c.id='FR-'+String(n).padStart(3,'0');c.modelYear=y;c.appVisibility='hidden';db.frames.push(c);save();openFrame(c.id);return {id:c.id,name:c.name,year:y}},
+    c.id='FR-'+String(n).padStart(3,'0');c.modelYear=y;c.appVisibility='hidden';db.frames.push(c);save();frameRelist(c.id);openFrame(c.id);return {id:c.id,name:c.name,year:y}},
   editFrame(id){openFrame(id);const b=document.querySelector('#frame-panel-body .frame-panel-edit');if(b)b.click()},
   items(p){return JSON.parse(JSON.stringify(db[p]||[]))},
   toast(t){toast(t)},
@@ -1027,9 +1029,12 @@ return {
        back arrow, so the panel's button must not match. It keeps the click it already has. */
     edit.removeAttribute('data-edit');edit.setAttribute('aria-label',name);edit.textContent=eqText('Edit','編輯');acts.append(edit);
     edit.insertAdjacentHTML('afterend',`<details class="action-menu eq-more"><summary aria-label="${eqText('More actions','更多操作')}">⋯</summary><div class="action-popover">${r==='frames'?(()=>{const f=api.items('frames').find(x=>x.id===id);return f?`<button type="button" data-eq-dup="${eqEsc(id)}">${eqText(`Duplicate to ${Number(f.modelYear)+1}`,`複製到 ${Number(f.modelYear)+1} 年`)}</button>`:''})():''}<button type="button" class="danger" data-eq-del="${eqEsc(id)}">${eqText('Delete','刪除')}</button></div></details>`)};
+  /* open the groups around a frame and bring its row into view */
+  const rowShow=id=>requestAnimationFrame(()=>{const r=root.querySelector(`#records .frame-tree-leaf[data-row="${CSS.escape(id)}"]`);if(!r)return;for(let d=r.closest('details');d;d=d.parentElement.closest('details'))d.open=true;r.scrollIntoView({block:'center'})});
   root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-eq-dup]');if(!b)return;const c=api.dupFrame(b.dataset.eqDup);if(!c)return;
     const nm=`${c.name} · ${c.year}`;
-    if(c.exists){api.openFrame(c.id);api.toastLink(eqText(`${nm} already exists`,`${nm} 已經存在`));return}
+    rowShow(c.id);
+    if(c.exists){api.toastLink(eqText(`${nm} already exists`,`${nm} 已經存在`));return}
     api.toastLink(eqText(`${nm} created as Hidden. Edit what changed`,`已建立 ${nm}，先設為 Hidden。請修改有變的地方`),eqText('Edit','編輯'),()=>api.editFrame(c.id))});
   const moreShut=()=>{const d=root.querySelector('.eq-more[open]');if(d)d.open=false;return d};
   root.addEventListener('click',e=>{const d=root.querySelector('.eq-more[open]');if(d&&(!d.contains(e.target)||e.target.closest('.action-popover button')))d.open=false});
