@@ -10,7 +10,7 @@ dcf/ is the manager's console and is not checked.
 """
 import json, pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
-CSS = ['style.css', 'toast.css', 'dcf-shadow.css']
+CSS = ['style.css', 'toast.css', 'dcf-shadow.css', 'audit-focus.css']
 FROM_JS = {'--t', '--n', '--logo', '--ct-depth', '--wf-stale-h', '--side-edit-top'}  # plus every --eq-…
 DCF_ONLY = {'--blue', '--blue-soft'}  # used by dcf/style.css, which never defines them
 PX_OK = {'.notif-badge', '.bdt-del'}

@@ -22,6 +22,12 @@ git config core.hooksPath .githooks
   - Audit Center：Critical 獨立一塊，主要按鈕是 Fix next issue，清單分 Fix now 和 Review when you can，一台車一列，日期改成放了幾天，存檔後帶到下一個問題
   - 車架的檢視、Edit、Add 改成獨立一頁的卡片，從 Audit Center 直接停在缺的那一格，返回時回到來的地方
   - 卡片裡可以直接改尺寸表、Algorithm 和 App 顯示，檢視和 Edit 用同一個版面
+- Audit Center B 版（網址加 ?audit=b 才會出現）：用 modal 引導把缺的 Geometry 補齊
+  - 進站先跳 modal，顯示缺幾格、在哪幾台車，可以選 Later 或 Start fixing
+  - 一次補一格：車照片上標出量測位置，附其他尺寸的數值，存檔後自動到下一格，可以 Skip 和 Back
+  - 數值跟其他尺寸差太多會再確認一次
+  - 選 Later 後每一頁下方留紅色橫條，補完才消失
+  - ?audit=b&restart=1 可以重新示範，原本的 Audit Center 不變
 
 ## 2026-12-22
 

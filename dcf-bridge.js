@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='272';
+  const VERSION='273';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -251,9 +251,24 @@ var frameReadySel={};function eqReadyOn(){return Object.keys(frameReadySel).some
 if(!localStorage.getItem('fitting-audit-settings-v1'))auditSettings.emails='';
 auditStart();
 (function(){var r=render;render=function(){var v=r.apply(this,arguments);if(eqHook&&eqHook.alerts)eqHook.alerts();return v}})();
+const focusAt=(f,size,name)=>(f.bikeGeometry||[]).find(g=>g.size===size)?.fields.find(v=>(auditKey(v.name)||v.name)===(auditKey(name)||name));
 return {
   auditLeave(){auditLeave()},
   auditNext(id){const x=auditNextIssue();return x&&x.id!==id?x.id:''},
+  /* Audit Center version B (audit-focus.js): every empty value behind a critical issue, in the order of "Fix now" */
+  focusList(){const sevs=auditSevs;auditSevs={critical:true};const list=auditGroups(true).flatMap(g=>g.items).filter(x=>x.status==='open');auditSevs=sevs;const out=[],seen=new Set();
+    for(const x of list){const o=auditObject(x),f=o.frame,one=auditSingle(x);if(!f||!(x.missing||one))continue;
+      for(const m of geoMissing(f)){const k=f.id+'|'+m.size+'|'+(auditKey(m.name)||m.name);if(m.size!==o.size||seen.has(k)||one&&auditKey(m.name)!==auditKey(one[1]))continue;seen.add(k);
+        const same=v=>(auditKey(v.name)||v.name)===(auditKey(m.name)||m.name),has=(f.bikeGeometry||[]).flatMap(g=>g.fields).find(v=>same(v)&&v.unit);
+        out.push({id:f.id,name:f.name,year:f.modelYear,img:f.imageURL||'',size:m.size,field:m.name,unit:has?has.unit:(GEO_FIELDS.find(g=>same({name:g[0]}))||[])[1]||''})}}
+    return out},
+  focusOthers(q){const f=db.frames.find(x=>x.id===q.id);return f?f.availableSizes.map(size=>({size,value:focusAt(f,size,q.field)?.value??''})):[]},
+  focusSave(q,value){const f=db.frames.find(x=>x.id===q.id);if(!f)return false;f.bikeGeometry=f.bikeGeometry||[];let g=f.bikeGeometry.find(x=>x.size===q.size);if(!g){g={size:q.size,fields:[]};f.bikeGeometry.push(g)}
+    let v=focusAt(f,q.size,q.field);if(!v){v={name:q.field,value:'',unit:q.unit};
+      /* in the same place as in the frame's other sizes */
+      const like=f.bikeGeometry.find(x=>x!==g&&focusAt(f,x.size,q.field)),before=like?like.fields.slice(0,like.fields.indexOf(focusAt(f,like.size,q.field))).map(x=>x.name):[],i=g.fields.findLastIndex(x=>before.includes(x.name));g.fields.splice(like?i+1:g.fields.length,0,v)}
+    v.value=String(value);const ok=save();auditTakeDone();return ok!==false},
+  focusUndo(list){let n=0;for(const q of list){const f=db.frames.find(x=>x.id===q.id),v=f&&focusAt(f,q.size,q.field);if(v&&v.value===q.value){v.value='';n++}}if(n){save();auditTakeDone();render()}},
   auditOnly(s){auditSevs={critical:false,warning:false,info:false};auditSevs[s]=true;auditCats={'Geometry':true,'Catalog Sync':true}},
   toastLink(t,l,go){eqToast(t,l,go)},
   ask(t,n,l,ok){eqAsk(t,n,l,ok)},
@@ -424,7 +439,8 @@ return {
     const tab=head.querySelector('[data-module-target="audit"]');let c=tab&&tab.querySelector('.nav-crit');
     if(tab&&!n)c&&c.remove();else if(tab){if(!c){c=document.createElement('span');c.className='page-tab-count nav-crit';tab.append(c)}c.textContent=n;c.setAttribute('aria-label',T(`${n} critical`,`${n} 個重大問題`,`${n} 个重大问题`));c.dataset.rfTip=T(`${n} critical ${n===1?'issue':'issues'} may affect fitting results.`,`${n} 個重大問題可能影響 Fitting 結果。`,`${n} 个重大问题可能影响 Fitting 结果。`)}
     /* (2026-12-21 review Candace 2) no red notice above the page title: the count on the tab says it, and hovering it explains */
-    document.querySelector('.site-alert')?.remove()}
+    document.querySelector('.site-alert')?.remove();
+    if(api&&window.auditFocus)window.auditFocus.sync(api)}/* version B, only with ?audit=b */
   const menuRender=render;render=function(){menuRender.apply(this,arguments);headerMenus();critAlert()};
   root.addEventListener('submit',e=>{if(e.target.id==='audit-settings-form')setTimeout(headerMenus)});
   /* leaving Audit Center: rows shown as Resolved are no longer kept in the list */
@@ -900,6 +916,7 @@ return {
     const c=issCell();if(!c)return;issMark();geoTo(c)})()};
   const issSaved=t=>{if(!iss)return false;const next=api.auditNext(iss.id);iss=null;/* (2026-12-28, client review 1) while critical issues are left, the link goes straight to the next one */
     next?api.toastLink(t,eqText('Fix next issue','修正下一個'),()=>issOpen(next)):api.toastLink(t,eqText('Back to Audit Center','回到稽核中心'),()=>{location.hash='#audit'});return true};
+  root.addEventListener('click',e=>{if(window.auditFocus&&e.target.closest?.('.audit-status [data-audit-action^="open:"]')&&window.auditFocus.start()){e.preventDefault();e.stopImmediatePropagation()}},true);
   root.addEventListener('click',e=>{const t=e.target;if(!t.closest||!api||api.page()!=='audit')return;const b=t.closest('[data-audit-action^="open:"]'),tr=!b&&!t.closest('button,a,input,label')&&t.closest('tr[data-audit-row]');if(!b&&!tr)return;
     if(issOpen(b?b.dataset.auditAction.slice(5):tr.dataset.auditRow)){e.preventDefault();e.stopImmediatePropagation()}},true);
   function issOpen(id){const x=api.issue(id);if(!x)return false;x.id=id;api.seenIssue(id);
