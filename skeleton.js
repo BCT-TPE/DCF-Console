@@ -16,7 +16,7 @@ const isDcf=()=>{const h=document.getElementById('dcf-host');return !!h&&!h.hidd
 const pick=(sel)=>[...((isDcf()?shadow():document)?.querySelectorAll(sel)||[])].filter(e=>e.getClientRects().length);
 
 /* data areas */
-const ENTRY='.audit-summary>button>strong,.audit-table tbody,#records .frame-catalog-tree,#records tbody,'+
+const ENTRY='.audit-count,.audit-status-text>p,.audit-side strong,.audit-table tbody,#records .frame-catalog-tree,#records tbody,'+
   '.body-data39 tbody,.rv-nav,.size-chart-editor>.card-head>div:first-child,.range-table tbody,.rv-gap,.algorithm-hero>div:first-child,.output-item,.output-editor,'+
   '.ct-ver-nav,.ct-hero-text,.contract-table tbody,#selected-bike';
 const LIST='.audit-table tbody,#records .frame-catalog-tree,#records tbody,.body-data39 tbody';
@@ -75,7 +75,7 @@ addEventListener('hashchange',pageCheck);
 const loaded=new Set();let panelNow='';
 function panelCheck(){const s=shadow(),d=s?.querySelector('.drawer');if(!d){panelNow='';return}
   const id=d.querySelector('.drawer-head .badge-label')?.textContent.trim();if(!id)return;const edit=!!d.querySelector('#edit-form'),k=(edit?'edit:':'view:')+id;if(k===panelNow)return;panelNow=k;
-  stop('panel');if(loaded.has(k))return;loaded.add(k);start('panel',edit?EDIT:PANEL,TABLE);
+  stop('panel');if(loaded.has(k))return;loaded.add(k);if(loaded.has((edit?'view:':'edit:')+id))return;/* the same data was just on screen */start('panel',edit?EDIT:PANEL,TABLE);
   /* the panel slides in: follow it until it stands still */
   const j=jobs.get('panel'),t0=performance.now(),follow=()=>{if(jobs.get('panel')!==j)return;paint(j);if(performance.now()-t0<350)requestAnimationFrame(follow)};requestAnimationFrame(follow)}
 

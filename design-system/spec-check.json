@@ -48,29 +48,25 @@
    "from": "README.md Type scale"
   },
   {
-   "name": "Summary number, tablet and desktop",
-   "sel": ".audit-summary strong",
+   "name": "Critical number",
+   "sel": ".audit-count",
    "expect": {
     "size": 48,
-    "weight": 300
+    "weight": 600
    },
-   "from": "README.md Summary",
+   "from": "project/components/AuditSummary"
+  },
+  {
+   "name": "Warning and info number, tablet and desktop",
+   "sel": ".audit-side strong",
+   "expect": {
+    "size": 28,
+    "weight": 500
+   },
+   "from": "project/components/AuditSummary",
    "at": [
     771,
     9999
-   ]
-  },
-  {
-   "name": "Summary number, phone",
-   "sel": ".audit-summary strong",
-   "expect": {
-    "size": 28,
-    "weight": 300
-   },
-   "from": "README.md Summary",
-   "at": [
-    0,
-    770
    ]
   },
   {
@@ -85,8 +81,8 @@
    "name": "Table header",
    "sel": ".audit-table th",
    "expect": {
-    "height": 38,
-    "size": 13,
+    "height": 44,
+    "size": 14,
     "weight": 600
    },
    "from": "README.md Table"

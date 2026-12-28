@@ -13,6 +13,16 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-28
+
+### Commits
+
+- 12/22 回饋 1–3：Audit Center 強調要先修的問題、每台車一張卡片、導覽順序
+  - 導覽列改成 Audit Center、Bike Catalog、Rules Library、Fitting Workspace，API 移到頭像選單
+  - Audit Center：Critical 獨立一塊，主要按鈕是 Fix next issue，清單分 Fix now 和 Review when you can，一台車一列，日期改成放了幾天，存檔後帶到下一個問題
+  - 車架的檢視、Edit、Add 改成獨立一頁的卡片，從 Audit Center 直接停在缺的那一格，返回時回到來的地方
+  - 卡片裡可以直接改尺寸表、Algorithm 和 App 顯示，檢視和 Edit 用同一個版面
+
 ## 2026-12-22
 
 ### Commits

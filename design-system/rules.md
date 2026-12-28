@@ -61,7 +61,14 @@
 - 清單變窄（約 760px 以下，例如 1280 寬開著面板）時欄位都保留：勾選框、縮圖、名稱固定在左邊，Size chart 和 Algorithm 在右邊左右捲動，做法和兩個指派頁一樣。篩選列維持一行，搜尋框先縮短，有篩選時只留「Clear」。手機寬度才收掉縮圖。
 - 面板高度不夠 400px 時才捲動頁面。
 - 從詳細進編輯：返回、Cancel、Esc、Save 都回到詳細；X 整個關掉。
-- 車架面板在圖片和基本資料下面是「Ready for the App」清單：Geometry、Size chart、Algorithm、App visibility 各寫狀態，沒完成的那列點了就到要改的地方（Edit frame 的第一個空格、清單上的下拉、勾選框）。前三項都完成，右上角就寫綠色 `Ready`；沒完成寫 `2 to do`。App visibility 是選擇不是待辦，Hidden 不算進去，用空心灰點，點了一樣能去改（2026-12-22，Equipment 3）。
+- **每台車一張卡片**（2026-12-28，客戶回饋第 2 點）：車架的檢視、Edit、Add 都是獨立一頁，不再跟清單並排。
+  - 版面：跟其他頁一樣寬，檢視和 Edit 用同一個骨架，切換時只有文字變成輸入框。左邊圖片（360×225），中間基本資料（標籤在上，位置跟欄位一樣。標籤 13/400 `--ink-muted`，內容 14/600 `--ink`），右邊 420：檢視放「Ready for the App」，Edit 放 Bike type 和 Available sizes。下面 Geometry 用滿整個寬度。1280 以下右邊那塊排到下面。
+  - 看過檢視再按 Edit，不再出現載入骨架。手機整頁，圖片和資料並排縮小。
+  - 標題寫車名和年份，Edit 寫「Edit TCR Advanced SL · 2026」，因為旁邊沒有清單可以看。
+  - 沒有 X，左上角返回箭頭回到來的地方：Audit Center 或清單（捲動位置不變）。Esc 和瀏覽器上一頁一樣。有改動沒存會先問。
+  - 重新整理留在同一張卡片。在卡片上按導覽列的 Bike Catalog 回到清單。
+  - Pedals、Saddles、Categories 還是右邊的面板。
+- 車架卡片在圖片和基本資料下面是「Ready for the App」清單：Geometry、Size chart、Algorithm、App visibility 各寫狀態，Geometry 那列點了到 Edit frame 的第一個空格，Size chart、Algorithm 直接在那列用下拉改，App visibility 直接勾（2026-12-28）。前三項都完成，右上角就寫綠色 `Ready`；沒完成寫 `2 to do`。App visibility 是選擇不是待辦，Hidden 不算進去，用空心灰點（2026-12-22，Equipment 3）。
 - Add／Edit 面板（Frames、Pedals、Saddles、Categories）有改動時，關面板（X、Cancel、返回箭頭、點背景、Esc）、換車架、換分頁、換頁都先跳「Save changes to <name>?」（新增時是「Save this new frame?」），內文「Your changes will be lost if you leave without saving.」，按鈕 Leave 和藍色 Save，右上角 X 是留下來繼續改。Save 存好再繼續剛剛的動作，必填沒填就留在表單、欄位標紅；Leave 不存直接繼續。沒改動就直接關。重新整理只能用瀏覽器原生提醒。
 
 - 預覽面板（Frames、Pedals、Saddles、Categories）的標題列右邊是 `Edit`、`⋯`、X，沒有分隔線。全站的 `⋯` 都跟 X 一樣：36px、沒有框、灰色圖示、滑過淺灰底（2026-12-16，Candace 1）。紅字 Delete 收在 `⋯` 裡，不直接放在畫面上。Esc 先關選單，再關面板。
@@ -102,19 +109,27 @@
 - **長表格**：捲動時表頭固定。車架面板的 Geometry 表和 Rules Library 的 Body Dimension 表滑過時，同列同欄 `#F4F6F9`，表頭 `#E9EDF3`，交叉那格 `#E7EEF9` 加品牌藍框和藍字。
 - **數字格不切字**（2026-12-16）：Add／Edit frame 的 Geometry 表，欄寬至少放得下「1003.5」，值更長時那一欄跟著變寬，表格左右捲。
 - **Geometry 缺值**（2026-12-16，好用度 1）：車架面板「Bike Geometry」標題右邊放黃色標籤「2 values missing」，填滿就消失。每次存檔，Audit Center 會列出空格，等級 Critical：同一個尺寸缺 1 到 3 格，一格一列（「Required geometry field stackMm has no value」）；超過 3 格合成一列（「8 geometry values missing」），點了跳到第一個空格。兩邊的數字要一樣。
-- **從 Audit Center 點問題**（2026-12-16）：車架的 Geometry 問題直接開 Edit frame，捲到那一格、放游標，Critical 標紅、Warning 標黃，改了值標記就消失。表格沒有那個欄位時，加一列空的。其他車架問題開詳細面板。導覽換到 Bike Catalog，瀏覽器上一頁回到 Audit Center。存檔後的 Toast 接「Back to Audit Center」。
+- **從 Audit Center 點問題**（2026-12-16）：車架的 Geometry 問題直接開那台車的卡片並進入 Edit，看不到清單，捲到那一格、放游標，Critical 標紅、Warning 標黃，改了值標記就消失。表格沒有那個欄位時，加一列空的。其他車架問題開卡片。導覽換到 Bike Catalog，瀏覽器上一頁回到 Audit Center。存檔後的 Toast 接「Back to Audit Center」。
 - **Geometry 還缺幾格**（2026-12-16，好用度 2，Add／Edit frame）：面板底部 Cancel 和 Save 中間寫「2 values missing」（`--warn-text`）加藍色連結「Go to next」，一個尺寸一個尺寸往下跳到空格，放好游標，最後一格之後回到第一格；全部填完就不顯示。表頭沒填完的「20/21」用 `--warn-text` 加底線，點了跳到那個尺寸的第一個空格。不擋存檔。目前表格裡每個欄位都算必填，待 DCF 確認。
 - **Geometry 欄位搜尋**（Add／Edit frame）：表格上方的搜尋框，捲動時固定在上面。英文、中文、程式名稱都能找。不藏其他列，捲到第一個符合的列並加淺藍底，顯示「1 of 2」，Enter 下一個、Shift+Enter 上一個、Esc 清掉。中文名稱寫在 `dcf-bridge.js` 的 `GEO_ZH`。
 - **建議尺寸**（Workspace 第 2 步）：同寬小卡，最多三張一排。順序是小標、尺寸（28px）、Height、Inseam、短標籤（綠色 In range、黃色 Slightly outside）。第一推薦用淺藍底加細藍框，不用像按鈕的色塊。
 - **頁面大標題**：五頁同一個樣式和位置。28px／500、字距一般，距離頁首 24px（770px 以下 20px），說明文字在標題下 8px。
 - **只能看的資料**（2026-12-16，Candace 2）：預覽面板用清單，標籤在左（灰）、值在右，例如 Brand、Series、Year、Category、Sizes。不要把品牌和系列用「·」串成一行。元件是 `.eq-info`。
 - **頁面內距**（2026-12-16）：內容區 24px 36px 36px。1200px 以下左右 24px，770px 以下 20px 16px 32px。
-- **指派只在 Frames 清單做**（2026-12-16 會議 1、3）：Bike Catalog（會議 2，原本叫 Equipment，中文「車款目錄」）的分頁是 Frames、Pedals、Saddles、Categories，全部靠左。沒有指派頁，舊連結會轉到 Frames。其他頁的「Assign a size chart」直接打開那一台的 Size chart 下拉。
-- **上方導覽順序**（會議 4）：Audit Center、Bike Catalog、Fitting Workspace、Rules Library、API。
+- **指派在 Frames 清單和車架卡片做**（2026-12-16 會議 1、3）：Bike Catalog（會議 2，原本叫 Equipment，中文「車款目錄」）的分頁是 Frames、Pedals、Saddles、Categories，全部靠左。沒有指派頁，舊連結會轉到 Frames。其他頁的「Assign a size chart」直接打開那一台的 Size chart 下拉。
+- **上方導覽順序**（2026-12-24 改，12/22 客戶會議 3）：Audit Center、Bike Catalog、Rules Library、Fitting Workspace。先看問題，再維護資料、改規則，最後才模擬。API 暫時移到頭像選單，在 Language 下面，頁面和網址 `#contract` 不變。名稱要不要改成 Dashboard、Master data 還沒定。
 - **有 Critical 時**（會議 8，2026-12-21 Candace 2 改）：導覽的 Audit Center 後面加紅色數字，滑過用黑底提示寫「4 critical issues may affect fitting results.」（中文「4 個重大問題可能影響 Fitting 結果。」）。頁面上方不放紅色 Notice，數字已經說了。Warning、Info 不算。
-- **Audit 自動更新**（會議 9、10）：沒有 Close、沒有 AUD 編號、沒有 Open／Closed 分頁和 Action 欄。每次存檔都重新檢查，解決的自動離開清單，問題再出現就自動回來。Toast 寫結果，例如「Changes saved. 1 issue resolved. Back to Audit Center」。程式在 `dcf-audit.js`。
-- **解決的問題不忽然消失**（會議 12）：那一列留在原位，改成綠勾「Resolved」和灰字，離開這頁或按 Scan now 後才收進清單上方的「2 resolved today · Show」（Candace 1）。掃描發現問題又出現，就變回原本的等級。按 Show 時，今天解決的列在清單最上面。時間分開寫：「Last full scan: … · Updated 2 min ago」，Updated 只在存檔改變清單時出現。表格欄寬固定，Show／Hide 或篩選時不會跳動。
-- **全部清空**（會議 11）：不顯示表格，改成綠勾、「All clear」、一句檢查了什麼，下面列今天解決的。鈴鐺和導覽的數字一起消失。Scan now 在三個數字那一排的最右邊，按鈕下緣對齊數字下緣。
+- **Audit 自動更新**（會議 9、10）：沒有 Close、沒有 AUD 編號、沒有 Open／Closed 分頁和 Action 欄。每次存檔都重新檢查，解決的自動離開清單，問題再出現就自動回來。Toast 寫結果，例如「Changes saved. 1 issue resolved. Fix next issue」。程式在 `dcf-audit.js`。
+- **Audit Center 先看要馬上修的**（12/22 客戶會議 1，2026-12-28 改，`dcf-audit.js` 的 `auditPage`）：
+  - Critical 獨立一塊：淡紅底、大紅字，寫影響幾台車、最久放了幾天。主要按鈕是 `Fix next issue`，Scan now 是白色按鈕，在標題列右邊。Warning、Info 是旁邊兩張小卡，按了只看那一種。
+  - 清單分「Fix now」和「Review when you can」兩段，一台車一列，同一台車的問題排在同一列裡。段落標題後面寫「4 issues on 3 bikes」，大數字算的是問題，列數是車。放最久的在最上面，Warning 排在 Info 前面。日期改成「Open 28 days」，Critical 用紅字。沒有表頭的篩選和排序。
+  - 紅色只用在大區塊、列左邊的線、天數，列底不放紅色。
+  - 還有 Critical 時，存檔的 toast 接 `Fix next issue`，直接打開下一個。都修完才接 `Back to Audit Center`。
+  - 沒有 Critical：紅色區塊變綠，寫「No critical issues」和還剩幾個。
+  - 動態每次進頁只播一次：紅色外圈擴散兩下、Critical 一列一列出現、修好後數字往下跳、全部完成時打勾畫一次。系統設定減少動態時不動。
+  - 示範資料的日期跟著今天走，最久的 Critical 固定是 28 天。
+- **解決的問題不忽然消失**（會議 12）：那一列留在原位，改成綠勾「Resolved」和淡綠底，離開這頁或按 Scan now 後才收進清單最下面的「Resolved today · Show」。掃描發現問題又出現，就變回原本的等級。時間分開寫：「Last full scan: … · Updated 2 min ago」，Updated 只在存檔改變清單時出現。表格欄寬固定，Show／Hide 或篩選時不會跳動。
+- **全部清空**（會議 11）：只留一塊綠色「All clear」，寫檢查了什麼、下次什麼時候掃描，下面先列 4 筆今天解決的，可以看全部。今天沒有解決任何問題時，All clear 放大置中。鈴鐺和導覽的數字一起消失。
 - **Parameters & functions**（會議 6）：編輯 Draft 時一直顯示在公式右邊，1200px 以下排到下面。
 - **Hidden 的資料**（Frames、Pedals、Saddles）：名稱改灰色 `#56657A`、weight 500，縮圖透明度 45%。勾選框和狀態文字不變淡，整列一樣可以點、可以編輯。
 - **並排的固定區塊**：捲動後停在同一條線，頁首下方 16px（Frames 篩選列和車架面板都是 72px）。
@@ -144,7 +159,7 @@
 - **Workspace 第一次計算**：按 Calculate 之前，改 Shared input 不會自動計算。
 - **Workspace 結果過期**：有結果後再改 Shared input，不會自動重算。步驟上方出現黃色提示條「Inputs changed…」和 Recalculate，貼齊頁首下緣，捲到步驟時標題停在提示條下面。只有結果數值變淡，還能改的欄位（6 個身體尺寸、Frame size）維持原樣。步驟裡的欄位改了則立刻更新該步驟。
 - **API Response Schema**：最後一欄寫 `Built-in`（API 帶入，唯讀，附 (i) 說明）或 `Custom`（手動新增，可編輯的版本後面有 Edit）。
-- **資料只在一個地方改**：同一筆資料不要有兩個編輯入口。車架的指派只在 Bike Catalog 的 Frames 清單。
+- **資料只在一個地方改**：同一筆資料不要有兩個編輯入口。車架的指派在 Bike Catalog：Frames 清單和那台車的卡片，兩邊是同一個下拉（2026-12-28）。
 
 ## 2026-12-18 review 後加入
 

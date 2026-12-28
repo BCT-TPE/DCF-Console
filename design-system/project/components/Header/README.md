@@ -16,6 +16,6 @@
 
 ## 規則
 
-- 順序固定：Audit Center、Bike Catalog、Fitting Workspace、Rules Library、API。
+- 順序固定：Audit Center、Bike Catalog、Rules Library、Fitting Workspace。API 暫時放在頭像選單（2026-12-24）。
 - 選中的分頁：字 `--ink`，2px `--brand` 底線。
 - 有 Critical 時，Audit Center 後面放紅色數字。

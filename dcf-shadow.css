@@ -208,7 +208,7 @@ form>.form-section.eq-img-first>.upload-tile{margin-top:0}
 select.eq-unset,.ui-select-wrap:has(>select.eq-unset) .ui-select-text{color:var(--ink-faint)}
 
 /* a frame with no size chart or algorithm needs action: same box as a field error (white, coloured border, 3px ring) in the warning colour. While it is open or focused it is blue like any other select */
-#records .frame-tree-leaf .eq-col .ui-select-wrap:has(>select.eq-unset) .ui-select:not([aria-expanded=true],:focus-visible){border-color:var(--warn);background-color:var(--surface);box-shadow:0 0 0 3px rgba(183,121,31,.16)}
+:is(#records .frame-tree-leaf,.eq-ready) .eq-col .ui-select-wrap:has(>select.eq-unset) .ui-select:not([aria-expanded=true],:focus-visible){border-color:var(--warn);background-color:var(--surface);box-shadow:0 0 0 3px rgba(183,121,31,.16)}
 
 /* the geometry cell an Audit warning points at: same warning box (a critical issue uses the red .invalid) */
 #edit-form .eq-geo-table input.eq-warn,#edit-form .eq-geo-table input.eq-warn:focus{border-color:var(--warn);background-color:var(--surface);box-shadow:0 0 0 3px rgba(183,121,31,.16)}
@@ -633,46 +633,115 @@ input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid
 .eq-geo-table button.eq-geo-count:disabled{opacity:1;cursor:default}
 .eq-geo-table button.eq-geo-count:not(:disabled){color:var(--warn-text);text-decoration:underline;text-underline-offset:2px}
 
-/* Audit Center (2026-12-16 meeting 9 to 12, dcf-audit.js) */
-.audit-card>.audit-tools{min-height:48px;padding:0 20px}
-.audit-today{font-size:var(--text-sm);font-weight:500;color:var(--ink-body)}
-.audit-sev.audit-resolved{display:inline-flex;align-items:center;gap:6px;color:var(--ok-text)}
-.audit-resolved svg{flex:none}
-.audit-table tr.is-done :is(.audit-name,.audit-msg,.audit-time,.audit-size),.audit-table tr.is-done td:is(.audit-msg,.audit-time),.audit-table tr.is-done .audit-msg small{color:var(--ink-faint)}
-.audit-table tr.is-done .audit-thumb{opacity:.55}
-.audit-clear .empty{padding:64px 24px}
-.audit-clear .empty-icon{background:var(--ok-bg);color:var(--ok-text)}
-.audit-today-card{margin-top:20px}
+/* Audit Center (dcf-audit.js; 2026-12-28 client review 1): critical issues in a block of their own, warnings and info next to it */
+.audit-hero .page-head{align-items:flex-end}
+.audit-top{display:flex;gap:16px;margin-bottom:20px}
+.audit-status{flex:1;min-width:0;display:flex;align-items:center;gap:24px;box-sizing:border-box;min-height:112px;padding:20px 24px 20px 32px;border:1px solid var(--danger-line);border-radius:var(--radius-lg);background:var(--danger-bg)}
+.audit-status-text{flex:1;min-width:0}
+.audit-status h2{margin:0;font-size:var(--text-xl);font-weight:600;line-height:1.4}
+.audit-status p{margin:4px 0 0;font-size:var(--text-md);line-height:1.5;color:var(--ink-body)}
+.audit-status>.btn{flex:none}
+.audit-count{position:relative;flex:none;min-width:40px;font-size:var(--text-display);font-weight:600;line-height:1;text-align:center;font-variant-numeric:tabular-nums;color:var(--danger)}
+.audit-count-now{display:block}
+.audit-count-old{position:absolute;inset:0;opacity:0}
+.audit-status.is-ok{border-color:var(--ok-line);background:var(--ok-bg)}
+.audit-tick{flex:none;display:flex;color:var(--ok-text)}
+.audit-tick path{stroke-dasharray:1}
+.audit-status.is-alone{flex-direction:column;justify-content:center;gap:16px;min-height:360px;padding:24px;text-align:center}
+.audit-status.is-alone .audit-status-text{flex:none}
+.audit-side{flex:none;display:flex;gap:16px}
+.audit-side>button{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;width:150px;padding:20px;border:1px solid var(--line-card);border-radius:var(--radius-lg);background:var(--surface);font:inherit;text-align:left;cursor:pointer}
+.audit-side>button:hover{border-color:var(--line-hover)}
+.audit-side>button.active{border-color:var(--brand)}
+.audit-side strong{font-size:var(--text-2xl);font-weight:500;line-height:1.2;color:var(--ink)}
 
-/* Scan now: right, its bottom edge on the bottom of the big numbers. Phone: under them */
-.audit-sum-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
-.audit-sum-row>.audit-summary{margin-bottom:0}
-.audit-sum-row>.audit-scan-btn{margin-bottom:13px}
-
-/* 8px block padding + the space under the digits */
-@media(max-width:770px){
-  .audit-sum-row>.audit-scan-btn{margin:0}
-}
-
-/* fixed columns: they stay where they are when rows are shown, hidden or filtered. Type / Issue takes the rest */
+/* one row per bike: name and Fix span its issue lines */
 .audit-card .audit-table{table-layout:fixed}
-.audit-table .c-obj{width:380px}
-.audit-table .c-sev{width:170px}
-.audit-table .c-time{width:180px}
+.audit-table .c-obj{width:360px}
+.audit-table .c-sev{width:150px}
+.audit-table .c-time{width:170px}
+.audit-table .c-act{width:112px}
+.audit-table th{height:44px;font-size:var(--text-md)}
+.audit-table+.audit-table th{border-top:1px solid var(--line-divider)}
+.audit-table tbody tr.audit-end td{border-bottom:0;border-radius:0}
+.audit-part{display:flex;align-items:center;gap:8px}
+.audit-part .text-link{margin:0;font-size:var(--text-sm)}
+.audit-part-n{font-size:var(--text-sm);font-weight:500;color:var(--ink-muted)}
+.audit-table td.audit-msg{min-width:0}
+.audit-msg .audit-size{margin:0 8px 0 0}
+.audit-table tbody tr td{height:44px}
+.audit-table .audit-time::first-letter{text-transform:uppercase}
+.audit-table tr.audit-multi:not(.audit-last)>td:not([rowspan]){padding-bottom:2px;border-bottom:0}
+.audit-table tr.audit-multi:not(.audit-lead)>td:not([rowspan]){padding-top:2px}
+.audit-table tr.audit-multi>td:not([rowspan]){height:26px}
+.audit-table tbody tr.audit-cont td:first-child{position:static;box-shadow:none}
+.audit-table tr td.audit-bike{padding-right:16px}
+.audit-table tr td.audit-act{padding:0 24px 0 0;text-align:right}
+.audit-table tr.audit-crit-row td.audit-bike{box-shadow:inset 4px 0 0 var(--danger),1px 0 0 var(--line-divider)}
+.audit-table tr.audit-crit-row:not(.is-done) .audit-time{font-weight:600;color:var(--danger)}
 .audit-obj{min-width:0}
 .audit-obj-text{min-width:0;flex:1}
 .audit-obj-text .audit-name{min-width:0;flex:0 1 auto}
-.audit-obj-text .audit-size{flex:none}
+.audit-sev.audit-resolved{display:inline-flex;align-items:center;gap:6px;color:var(--ok-text)}
+.audit-resolved svg{flex:none}
+.audit-table tr.is-done>td:is(.audit-msg,.audit-time){color:var(--ink-muted)}
+.audit-table tr.is-all-done :is(.audit-name,.audit-size){color:var(--ink-muted)}
+.audit-table tr.is-all-done .audit-thumb{opacity:.55}
+.audit-table tr.audit-crit-row.is-done>td:not([rowspan]),.audit-table tr.audit-crit-row.is-all-done>td{background:var(--ok-bg-soft)}
+.audit-table tr.audit-crit-row.is-all-done td.audit-bike{box-shadow:inset 4px 0 0 var(--ok),1px 0 0 var(--line-divider)}
+.audit-more{padding:14px;border-top:1px solid var(--line-divider);text-align:center}
+.audit-more .text-link{margin:0}
+
+/* motion: once per visit, then still. --t is what is left of the skeleton's 0.9s */
+.audit-enter .audit-status.is-critical{animation:audit-ring .9s ease-out calc(var(--t) + .1s) 2}
+.audit-enter .audit-crit-row:not(.is-done) .audit-dot{animation:audit-ring .9s ease-out calc(var(--t) + .1s) 2}
+.audit-enter .audit-crit-row>td{animation:audit-row .3s ease-out calc(var(--t) + var(--n)*90ms) backwards}
+.audit-enter .audit-count-old{animation:audit-old .35s ease-in calc(var(--t) + .3s) backwards}
+.audit-enter .audit-count-old+.audit-count-now{animation:audit-now .35s ease-out calc(var(--t) + .6s) backwards}
+.audit-enter .audit-tick path{animation:audit-tick .5s ease-out calc(var(--t) + .1s) backwards}
+@keyframes audit-ring{0%{box-shadow:0 0 0 0 rgba(178,57,50,.3)}100%{box-shadow:0 0 0 10px rgba(178,57,50,0)}}
+@keyframes audit-row{from{opacity:0;transform:translateY(6px)}}
+@keyframes audit-old{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px)}}
+@keyframes audit-now{from{opacity:0;transform:translateY(-14px)}}
+@keyframes audit-tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.audit-enter *{animation:none!important}}
 @media(max-width:1200px){
-  .audit-table .c-obj{width:300px}
-  .audit-table .c-sev{width:140px}
-  .audit-table .c-time{width:150px}
-}
-@media(max-width:770px){
-  .audit-card>.audit-tools{padding:0 16px}
-  .audit-table .c-obj{width:290px}
+  .audit-table .c-obj{width:310px}
   .audit-table .c-sev{width:130px}
   .audit-table .c-time{width:150px}
+  .audit-table .c-act{width:96px}
+  .audit-side>button{width:120px}
+}
+@media(max-width:770px){
+  .audit-top{flex-direction:column;gap:12px}
+  .audit-hero .page-head{align-items:flex-start}
+  .audit-hero .page-head>.audit-scan-btn{margin-left:0}
+  .audit-status{flex-wrap:wrap;gap:12px 16px;min-height:0;padding:16px}
+  .audit-status>.btn{width:100%}
+  .audit-count{min-width:32px}
+  .audit-status.is-alone{min-height:280px}
+  .audit-side{gap:12px}
+  .audit-side>button{flex:1;width:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:12px 16px}
+  .audit-side strong{font-size:var(--text-xl)}
+}
+/* phone: a bike is a block (name and Fix on top, its issues under it), so nothing has to scroll sideways */
+@media(max-width:770px){
+  .audit-card .audit-table,.audit-card .audit-table :is(thead,thead tr,tbody,th){display:block;min-width:0;width:auto;box-sizing:border-box}
+  .audit-card .audit-table colgroup{display:none}
+  .audit-card .audit-table th{height:auto;padding:12px 16px}
+  .audit-card .audit-table tbody tr{display:grid;grid-template-columns:1fr auto;position:relative}
+  .audit-card .audit-table tbody tr>td{height:auto;padding:0 16px 2px;border:0;white-space:normal;background:none}
+  .audit-card .audit-table tr>td.audit-bike{grid-column:1;grid-row:1;padding:12px 8px 8px 16px;box-shadow:none}
+  .audit-card .audit-table tr>td.audit-act{grid-column:2;grid-row:1;align-self:center;padding:12px 16px 8px 0}
+  .audit-card .audit-table tr>td.audit-msg{grid-column:1/-1}
+  .audit-card .audit-table tr>td:has(>.audit-sev){order:1}
+  .audit-card .audit-table tr>td.audit-time{order:2;padding-left:0;text-align:right}
+  .audit-card .audit-table tr>td.audit-msg{order:3}
+  .audit-card .audit-table tr.audit-cont{padding-top:8px}
+  .audit-card .audit-table tr.audit-last{padding-bottom:12px;border-bottom:1px solid var(--line-divider)}
+  .audit-card .audit-table tr.audit-crit-row{box-shadow:inset 4px 0 0 var(--danger)}
+  .audit-card .audit-table tr.audit-crit-row.is-all-done{box-shadow:inset 4px 0 0 var(--ok);background:var(--ok-bg-soft)}
+  .audit-name{max-width:100%;white-space:normal}
 }
 /* (2026-12-18, review Ease of use 12) Catalog Sync: the size or picture the website changed is marked in the form */
 .size-opt.eq-audit-spot,#image-tile.eq-audit-spot{border-radius:var(--radius-md);box-shadow:0 0 0 2px var(--warn-text)}
@@ -693,3 +762,67 @@ input.invalid,input.invalid:focus,input.invalid:focus-visible,.ui-select.invalid
 #records .frame-tree-leaf .frame-tree-copy>.eq-leaf-meta{display:flex;white-space:pre;overflow:visible}
 .eq-leaf-meta>*{flex:none}
 .eq-leaf-meta>.eq-leaf-sizes{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* (2026-12-28, client review 2) one card per bike: a frame opens as a page of its own under the header, the list is hidden.
+   Photo top left, facts top right, then what the App needs and the geometry. The page body scrolls inside the card, so the
+   title and Save stay in view. Behaviour: frame-card in dcf-bridge.js */
+.dcf-body.frame-card #app{visibility:hidden}
+.frame-card .drawer-head #close-drawer{display:none}
+.frame-card .drawer-body{overflow-x:hidden}
+.frame-card .eq-ready-row{min-height:52px;grid-template-columns:16px auto 1fr auto}
+.frame-card label.eq-ready-row{cursor:pointer}
+.frame-card label.eq-ready-row:hover{background:var(--surface-soft)}
+.frame-card .eq-ready-row .eq-cols{grid-column:3/-1;justify-self:end;display:block;width:240px;padding:0;margin:0}
+.frame-card .eq-ready-row .eq-col{display:block;width:100%}
+.frame-card .eq-ready li+li{border-top:1px solid var(--line-divider)}
+.frame-card .eq-ready ul{padding:0}
+@media (min-width:771px){
+  .dcf-body.frame-card .modal-backdrop:has(>.drawer){position:fixed;inset:80px 0 24px;width:min(1488px,100vw - 48px);max-width:none;margin:0 auto;background:none}
+  .dcf-body.frame-card .drawer{width:100%;height:100%!important;max-height:none;border:1px solid var(--line-card);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);animation:none}
+  .dcf-body.frame-card .drawer-body{padding:24px 32px 32px}
+  .dcf-body.frame-card :is(.drawer-head,.drawer-foot){padding-left:32px;padding-right:32px}
+  /* View and Edit share one frame, so switching only turns the text into inputs: photo (same size and place), then the facts in the
+     form's own places with the label on top, then Ready for the App (View) or Bike type and sizes (Edit), then geometry */
+  .frame-card .frame-panel .frame-summary,.frame-card #edit-form{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 32px;align-items:start}
+  .frame-card :is(.frame-panel .frame-image,#edit-form .upload-tile){box-sizing:border-box;width:100%;height:200px;min-height:0;aspect-ratio:auto;margin:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-lg)}
+  .frame-card #edit-form .upload-tile:not(:has(img)){border-style:dashed}
+  .frame-card #edit-form .upload-tile .upload-tile-body{width:100%;height:100%;padding:0}
+  .frame-card :is(.frame-panel .frame-image,#edit-form .upload-tile) img{width:100%;height:100%;max-height:none;object-fit:contain}
+  .frame-card #edit-form .upload-tile.is-dark img{inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+  .frame-card #edit-form>.eq-img-first>h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .frame-card .eq-info,.frame-card #edit-form>.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;padding:0}
+  .frame-card .eq-info>div{display:block}
+  .frame-card .eq-info dt{margin-bottom:4px;font-size:var(--text-sm);font-weight:400;line-height:20px;color:var(--ink-muted)}
+  .frame-card .eq-info dd{min-height:40px;font-size:var(--text-md);font-weight:600;line-height:22px}
+  .frame-card #edit-form>.eq-geo-section{grid-column:1/-1;margin-top:24px!important}
+  .frame-card #edit-form>.eq-geo-section>h3{font-size:var(--text-lg);line-height:26px;color:var(--ink);margin-bottom:12px}
+}
+@media (min-width:1280px){
+  .dcf-body.frame-card .modal-backdrop:has(>.drawer){width:min(1488px,100vw - 72px)}
+  .frame-card #frame-panel-body{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-auto-rows:max-content;column-gap:32px;align-items:start}
+  .frame-card #frame-panel-body>:not(.frame-summary,.eq-ready){grid-column:1/-1}
+  .frame-card .frame-panel #frame-panel-body>.eq-ready{margin:0!important}
+  .frame-card .eq-ready-row .eq-cols{width:264px}
+  .frame-card .frame-panel .frame-summary,.frame-card #edit-form{grid-template-columns:360px minmax(0,1fr)}
+  .frame-card :is(.frame-panel .frame-image,#edit-form .upload-tile){height:225px}
+  .frame-card #edit-form>.form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 0 420px}
+  .frame-card .form-grid>.field{grid-column:1}
+  .frame-card .form-grid>.field:has([name=name]){grid-area:1/1/2/3}
+  .frame-card .form-grid>.field:has([name=modelYear]){grid-area:2/1}
+  .frame-card .form-grid>.field:has([name=categoryId]){grid-area:2/2}
+  .frame-card .form-grid>.field:has([data-eq-bs=brand]){grid-area:3/1}
+  .frame-card .form-grid>.field:has([data-eq-bs=series]){grid-area:3/2}
+  .frame-card .form-grid>.field:has([name=brandName]){grid-area:4/1}
+  .frame-card .form-grid>.field:has([name=familyName]){grid-area:4/2}
+  .frame-card .form-grid>.eq-biketype{grid-area:1/4}
+  .frame-card .form-grid>.size-field{grid-area:2/4/4/5}
+}
+@media (max-width:770px){
+  .frame-card .eq-ready-row .eq-cols{width:min(200px,48vw)}
+  .dcf-body.frame-card .modal-backdrop:has(>.drawer){inset:0;padding:0;background:var(--surface);backdrop-filter:none;animation:none}
+  .dcf-body.frame-card .drawer{width:100%;max-width:none;animation:none;box-shadow:none}
+  .frame-card .drawer-head h2{font-size:var(--text-lg)}
+  .frame-card .frame-panel .eq-info>div:first-child{display:none}/* the name is in the title */
+  .frame-card .frame-panel .eq-info>div:nth-child(2){order:1}
+  .frame-card .drawer-head>.drawer-back+div{flex-wrap:wrap;gap:0 8px}
+}

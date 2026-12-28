@@ -5,7 +5,7 @@
    - The list only has open issues: no AUD number, no Open / Closed tabs, no Action column.
    - A solved issue stays in its place as "Resolved" until the user leaves the page or scans. After that it is under "N resolved today".
    - "Last full scan" only changes with a scan; "Updated" is the last time a save changed the list. */
-let auditReady=false,auditDone=0,auditJust=new Set(),auditShown=new Set(),auditTodayOpen=false;
+let auditReady=false,auditDone=0,auditJust=new Set(),auditShown=new Set(),auditTodayOpen=false,auditEnterAt=0;/* auditEnterAt: when this visit to the page started, for the motion that plays once */
 const auditKey=n=>String(n).toLowerCase().replace(/[^a-z]/g,'').replace(/(mm|deg)$/,'');
 const auditCell=(f,size,key)=>{const g=f&&(f.bikeGeometry||[]).find(x=>x.size===size),v=g&&g.fields.find(x=>auditKey(x.name)===auditKey(key));return v&&String(v.value).trim()!==''?String(v.value).trim():''};
 /* (2026-12-16 review Ease of use 1) geometry values that are still empty, as [{size,name}]: every field the frame has, in every size
@@ -97,9 +97,9 @@ function auditStart(){
   if(r){g.fields=g.fields.filter(v=>v!==r);w.message='必要 Geometry 欄位 reachMm 沒有值';save();saveAudit()}
   const was=auditSettings.updated,open=new Set(auditIssues.filter(i=>i.status==='open').map(i=>i.id));auditReady=true;
   if(auditRecheck()){auditIssues.forEach(i=>{if(open.has(i.id)&&i.status==='closed')i.closedAt=new Date(auditSettings.lastScan).toISOString()});saveAudit()}
-  if(was)auditSettings.updated=was;else delete auditSettings.updated;saveAuditSettings();auditJust.clear()}
+  if(was)auditSettings.updated=was;else delete auditSettings.updated;auditDemoDates();saveAudit();saveAuditSettings();auditJust.clear()}
 /* leaving the page: what was shown as Resolved moves to "resolved today" */
-function auditLeave(){auditShown.forEach(id=>auditJust.delete(id));auditShown.clear();auditTodayOpen=false}
+function auditLeave(){auditShown.forEach(id=>auditJust.delete(id));auditShown.clear();auditTodayOpen=false;auditEnterAt=0}
 
 /* a demo scan never finds an empty value: those are already in the list, saving finds them */
 (function(){const base=auditScanFindings,real=x=>!auditSingle(x);
@@ -107,21 +107,40 @@ function auditLeave(){auditShown.forEach(id=>auditJust.delete(id));auditShown.cl
      solved issue that is back opens again */
   auditScanFindings=function(){auditRecheck();auditJust.clear();auditShown.clear();auditTodayOpen=false;let out=[];for(let i=0;i<40&&!out.length;i++)out=base().filter(real);return out.map(auditRemember)}})();
 
-/* the manager's order (worst first, same item together, new ones on top); just-resolved rows keep their place */
-auditRows=function(){
-  const groups=new Map();auditIssues.filter(x=>(x.status==='open'||auditJust.has(x.id))&&auditSevs[x.severity]!==false&&auditCats[x.category]!==false)
-    .forEach((x,i)=>{const k=auditObject(x).name+(x.isNew?'|new':'');if(!groups.has(k))groups.set(k,{first:i,items:[]});groups.get(k).items.push(x)});
-  const t=x=>+new Date(x.firstSeen),d=auditSort==='asc'?1:-1;
-  return [...groups.values()].map(g=>({...g,items:[...g.items].sort((a,b)=>auditSort?d*(t(a)-t(b)):auditRank[a.severity]-auditRank[b.severity]),worst:Math.min(...g.items.map(x=>auditRank[x.severity])),old:g.items.some(x=>x.isNew)?0:1,key:(auditSort==='asc'?Math.min:Math.max)(...g.items.map(t))}))
-    .sort((a,b)=>a.old-b.old||(auditSort?d*(a.key-b.key):a.worst-b.worst)||a.first-b.first)
-    .flatMap(g=>g.items.map((x,i)=>({issue:x,lead:i===0})))};
+/* (2026-12-28, client review 1) the list has two parts, "Fix now" (critical) and "Review when you can" (the rest), with one row per
+   bike: its picture and name once, its issues as lines next to it. What waited longest is on top. In the second part warnings come
+   before info. Lines just resolved stay where they were. */
+function auditGroups(crit){
+  const groups=new Map(),t=x=>+new Date(x.firstSeen);
+  auditIssues.filter(x=>(x.status==='open'||auditJust.has(x.id))&&(x.severity==='critical')===crit&&auditSevs[x.severity]!==false)
+    .forEach(x=>{const k=auditObject(x).name;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
+  return [...groups.values()].map(list=>{const items=[...list].sort((a,b)=>auditRank[a.severity]-auditRank[b.severity]||t(a)-t(b));return {items,worst:auditRank[items[0].severity],first:t(items[0])}})
+    .sort((a,b)=>a.worst-b.worst||a.first-b.first)}
+/* the one "Fix next issue" opens: the first open line under Fix now, whatever the list is filtered to */
+function auditNextIssue(){const sevs=auditSevs;auditSevs={critical:true};const x=auditGroups(true).flatMap(g=>g.items).find(x=>x.status==='open');auditSevs=sevs;return x||null}
+const auditDays=v=>{const d=new Date(v),n=new Date();return Math.max(0,Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5))};
+const auditOpenFor=v=>{const n=auditDays(v);return n?localized(`Open ${n} ${n===1?'day':'days'}`,`已放 ${n} 天`):localized('Found today','今天發現')};
+/* when the scheduled scan runs next, after a given time */
+function auditNextScan(from){const s=auditSettings,at=(d,t)=>{const [h,m]=String(t||'03:00').split(':');d.setHours(+h,+m,0,0);return d},d=new Date(from);
+  if(s.scheduleMode==='weekly'){const n=at(new Date(d),s.weeklyTime);n.setDate(n.getDate()+(Number(s.weeklyDay)%7-n.getDay()+7)%7);if(n<=d)n.setDate(n.getDate()+7);return n}
+  if(s.scheduleMode==='monthly'){const day=(y,m)=>{const last=new Date(y,m+1,0).getDate();return at(new Date(y,m,Math.min(Number(s.monthlyDay)||last,last)),s.monthlyTime)},n=day(d.getFullYear(),d.getMonth());return n>d?n:day(d.getFullYear(),d.getMonth()+1)}
+  if(s.scheduleMode==='daily'){const n=at(new Date(d),s.dailyTime);if(n<=d)n.setDate(n.getDate()+1);return n}
+  const n=Math.max(1,Number(s.intervalValue)||1);if(s.intervalUnit==='hours')d.setHours(d.getHours()+n);else d.setDate(d.getDate()+n*(s.intervalUnit==='weeks'?7:1));return d}
+/* demo data: its dates move along with today, so the list looks the same whenever it is shown (oldest critical: 28 days). The
+   scheduled scans since the last visit count as done */
+function auditDemoDates(){
+  const n=new Date(),by=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,11,23))/864e5);
+  if(by>0)for(const d of auditDefaults){const x=d.status==='open'&&auditIssues.find(v=>v.id===d.id);if(!x)continue;const t=new Date(d.firstSeen);t.setDate(t.getDate()+by);x.firstSeen=t.toISOString()}
+  let last=new Date(auditSettings.lastScan);if(isNaN(last))return;
+  for(let i=0;i<20000;i++){const next=auditNextScan(last);if(!(next>last)||next>n)break;last=next}
+  if(last>new Date(auditSettings.lastScan))auditSettings.lastScan=last.toISOString()}
 const auditAgo=v=>{const m=Math.floor((Date.now()-new Date(v))/6e4);return m<1?localized('just now','剛剛'):m<60?localized(`${m} min ago`,`${m} 分鐘前`):m<1440?localized(`${Math.floor(m/60)} h ago`,`${Math.floor(m/60)} 小時前`):fmtDateTime(v)};
 const auditToday=()=>{const d=new Date().toDateString();return auditIssues.filter(x=>x.status==='closed'&&x.closedAt&&new Date(x.closedAt).toDateString()===d).sort((a,b)=>new Date(b.closedAt)-new Date(a.closedAt))};
 
 /* (2026-12-21 demo check) the message names a field the way the frame's geometry table does ("Stack", not "stackMm") and calls the
    frame list Bike Catalog. The stored message stays as it is: the checks above read the field from it. */
 function auditText(m){
-  const N=w=>{const k=auditKey(w),g=GEO_FIELDS.find(x=>auditKey(x[0])===k);return g?g[0]:k==='wheelbase'?'Wheelbase':w};let r;
+  const N=w=>{const k=auditKey(w),g=GEO_FIELDS.find(x=>auditKey(x[0])===k);return g?g[0]:w.replace(/Mm$|Deg$/,'').replace(/([A-Z])/g,' $1').trim().replace(/^./,c=>c.toUpperCase())};let r;
   if(r=m.match(/^必要 Geometry 欄位 ([A-Za-z]+) 沒有值$/))return localized(`${N(r[1])} has no value`,`${N(r[1])} 沒有值`);
   if(r=m.match(/^([A-Za-z]+) ([\d.]+°?) 超出同車系範圍$/))return localized(`${N(r[1])} ${r[2]} is outside the range for this series`,`${N(r[1])} ${r[2]} 超出同車系範圍`);
   if(r=m.match(/^([A-Za-z]+) 數值超出同車系範圍$/))return localized(`${N(r[1])} is outside the range for this series`,`${N(r[1])} 數值超出同車系範圍`);
@@ -133,29 +152,38 @@ function auditText(m){
   if(fixed[m])return localized(fixed[m],m);
   if(r=m.match(/^官網車名已改為 (.+)$/))return localized(`The official website renamed it ${r[1]}`,m);
   return m}
-function auditRowHtml({issue,lead}){
-  const o=auditObject(issue),done=issue.status==='closed',link=(o.kind||issue.category==='Catalog Sync')&&!done,photo=o.img?`<img src="${esc(o.img)}" alt="">`:bikeSvg('#8a9bb0');
-  const name=link?`<button type="button" class="audit-name-link audit-name" data-audit-action="open:${issue.id}">${esc(o.name)}</button>`:`<span class="audit-name">${esc(o.name)}</span>`;
-  const sev=done?`<span class="audit-sev audit-resolved">${icon('check',16)}${localized('Resolved','已解決')}</span>`:`<span class="audit-sev ${issue.severity}"><i class="audit-dot ${issue.severity}"></i>${severityLabel(issue.severity)}</span>`;
-  return `<tr class="${lead?'audit-lead':'audit-cont'}${link?' is-link':''}${done?' is-done':''}${issue.isNew?' audit-is-new':''}${auditFlash.has(issue.id)?' audit-flash':''}" ${link?`data-audit-row="${issue.id}"`:''}><td>${issue.isNew?'<span class="audit-new-dot"><span class="sr-only">新問題</span></span>':''}<div class="audit-obj"><span class="audit-thumb">${photo}</span><span class="audit-obj-text"><strong>${name}${o.size?`<span class="audit-size">${esc(o.size)}</span>`:''}</strong></span></div></td><td>${sev}</td><td class="audit-msg"><small>${esc(issue.category)}</small>${esc(issue.missing?localized(`${issue.missing} geometry ${issue.missing===1?'value':'values'} missing`,`還缺 ${issue.missing} 格 Geometry 數值`):auditText(issue.message))}</td><td class="audit-time">${esc(fmtDate(issue.firstSeen))}</td></tr>`}
+function auditGroupHtml({items},n,end){
+  const open=items.filter(x=>x.status==='open'),to=open.find(x=>auditObject(x).kind||x.category==='Catalog Sync'),o=auditObject(items[0]),span=`rowspan="${items.length}"`,photo=o.img?`<img src="${esc(o.img)}" alt="">`:bikeSvg('#8a9bb0');
+  const name=to?`<button type="button" class="audit-name-link audit-name" data-audit-action="open:${to.id}">${esc(o.name)}</button>`:`<span class="audit-name">${esc(o.name)}</span>`;
+  return items.map((x,i)=>{const done=x.status==='closed',lead=i===0,go=done?lead&&to:to&&x,crit=x.severity==='critical',size=auditObject(x).size;
+    const sev=done?`<span class="audit-sev audit-resolved">${icon('check',16)}${localized('Resolved','已解決')}</span>`:`<span class="audit-sev ${x.severity}"><i class="audit-dot ${x.severity}"></i>${severityLabel(x.severity)}</span>`;
+    const cls=[lead?'audit-lead':'audit-cont',items.length>1&&'audit-multi',i===items.length-1&&'audit-last',end&&'audit-end',crit&&'audit-crit-row',go&&'is-link',done&&'is-done',!open.length&&'is-all-done',items.some(v=>v.isNew)&&'audit-is-new',items.some(v=>auditFlash.has(v.id))&&'audit-flash'].filter(Boolean).join(' ');
+    return `<tr class="${cls}" style="--n:${n}" ${go?`data-audit-row="${go.id}"`:''}>${lead?`<td class="audit-bike" ${span}>${items.some(v=>v.isNew)?'<span class="audit-new-dot"><span class="sr-only">新問題</span></span>':''}<div class="audit-obj"><span class="audit-thumb">${photo}</span><span class="audit-obj-text"><strong>${name}</strong></span></div></td>`:''}<td>${sev}</td><td class="audit-msg">${size?`<span class="audit-size">${esc(size)}</span>`:''}${esc(x.missing?localized(`${x.missing} geometry ${x.missing===1?'value':'values'} missing`,`還缺 ${x.missing} 格 Geometry 數值`):auditText(x.message))}</td><td class="audit-time">${esc(done?auditAgo(x.closedAt):auditOpenFor(x.firstSeen))}</td>${lead?`<td class="audit-act" ${span}>${to&&items.some(v=>v.severity==='critical')?`<button type="button" class="btn" data-audit-action="open:${to.id}" aria-label="${esc(localized('Fix','修正')+' '+o.name)}">${localized('Fix','修正')}</button>`:''}</td>`:''}</tr>`}).join('')}
 
 auditPage=function(){
-  const open=auditIssues.filter(x=>x.status==='open'),count=fn=>open.filter(fn).length,cats=[...new Set(open.map(x=>x.category))],today=auditToday();
-  if(!open.length&&!auditJust.size){auditSevs={critical:true,warning:true,info:true};auditCats={'Geometry':true,'Catalog Sync':true}}
-  const rows=auditRows();auditShown=new Set([...auditJust]);
-  const only=v=>Object.keys(auditSevs).every(k=>auditSevs[k]===(k===v)),sevOn=Object.values(auditSevs).some(v=>v===false),catOn=Object.values(auditCats).some(v=>v===false),filtered=sevOn||catOn;
-  const inList=new Set(rows.map(r=>r.issue.id)),rest=today.filter(x=>!inList.has(x.id)),clear=!open.length;
+  const open=auditIssues.filter(x=>x.status==='open'),count=k=>open.filter(x=>x.severity===k).length,today=auditToday(),clear=!open.length;
+  if(clear&&!auditJust.size)auditSevs={critical:true,warning:true,info:true};
+  const fix=auditGroups(true),later=auditGroups(false);auditShown=new Set([...auditJust]);
+  const only=v=>Object.keys(auditSevs).every(k=>auditSevs[k]===(k===v)),filtered=Object.values(auditSevs).some(v=>v===false);
+  const shown=[...fix,...later].flatMap(g=>g.items),inList=new Set(shown.map(x=>x.id)),rest=clear?today:today.filter(x=>!inList.has(x.id));
+  /* motion plays once per visit, after the 0.9s skeleton. The page is drawn again while it plays: --t keeps it going from where it was */
+  if(!auditEnterAt&&/^(#audit.*|#?)$/.test(location.hash))auditEnterAt=Date.now();
+  const past=Date.now()-auditEnterAt,motion=past<3600?` audit-enter" style="--t:${900-past}ms`:'';
   const up=auditSettings.updated&&new Date(auditSettings.updated)>new Date(auditSettings.lastScan)?` · ${localized('Updated','更新於')} ${auditAgo(auditSettings.updated)}`:'';
-  const card=(k,t)=>`<button type="button" class="${only(k)?'active':''}" data-audit-severity="${k}" aria-pressed="${only(k)}"><span class="audit-sum-label"><i class="audit-dot ${k}"></i>${t}</span><strong>${count(x=>x.severity===k)}</strong></button>`;
-  const pop=(k,items)=>auditMenu===k?`<div class="audit-cat-pop" role="menu">${items}</div>`:'';
-  const hf=(k,label,aria,on)=>`<button type="button" class="audit-hf ${on?'on':''}" data-audit-menu="${k}" aria-expanded="${auditMenu===k}" aria-label="${aria}">${label} ${FRAME_SLIDERS}</button>`;
-  const head=`<thead><tr><th class="col-obj">項目</th><th class="col-sev"><span class="audit-th-filter">${hf('sev','等級','篩選等級',sevOn)}${pop('sev',['critical','warning','info'].map(k=>`<label><input type="checkbox" data-audit-sev="${k}" ${auditSevs[k]!==false?'checked':''}><i class="audit-dot ${k}"></i>${severityLabel(k)}<span class="audit-pop-count">${count(x=>x.severity===k)}</span></label>`).join(''))}</span></th><th><span class="audit-th-filter">${hf('cat','類型','篩選類型',catOn)}<span>/ 問題</span>${pop('cat',cats.map(c=>`<label><input type="checkbox" data-audit-cat="${esc(c)}" ${auditCats[c]!==false?'checked':''}>${esc(c)}<span class="audit-pop-count">${count(x=>x.category===c)}</span></label>`).join(''))}</span></th><th class="col-time" aria-sort="${auditSort==='asc'?'ascending':auditSort==='desc'?'descending':'none'}"><button type="button" class="th-sort" data-audit-sort>發現時間<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="u" d="m7 10 5-5 5 5"/><path class="d" d="m7 14 5 5 5-5"/></svg></button></th></tr></thead>`;
-  const cols='<colgroup><col class="c-obj"><col class="c-sev"><col><col class="c-time"></colgroup>';
-  const table=(h,list)=>`<div class="audit-table-wrap"><table class="audit-table">${cols}${h}<tbody>${list.map(auditRowHtml).join('')}</tbody></table></div>`;
-  const n=(k,en,zh)=>localized(`${db[k].length} ${db[k].length===1?en:en+'s'}`,`${db[k].length} ${zh}`),done=x=>({issue:x,lead:true});
-  const bar=today.length?`<div class="audit-tools"><span class="audit-today">${localized(`${today.length} resolved today`,`今天解決 ${today.length} 個`)}</span>${!clear&&rest.length?`<button type="button" class="text-link" data-audit-today aria-expanded="${auditTodayOpen}">${auditTodayOpen?localized('Hide','收合'):localized('Show','顯示')}</button>`:''}</div>`:'';
-  const body=clear?`<section class="card audit-card audit-clear"><div class="empty"><div class="empty-icon">${icon('check',28)}</div><h3>${localized('All clear','全部完成')}</h3><p>${localized(`No open issues in ${n('frames','frame','')}, ${n('pedals','pedal','')} and ${n('saddles','saddle','')}.`,`${n('frames','','台車架')}、${n('pedals','','個踏板')}、${n('saddles','','個坐墊')}都沒有待處理的問題。`)}</p></div></section>${today.length?`<section class="card audit-card audit-today-card">${bar}${table('',today.map(done))}</section>`:''}`
-    :`<section class="card audit-card">${bar}${filtered?`<p class="audit-result">${rows.length} 筆符合篩選 <button type="button" data-audit-clear>Clear</button></p>`:''}${rows.length?table(head,(auditTodayOpen?rest.map(done):[]).concat(rows)):`<div class="audit-table-wrap"><table class="audit-table">${cols}${head}<tbody><tr><td colspan="4" class="audit-empty">${eqNoMatch('issues','data-eq-audit-clear')}</td></tr></tbody></table></div>`}</section>`;
-  return '<div class="audit-hero">'+header('Audit Center',`<span class="audit-sched">${localized('Last full scan: ','最近完整掃描：')}<span>${esc(fmtDateTime(auditSettings.lastScan))}</span>${up}</span>${infoTip('同一個問題再次掃到只會更新時間，不會重複新增。','掃描規則')}<button type="button" class="text-link" id="audit-settings-inline">${localized('Scan & email settings','掃描與 Email 設定')}</button>`)
-    +`<div class="audit-sum-row"><section class="audit-summary" aria-label="問題摘要">${card('critical','重大問題')}${card('warning','警告')}${card('info','資訊')}</section><button type="button" class="btn primary audit-scan-btn" id="audit-scan">立即掃描</button></div></div>`+body};
+  const crit=count('critical'),others=open.length-crit,critOpen=open.filter(x=>x.severity==='critical'),bikes=new Set(critOpen.map(x=>auditObject(x).name)).size,oldest=Math.max(0,...critOpen.map(x=>auditDays(x.firstSeen)));
+  const was=crit+auditIssues.filter(x=>x.status==='closed'&&x.severity==='critical'&&auditJust.has(x.id)).length,tick='<span class="audit-tick"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="m5 12.5 4.5 4.5L19 7"/></svg></span>';
+  const next=localized('Next scan: ','下次掃描：')+fmtDateTime(auditNextScan(new Date())),n=(k,en,zh)=>localized(`${db[k].length} ${db[k].length===1?en:en+'s'}`,`${db[k].length} ${zh}`);
+  const status=clear?`<section class="audit-status is-ok${today.length?'':' is-alone'}">${tick}<div class="audit-status-text"><h2>${localized('All clear','全部完成')}</h2><p>${localized(`No open issues in ${n('frames','frame','')}, ${n('pedals','pedal','')} and ${n('saddles','saddle','')}. ${next}.`,`${n('frames','','台車架')}、${n('pedals','','個踏板')}、${n('saddles','','個坐墊')}都沒有待處理的問題。${next}。`)}</p></div></section>`
+    :crit?`<section class="audit-status is-critical"><strong class="audit-count">${was>crit&&motion?`<span class="audit-count-old" aria-hidden="true">${was}</span>`:''}<span class="audit-count-now">${crit}</span></strong><div class="audit-status-text"><h2>${crit===1?localized('Critical issue needs fixing now','個重大問題要馬上處理'):localized('Critical issues need fixing now','個重大問題要馬上處理')}</h2><p>${localized(`May affect fitting results on ${bikes} ${bikes===1?'bike':'bikes'}.${oldest?` Oldest open for ${oldest} ${oldest===1?'day':'days'}.`:''}`,`可能影響 ${bikes} 台車的 Fitting 結果。${oldest?`最久的已經放了 ${oldest} 天。`:''}`)}</p></div><button type="button" class="btn primary" data-audit-action="open:${auditNextIssue().id}">${localized('Fix next issue','修正下一個')}</button></section>`
+    :`<section class="audit-status is-ok">${tick}<div class="audit-status-text"><h2>${localized('No critical issues','沒有重大問題')}</h2><p>${localized(`${others} other ${others===1?'issue':'issues'} to review when you can.`,`還有 ${others} 個問題，有空再看。`)}</p></div></section>`;
+  const card=(k,t)=>`<button type="button" class="${only(k)?'active':''}" data-audit-severity="${k}" aria-pressed="${only(k)}"><span class="audit-sum-label"><i class="audit-dot ${k}"></i>${t}</span><strong>${count(k)}</strong></button>`;
+  const cols='<colgroup><col class="c-obj"><col class="c-sev"><col class="c-msg"><col class="c-time"><col class="c-act"></colgroup>';
+  let row=0;const part=(title,groups,extra='')=>`<table class="audit-table">${cols}<thead><tr><th colspan="5"><span class="audit-part">${title}${extra}</span></th></tr></thead>${groups.length?`<tbody>${groups.map((g,i)=>auditGroupHtml(g,row++,i===groups.length-1)).join('')}</tbody>`:''}</table>`;
+  const all=rest.length>4&&clear,list=clear?(auditTodayOpen?rest:rest.slice(0,4)):auditTodayOpen?rest:[];
+  const done=rest.length?part(localized('Resolved today','今天解決')+`<span class="audit-part-n">${rest.length}</span>`,list.map(x=>({items:[x]})),clear?'':`<button type="button" class="text-link" data-audit-today aria-expanded="${auditTodayOpen}">${auditTodayOpen?localized('Hide','收合'):localized('Show','顯示')}</button>`)
+    +(all?`<div class="audit-more"><button type="button" class="text-link" data-audit-today aria-expanded="${auditTodayOpen}">${auditTodayOpen?localized('Show less','收合'):localized(`Show all ${rest.length}`,`顯示全部 ${rest.length} 個`)}</button></div>`:''):'';
+  const body=(filtered?`<p class="audit-result">${shown.length} 筆符合篩選 <button type="button" data-audit-clear>Clear</button></p>`:'')
+    +(clear?'':(fix.length?part(crit?localized('Fix now','馬上修正')+`<span class="audit-part-n">${localized(`${crit} ${crit===1?'issue':'issues'} on ${bikes} ${bikes===1?'bike':'bikes'}`,`${bikes} 台車，${crit} 個問題`)}</span>`:localized('Fixed','已修正'),fix):'')+(later.length?part(localized('Review when you can','有空再看')+(n2=>n2?`<span class="audit-part-n">${localized(`${n2} ${n2===1?'issue':'issues'}`,`${n2} 個問題`)}</span>`:'')(later.flatMap(g=>g.items).filter(x=>x.status==='open').length),later):'')+(shown.length?'':`<div class="audit-empty">${eqNoMatch('issues','data-eq-audit-clear')}</div>`))+done;
+  return `<div class="audit-page${motion}"><div class="audit-hero">`+header('Audit Center',`<span class="audit-sched">${localized('Last full scan: ','最近完整掃描：')}<span>${esc(fmtDateTime(auditSettings.lastScan))}</span>${up}</span>${infoTip('同一個問題再次掃到只會更新時間，不會重複新增。','掃描規則')}<button type="button" class="text-link" id="audit-settings-inline">${localized('Scan & email settings','掃描與 Email 設定')}</button>`,'<button type="button" class="btn audit-scan-btn" id="audit-scan">立即掃描</button>')
+    +`<div class="audit-top">${status}${clear?'':`<section class="audit-side" aria-label="問題摘要">${card('warning','警告')}${card('info','資訊')}</section>`}</div></div>${body?`<section class="card audit-card"><div class="audit-table-wrap">${body}</div></section>`:''}</div>`};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-audit-today]')){auditTodayOpen=!auditTodayOpen;render();$('[data-audit-today]')?.focus()}});
