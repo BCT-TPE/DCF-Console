@@ -8,7 +8,7 @@
    - hash routes: it only reacts to its own pages; our header and router stay in charge */
 (function(){
   const FILES=['app.js','workspace.js','contract.js','algorithm.js','i18n.js','ui-select.js','../dcf-audit.js'];/* loading blocks: skeleton.js on our side covers every page (ui-skeleton.js lost its blocks whenever a page redrew itself) */
-  const VERSION='273';
+  const VERSION='276';
   const DCF_PAGES=new Set(['audit','frames','pedals','saddles','categories','visibility']);
   const SHARED=new Set(['fitting-audit-lab-v1','fitting-audit-settings-v1','fitting-workspace-preview-v1','fitting-ui-language',
     /* assignments, algorithms and size charts are one set of data for Equipment, Rules Library and the Fitting Workspace */
@@ -378,13 +378,15 @@ return {
     let prof=actions.querySelector('.profile-menu');
     const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const chev=ic('<path d="m9 6 6 6-6 6"/>'),back=ic('<path d="m15 6-6 6 6 6"/>');
-    if(!prof){prof=document.createElement('details');prof.className='profile-menu header-menu';prof.innerHTML=`<summary class="avatar" aria-label="${T('Profile','個人設定','个人设置')}">BF</summary><div class="header-popover profile-popover"><div class="pm-view pm-main"><div class="pm-item pm-account"><span class="avatar pm-avatar" aria-hidden="true">BF</span><span><strong>Admin</strong><small>${T('Admin workspace','管理者工作區','管理者工作区')}</small></span></div><button type="button" class="pm-item" data-pm-lang>${ic('<path d="M4 5h8M8 3v2m2 0c-1 4-3.5 7-6 8.5M6 9c1 2 2.6 3.6 4.5 4.5"/><path d="m12 21 4.5-10L21 21m-7.5-3h6"/>')}<span>${T('Language','語言','语言')}</span><small class="pm-value"></small>${chev}</button><button type="button" class="pm-item" data-module-target="contract">${ic('<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>')}<span>API</span></button></div><div class="pm-view pm-langs" hidden><button type="button" class="pm-item pm-back" data-pm-back>${back}<span>${T('Language','語言','语言')}</span></button><div class="profile-langs"></div></div></div>`;actions.append(prof)}
+    if(!prof){prof=document.createElement('details');prof.className='profile-menu header-menu';prof.innerHTML=`<summary class="avatar" aria-label="${T('Profile','個人設定','个人设置')}">BF</summary><div class="header-popover profile-popover"><div class="pm-view pm-main"><div class="pm-item pm-account"><span class="avatar pm-avatar" aria-hidden="true">BF</span><span><strong>Admin</strong><small>${T('Admin workspace','管理者工作區','管理者工作区')}</small></span></div><button type="button" class="pm-item" data-pm-lang>${ic('<path d="M4 5h8M8 3v2m2 0c-1 4-3.5 7-6 8.5M6 9c1 2 2.6 3.6 4.5 4.5"/><path d="m12 21 4.5-10L21 21m-7.5-3h6"/>')}<span>${T('Language','語言','语言')}</span><small class="pm-value"></small>${chev}</button><button type="button" class="pm-item" data-pm-scan>${ic('<path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>')}<span>${T('Scan & email settings','掃描與 Email 設定','扫描与 Email 设置')}</span></button><button type="button" class="pm-item" data-module-target="contract" hidden>${ic('<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>')}<span>API</span></button></div><div class="pm-view pm-langs" hidden><button type="button" class="pm-item pm-back" data-pm-back>${back}<span>${T('Language','語言','语言')}</span></button><div class="profile-langs"></div></div></div>`;actions.append(prof)}
     if(av)av.remove();
     if(lp){prof.querySelector('.profile-langs').replaceChildren(...lp.querySelectorAll('[data-language]'));lp.remove()}
     const cur=localStorage.getItem('fitting-ui-language')||'en',curBtn=prof.querySelector(`.profile-langs [data-language="${cur}"]`);prof.querySelector('.pm-value').textContent=curBtn?curBtn.textContent.trim():'';
     prof.querySelectorAll('.profile-langs [data-language]').forEach(b=>b.classList.add('pm-item'));
     const show=v=>{prof.querySelector('.pm-main').hidden=v!=='main';prof.querySelector('.pm-langs').hidden=v!=='langs';(v==='langs'?prof.querySelector('.profile-langs .active')||prof.querySelector('.profile-langs button'):prof.querySelector('[data-pm-lang]'))?.focus()};
     prof.querySelector('[data-pm-lang]').onclick=()=>show('langs');prof.querySelector('[data-pm-back]').onclick=()=>show('main');
+    prof.querySelector('[data-pm-scan]').onclick=()=>{prof.open=false;emailSetup()};
+    /* (2026-12-29) the API row is hidden for now, not removed: take "hidden" off the button above to bring it back */
     prof.querySelector('[data-module-target="contract"]').onclick=()=>{prof.open=false;navigate('contract')};
     prof.ontoggle=()=>{if(!prof.open){prof.querySelector('.pm-main').hidden=false;prof.querySelector('.pm-langs').hidden=true}};
     /* notification bell */
@@ -408,7 +410,7 @@ return {
   const NUDGE_OFF='fitting-email-nudge-off',NUDGE_CLOSED='fitting-email-nudge-closed';
   const emailOff=()=>!!(api&&api.emailOn&&!api.emailOn());
   const emailSetup=()=>{document.querySelector('.email-nudge')?.remove();load().then(a=>{if(routeOf()!=='audit')document.querySelector('[data-module-target="audit"]')?.click();
-    let n=0;const go=()=>{if((host.hidden||!root.querySelector('#audit-settings-inline'))&&n++<60)return setTimeout(go,50);a.auditSettings()};setTimeout(go,50)})};
+    let n=0;const go=()=>{if(routeOf()!=='audit'||host.hidden||!root.querySelector('.audit-page')){if(n++<60)setTimeout(go,50);return}a.auditSettings()};setTimeout(go,50)})};
   /* (2026-12-21 review Ease of use 1) the box goes back into the bell (same row there) once the user starts working: scrolling,
      or opening a panel or a dialog, so it never covers a panel's Edit. Closed like the × does, for this visit */
   const nudgeAway=()=>{const box=document.querySelector('.email-nudge');if(!box)return;sessionStorage.setItem(NUDGE_CLOSED,'1');box.remove()};

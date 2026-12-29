@@ -99,15 +99,19 @@
   function start(){queue=api.focusList();at=0;queue.length?ask():null}
   const left=()=>queue.filter(x=>x.value===undefined);
 
+  /* where you are: up to five values are named steps, more are a count with a bar */
+  function steps(done){const n=queue.length,label=T(`${at+1} of ${n}`,`第 ${at+1} 格，共 ${n} 格`);
+    if(n<=5)return `<ol class="af-steps" aria-label="${label}">${queue.map((q,i)=>`<li class="${[q.value!==undefined&&'is-done',i===at&&'is-now'].filter(Boolean).join(' ')}"${i===at?' aria-current="step"':''}><b><i>${i+1}</i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></b><span>${E(q.field)}</span></li>`).join('')}</ol>`;
+    return `<div class="af-count"><span class="af-step">${label}</span><span class="af-track" role="progressbar" aria-label="${T('Values filled in','已補的數值')}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}"><i class="is-done" style="flex:${done}"></i><i style="flex:${n-done}"></i></span></div>`}
   function ask(){clearTimeout(timer);const x=queue[at],others=api.focusOthers(x),done=queue.length-left().length;
     const sizes=others.map(o=>o.size===x.size?`<li class="af-now"><span>${E(o.size)}</span><strong>${E(x.value??'?')}</strong></li>`:`<li><span>${E(o.size)}</span><strong>${E(o.value||'–')}</strong></li>`).join('');
-    paint('af-ask',`<header class="af-top"><span class="af-step">${T(`${at+1} of ${queue.length}`,`第 ${at+1} 格，共 ${queue.length} 格`)}</span><span class="af-track" role="progressbar" aria-label="${T('Values filled in','已補的數值')}" aria-valuemin="0" aria-valuemax="${queue.length}" aria-valuenow="${done}">${queue.length<=24?queue.map((q,i)=>`<i class="${q.value!==undefined?'is-done':i===at?'is-now':''}"></i>`).join(''):`<i class="is-done" style="flex:${done}"></i><i style="flex:${queue.length-done}"></i>`}</span><button type="button" class="af-link" data-af="close">${T('Finish later','稍後再補')}</button></header>
+    paint('af-ask',`<header class="af-top"><div class="af-title"><h2>${T('Fill in missing values','補齊缺少的數值')}</h2><button type="button" class="icon-btn" data-af="close" aria-label="${T('Close','關閉')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>${steps(done)}</header>
       <div class="af-split"><div class="af-art">${art(x)}${tick}<p class="af-art-done" role="status"></p></div>
-      <form class="af-form" novalidate><div class="af-who"><strong>${E(x.name)} · ${E(x.year)}</strong><span>${T('Size','尺寸')} ${E(x.size)}</span></div>
+      <form class="af-form" id="af-form" novalidate><div class="af-who"><strong>${E(x.name)} · ${E(x.year)}</strong><span>${T('Size','尺寸')} ${E(x.size)}</span></div>
         <label class="af-label" for="af-value">${E(x.field)}</label>
         <div class="af-input"><input id="af-value" type="text" inputmode="${/angle/i.test(x.field)?'text':'decimal'}" autocomplete="off" value="${E(x.value??'')}" aria-describedby="af-msg" autofocus><span>${E(x.unit)}</span></div><p class="af-msg" id="af-msg" role="alert"></p>
-        ${others.length>1?`<p class="af-sub">${T('Other sizes','其他尺寸')}</p><ul class="af-sizes">${sizes}</ul>`:''}
-        <div class="af-acts"><button type="button" class="af-link" data-af="skip">${T('Skip','跳過')}</button>${at?`<button type="button" class="btn af-big" data-af="back">${T('Back','上一格')}</button>`:''}<button type="submit" class="btn primary af-big">${left().filter(q=>q!==x).length?T('Save and next','儲存，下一格'):T('Save','儲存')}</button></div></form></div>`,`${x.name} ${x.size} ${x.field}`);
+        ${others.length>1?`<p class="af-sub">${T('Other sizes','其他尺寸')}</p><ul class="af-sizes">${sizes}</ul>`:''}</form></div>
+      <footer class="af-foot">${at?`<button type="button" class="btn af-big" data-af="back">${T('Back','上一格')}</button>`:''}<button type="button" class="af-link" data-af="skip">${T('Skip','跳過')}</button><button type="submit" form="af-form" class="btn primary af-big">${left().filter(q=>q!==x).length?T('Save and next','儲存，下一格'):T('Save','儲存')}</button></footer>`,`${x.name} ${x.size} ${x.field}`);
     box.querySelector('#af-value').select()}
   const say=(t,kind='')=>{const m=box.querySelector('#af-msg'),i=box.querySelector('#af-value');if(!m)return;m.textContent=t;m.className='af-msg '+kind;i.setAttribute('aria-invalid',String(kind==='is-bad'))};
   /* a typing slip (5280 for 528): far outside the other sizes asks once more, the same number again saves it */
@@ -122,11 +126,11 @@
     /* the bike turns green; its last value says so and stays a little longer */
     const whole=!queue.some(q=>q.id===x.id&&q.value===undefined);
     box.classList.add('is-saved');box.querySelector('.af-art-done').textContent=whole?T(`${x.name} is complete`,`${x.name} 補齊了`):'';
-    box.querySelector('.af-track')?.children[at]?.setAttribute('class','is-done');timer=setTimeout(next,whole?1300:650)}
+    box.querySelector('.af-steps')?.children[at]?.classList.add('is-done');timer=setTimeout(next,whole?1300:650)}
   /* the next one that is still empty: after this one first, then from the start */
   function next(){clearTimeout(timer);const i=queue.findIndex((q,k)=>k>at&&q.value===undefined);if(i>=0){at=i;return ask()}end()}
   function end(){const n=left().length,bikes=bikesOf(queue);
-    if(n)return paint('af-intro',`<div class="af-mid"><div class="af-head"><strong class="af-num">${n}</strong><h1>${T(`${n===1?'value':'values'} still missing`,'格還沒補')}</h1><p>${T(`${queue.length-n} of ${queue.length} filled in.`,`已補 ${queue.length-n} 格，共 ${queue.length} 格。`)}</p></div><div class="af-acts"><button type="button" class="af-link" data-af="close">${T('Finish later','稍後再補')}</button><button type="button" class="btn primary af-big" data-af="again" autofocus>${T('Go back to skipped','回到跳過的')}</button></div></div>`,T('Missing values','缺少的數值'));
+    if(n)return paint('af-intro',`<div class="af-mid"><div class="af-head"><strong class="af-num">${n}</strong><h1>${T(`${n===1?'value':'values'} still missing`,'格還沒補')}</h1><p>${T(`${queue.length-n} of ${queue.length} filled in.`,`已補 ${queue.length-n} 格，共 ${queue.length} 格。`)}</p></div><div class="af-acts"><button type="button" class="af-link" data-af="close">${T('Later','稍後')}</button><button type="button" class="btn primary af-big" data-af="again" autofocus>${T('Go back to skipped','回到跳過的')}</button></div></div>`,T('Missing values','缺少的數值'));
     paint('af-intro af-ok',`<div class="af-mid"><div class="af-head">${tick}<h1>${T('All values filled in','全部補齊了')}</h1></div><ul class="af-bikes">${bikes.slice(0,4).map(b=>`<li><img src="${E(b.img)}" alt=""><strong>${E(b.name)}</strong><span>${T('Complete','已補齊')}</span></li>`).join('')}</ul><div class="af-acts"><button type="button" class="btn primary af-big" data-af="close" autofocus>${T('Done','完成')}</button></div></div>`,T('All values filled in','全部補齊了'))}
   function act(k){if(box.classList.contains('is-saved'))return;
     if(k==='close')close();else if(k==='start')start();else if(k==='skip'){next()}else if(k==='back'){at--;ask()}else if(k==='again'){at=queue.findIndex(q=>q.value===undefined);ask()}}

@@ -13,6 +13,18 @@ git config core.hooksPath .githooks
 
 <!-- entries -->
 
+## 2026-12-29
+
+### Commits
+
+- 預設開 Audit Center，設定移到 Profile，B 版補資料畫面重排
+  - 打開網址先到 Audit Center，網址有指定頁面時照舊
+  - 4 個 critical 示範問題都處理完後，下次打開會自動補回，補到一半的進度保留，?restart=1 可以馬上重來
+  - Scan & email settings 移到 Profile 選單，API 入口先隱藏，程式保留
+  - B 版 modal 加上標題、步驟列和右上角關閉鈕，拿掉 Finish later，超過 5 格時改用進度條
+  - B 版按鈕固定在最下方，Back 在左，Skip 和 Save and next 在右
+  - B 版車圖透明度改為 80%，移除車圖和欄位中間的分隔線
+
 ## 2026-12-28
 
 ### Commits

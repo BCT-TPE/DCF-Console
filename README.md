@@ -9,7 +9,7 @@ https://bike-fitting-contract-audit-lab-jc.syrupygnome514.chatgpt.site/
 python3 -m http.server 8766 --bind 127.0.0.1 --directory ~/bike-fitting/fitting-tools
 ```
 
-Then open http://127.0.0.1:8766/ — it lands on Fitting Tools (`#workspace`).
+Then open http://127.0.0.1:8766/ — it lands on Audit Center (`#audit`).
 API Management is at `#contract`.
 
 ## Who draws which page (2026-12-14, Decision 3)
@@ -37,7 +37,7 @@ API Management is at `#contract`.
 ## Differences from the live site
 
 - Removed the Cloudflare challenge `<script>` from `index.html` (host-injected, not part of the app).
-- Opens on `#workspace` instead of `#audit` when no hash is given.
+- Opens on `#audit` when no hash is given. `demo-reset.js` brings the four critical demo issues back once all are fixed (`?restart=1` does it at any time).
 
 - **Bug fix (2026-12-01):** on the live site, switching to the Frame Configuration tab
   throws `Cannot set properties of null (setting 'textContent')`, so the Calculate button

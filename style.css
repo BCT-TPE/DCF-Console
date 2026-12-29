@@ -1883,6 +1883,7 @@ body .algo-dialog>.card-head{padding-top:16px;padding-bottom:16px}
 
 /* Every ⋯ / profile menu item uses the same type as the site's buttons: 14px / 500, 44px tall */
 body .action-menu .action-popover button,body .pm-item{font-size:var(--text-md);font-weight:500;line-height:1.4;min-height:44px;padding-top:0;padding-bottom:0;display:flex;align-items:center}
+body .pm-item[hidden]{display:none}
 
 /* (2026-12-15, review Candace 15) skeleton loading (skeleton.js): the real data turns transparent, grey blocks are drawn on top */
 .sk-load{pointer-events:none}
